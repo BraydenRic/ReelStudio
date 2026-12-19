@@ -88,7 +88,19 @@ def load_synchformer(device_str: str = "cuda:0"):
         ".modules.feature_selector.", ".sync_model."
     )
 
-    device = torch.device(device_str if torch.cuda.is_available() else "cpu")
+    use_cuda = False
+    if device_str.startswith("cuda") and torch.cuda.is_available():
+        try:
+            free_mb = int(subprocess.run(
+                ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip().splitlines()[0].strip())
+            use_cuda = free_mb >= 2500
+            if not use_cuda:
+                print(f"[Synchformer] Free VRAM {free_mb} MB < 2500 MB (sibling GPU job active) -> falling back to CPU.", file=sys.stderr)
+        except Exception:
+            use_cuda = True
+    device = torch.device(device_str if use_cuda else "cpu")
     _, model = get_model(cfg, device)
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     model.load_state_dict(ckpt["model"])
