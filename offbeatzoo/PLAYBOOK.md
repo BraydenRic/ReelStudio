@@ -21,20 +21,21 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 - **Flow Project (`/u/5/`, `fullstach@gmail.com`):** `09b05b67-2faa-4f96-99cb-8a91042fb718` (Glass) & `ccc3dac1-4255-4ae4-a527-5f3a2b794e88` (New Satisfying ASMR).
 - **Step 1 — Frame-0 Stills (`Nano Banana 3 · 9:16 · 2K · High · x2 · 0 credits`):**
   - Always generate a **sleek 2-inch-tall rectangular horizontal blown-glass bar** (never bulky 4-inch bricks or rounded loaves, which cause mid-cut stops and lava/volume collapse).
-  - Visually verify EVERY still before animating: gleaming Japanese chef knife must hover cleanly **1–2 inches ABOVE** the 100% intact uncut bar (reject any pre-sliced slot or crack).
+  - **CRITICAL KNIFE ORIENTATION LOCK (ASMR #8 Golden Standard, 2026-12-19):** Frame the chef's dark-shirt torso directly behind the golden oak cutting board with the right gloved hand holding the chef's knife **ALREADY angled at a steep `50°–60°` diagonal ACROSS the center of the bar (blade tip pointing toward the front-left corner of the cutting board)**, hovering **1–2 inches ABOVE** the 100% intact uncut bar! **INSTANT REJECT** any still where the knife blade is horizontal/parallel (`===` over `===`) with the long axis of the bar — parallel-knife stills cause impossible mid-air rotations, blade clipping through glass, or magical perpendicular splits!
 - **Step 2 — Animation (`Omni 1.2 Flash · 720p · 6s · 18 cr · Return silent videos = OFF`):**
   - Queue max **2 clips per batch spaced `15s` apart** using pure native Browser MCP `click` + `type` (never synthetic JS clicks).
   - Download **`720p Original`** only (never Flow's wormy 1080p upscale) and keep Windows `Downloads` at `0` leftovers.
-  - **Prompt Rules (all 3 learned from real faults):**
-    1. **Zero Sideways Phase-Over:** Instruct the blade to descend **STRAIGHT VERTICALLY DOWN** at the *exact* spot where it already sits in Frame 0 (never say "move to the right third" when Frame 0 sits near center).
-    2. **Continuous Crunch from First Contact:** Explicitly state loud, continuous glass-crunching ASMR starts the *exact instant* the blade edge touches the top surface all the way into the oak board tap (prevents silent-entry / single-late-pop clips).
-    3. **Tight Blade-Nudged Seam (~5mm):** Instruct the flat side of the blade to gently nudge the cut right block by **only ~5mm** before lifting (never say "slides gently half an inch as the knife lifts away", which creates an unnatural wide floating gap without the blade pushing it).
+  - **Prompt Rules (all 4 learned from real faults):**
+    1. **Zero Sideways Phase-Over:** Instruct the blade to descend **STRAIGHT VERTICALLY DOWN** at the *exact* spot and angle where it already sits in Frame 0 (never ask the blade to rotate or slide sideways into position).
+    2. **Full Blade-to-Board Contact (No Halfway Hover-Splits):** The sharp cutting edge MUST visibly slice **100% all the way down until the full lower edge of the steel blade taps flat against the golden oak cutting board** before pausing/lifting — REJECT any clip where the glass magically splits while the blade stops halfway down!
+    3. **Continuous Crunch from First Contact:** Explicitly state loud, continuous glass-crunching ASMR starts the *exact instant* the blade edge touches the top surface all the way into the oak board tap (prevents silent-entry / single-late-pop clips).
+    4. **Tight Blade-Nudged Seam (~5mm):** Instruct the flat side of the blade to gently nudge the cut right block by **only ~5mm** before lifting (never say "slides gently half an inch as the knife lifts away", which creates an unnatural wide floating gap without the blade pushing it).
 - **Step 3 — Mandatory `$0` 3-Layer QA Gate (`scripts/qa_full.py`) BEFORE Upscaling:**
   ```bash
   ~/rifeenv/bin/python scripts/qa_full.py <clip.mp4> --out <qa_dir>
   ```
-  Inspect BOTH `anomalies_burst.png` AND `xray.jpg` with your own eyes:
-  - `anomalies_burst.png`: zero 41ms morphs, vanishing chunks, or white top-face flickers.
+  **COORDINATOR MUST INSPECT BOTH `anomalies_burst.png` AND `xray.jpg` ON EVERY SINGLE CLIP** (NEVER sign off from `xray.jpg` thumbnails alone!):
+  - `anomalies_burst.png`: verify blade plane matches the cut seam plane 100% (no parallel-to-crosswise twist, no magical perpendicular split, no halfway hover-cut stopping above the board, zero 41ms morphs or vanishing chunks).
   - `xray.jpg`: intact Frame 0 air gap, straight vertical cut to oak board, tight natural `~3–8mm` seam, conserved silhouette (`EdgeRatio ≈ 0.95–1.05`), zero `SPARSE_AUDIO` alert (`active_audio_sec >= 0.40s` preferred).
   - Local GPU Oxford **`Synchformer` (`qa_synchformer.py`)**: `IN_SYNC` (`p0 >= 0.70`, `|exp| <= 0.08s`).
 - **Step 4 — Upscale & Audio Mastering (`/home/lm1/88lab/glass_v5_factory/build_v5_reels.py`):**

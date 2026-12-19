@@ -285,3 +285,8 @@ As of **2026-12-06**:
   "real photograph" wording (use "photorealistic image, like a real photo").
 - **Bright "calm futuristic" prompts** (`GEM_INSTRUCTIONS.md`, `PROMPTS.md`)
   are retired; the user found them too bright and samey.
+- **2026-12-19 V2 All-Animated Aesthetic Rules (user voice review):**
+  1. **Minimal 1-line cover hook ONLY (`instruction=""`)**: Keep it ultra-clean and direct — e.g. `"pick your glasshouse room"`, `"pick your sleeper cabin"`, `"pick your quiet retreat"` — NEVER double-stack a dramatic setup sentence on top of an instruction.
+  2. **Numbers ONLY on photoreal rooms (`1`..`6`, `labels=["", ...]`)**: Do NOT put wordy sub-labels like `"bamboo courtyard suite"` under the room number on self-explanatory rooms; empty labels also drop the dark top fade so the full-brightness animated room shines cleanly.
+  3. **Ultra-slow, hypnotic ambient motion ONLY**: Explicitly prompt calm, barely perceptible drift (gentle lamp glow, faint curling steam, whisper-soft breeze). Never allow fast-racing fog, gusty whipping curtains, or jittery wind outside windows — fast motion feels stressful instead of relaxing.
+  4. **Zero-forbidden-token rule on `Veo 3.1 - Lite` interiors**: Never include `snow`, `rain`, `storm`, `blizzard`, `winter`, `droplet`, `speck`, `spark`, `particle`, `dust`, `ash`, `ember`, `tripod` (or substrings like `whitewash`/`washi`/`sparkling`) anywhere in indoor prompts; start rooms with `"Still stationary architectural frame, zero camera movement."`
