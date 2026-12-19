@@ -8,10 +8,11 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 
 ## Brand & Creative Pillars (Owner-Approved 2026-12-18)
 1. **Pillar 1 — V5 Stay-Upright Glass Cutting ASMR (`15–16.5s`, `3` cuts/Reel, `1440×2560 @ 30fps`)** — **LOCKED & APPROVED (`03–07` queued!)**
-2. **Pillar 2 — Red-Hot Glowing Metal Melting Through Crystal Ice (`17.5s`, `3` cuts/Reel, `1440×2560`)** — **APPROVED (`08` queued!)** Slower sink + realistic cooling shift (`white-orange → cherry-red → dark smoking charcoal steel`) + loud steam hiss & ice cracking ASMR.
+2. **Pillar 2 — Red-Hot Glowing Metal Melting Through Crystal Ice (`17.5s`, `3` cuts/Reel, `1440×2560`)** — **APPROVED (`08`, `13` queued!)** Slower sink + realistic cooling shift (`white-orange → cherry-red → dark smoking charcoal steel`) + loud steam hiss & ice cracking ASMR.
    - *Audio Polish Rule:* Always apply a smooth `~0.45s` audio ramp-in (and `-3.5 dB` trim if raw contact happens `<0.5s`) so cut #2/#3 transitions never start jarring/too loud.
-3. **Pillar 3 — Obsidian Labyrinth Molten Metal Pours (`17.5s`, `3` cuts/Reel, `1440×2560`)** — **APPROVED (`09` queued!)** Molten gold/copper/silver pouring smoothly into carved dark basalt/obsidian mazes with static linear-boosted sizzling pour ASMR (`+8..+14 dB`).
-   - *Future Upgrade Note (owner 2026-12-18):* Generate **`8s` clips** instead of `6s` so each labyrinth fills even more deeply and holds on the glowing payoff longer!
+   - *Physics & Timing Rule (owner 2026-12-19):* Steam/sizzle MUST erupt immediately on touchdown (no awkward dead pause after metal lands on ice!) AND the metal MUST visibly melt/sink **deeply downward into the ice** (`>= 1.5–2 inches`) — REJECT any clip where the glowing metal sits statically on top without sinking!
+3. **Pillar 3 — Obsidian Labyrinth Molten Metal Pours (`23s`, `3× 8s` cuts/Reel, `1440×2560`)** — **APPROVED (`09`, `12`, `15`, `17`, `19` queued!)** Molten gold/cobalt/ruby/emerald/amethyst/chrome/copper/titanium pouring smoothly into carved dark basalt/obsidian mazes with static linear-boosted sizzling pour ASMR (`+5..+14 dB`).
+   - *Future Upgrade Note (owner 2026-12-19):* Current 4 `8s`-per-cut Reels are extremely satisfying and approved as-is; for future pours, make the pour gravity/spilling physics even more physically plausible (e.g., clearly tilted slab or central deep bowl feeding channels cleanly).
 4. **Pillar 4 — Impossible Crystal & Gem Mechanical Keycaps (`16.3s`, `3` cuts/Reel, `1440×2560`)** — **APPROVED (`10` queued!)** 100%-blank translucent ice/honey/sea-glass/obsidian keycaps pressed by stylus (strictly ZERO text/letters on keys!) with crisp thocky crystal-click ASMR.
    - *Future Upgrade Note (owner 2026-12-18):* Push creativity & pacing higher so it never feels static/slow — e.g., faster rhythmic 6–8 press cascades, glowing fluid/lava-filled keycaps that light up/ripple on impact, frost-cracking/magnetic-levitation keys, or reactive RGB/crystal glow waves on every press!
 
@@ -57,3 +58,14 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 | `08` | Dec 21 19:30 | **Queued** | `ASMR_NEW_01` — Red-Hot Metal vs Crystal Ice (Clear Sphere · Cooling Arctic Sphere · Cooling Emerald Cube, `17.5s · 1440p`) |
 | `09` | Dec 22 13:00 | **Queued** | `ASMR_NEW_02` — Obsidian Labyrinth Molten Pours (24k Gold Hex · Copper Spiral · Silver Sunburst, `17.5s · 1440p`) |
 | `10` | Dec 22 19:30 | **Queued** | `ASMR_NEW_03` — Impossible Blank Crystal Keycaps (Ice-Honey · Sea-Glass Pearl · Obsidian Amber, `16.3s · 1440p`) |
+| `11` | Dec 23 13:00 | **Queued** | `GLASS_ON_03` — Cosmic Gems (Aurora Borealis · Ruby Pyrite · Glacier Sapphire, `15.8s · 1440p`, `#8` gold standard) |
+| `12` | Dec 23 19:30 | **Queued** | `POUR_ON_01` — 8s Obsidian Pours #1 (24K Gold Hex · Cobalt Spiral · Ruby Circuit, `22.8s · 1440p`) |
+| `13` | Dec 24 13:00 | **Queued** | `ICE_ON_01` — Slow-Cooling Red-Hot Ice #1 (Steel Sphere · Sapphire Cube · Emerald Ring Pillar, `17.5s · 1440p`) |
+| `14` | Dec 24 19:30 | **Queued** | `GLASS_ON_02` — Midnight Fruit (Blackberry Amethyst · Peach Opal · Blue Raspberry, `15.2s · 1440p`) |
+| `15` | Dec 25 13:00 | **Queued** | `POUR_ON_02` — 8s Obsidian Pours #2 (Emerald Mandala · Amethyst Chevron · Chrome Maze, `23.3s · 1440p`) |
+| `16` | Dec 25 19:30 | **Queued** | `GLASS_ON_06` — Ocean Opal Reef (`#8`-spec rebuilt: Bioluminescent · Fire Opal · Coral Jade, `16.3s · 1440p`) |
+| `17` | Dec 26 13:00 | **Queued** | `POUR_ON_03` — 8s Obsidian Pours #3 (Rose Copper Celtic · Turquoise Aztec · Solar Sunburst, `23.1s · 1440p`) |
+| `18` | Dec 26 19:30 | **Queued** | `GLASS_ON_05` — Luxury Patisserie (`#8`-spec rebuilt: Honeycomb · Pistachio · Caramel Espresso, `16.3s · 1440p`) |
+| `19` | Dec 27 13:00 | **Queued** | `POUR_ON_04` — 8s Obsidian Pours #4 (Magenta Diamond · Ice Titanium Waves · Bronze Octagon, `23.2s · 1440p`) |
+| `20` | Dec 27 19:30 | **Queued** | `GLASS_ON_04` — Tropical Sorbet (`#8`-spec fixed: Mango · Dragonfruit · Emerald Kiwi, `15.5s · 1440p`) |
+| `21` | Dec 28 13:00 | **Queued** | `GLASS_ON_01` — Neon Desserts (`#8`-spec rebuilt: Matcha · Rose Quartz · Gold-Leaf Choco, `15.7s · 1440p`) |
