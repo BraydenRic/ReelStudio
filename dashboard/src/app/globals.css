@@ -7,13 +7,60 @@
 
 :root {
   --canvas: #f7f6f2;
+  --header-bg: rgba(247, 246, 242, 0.92);
   --surface: #ffffff;
-  --surface-subtle: #f2f0ea;
+  --surface-subtle: #faf9f6;
+  --surface-hover: #f3f1eb;
+  --surface-active: #eceae2;
+  --track: #eceae2;
   --border: #e6e4dc;
-  --border-strong: #d4d1c7;
+  --border-subtle: #f0eee8;
+  --border-strong: #c9c6bc;
   --ink: #18181b;
   --ink-secondary: #52525b;
   --ink-muted: #71717a;
+  --btn-bg: #18181b;
+  --btn-fg: #ffffff;
+  --btn-hover: #27272a;
+  --sage-bg: #ecfdf5;
+  --sage-fg: #065f46;
+  --sage-border: #bbf7d0;
+  --amber-bg: #fffbeb;
+  --amber-fg: #92400e;
+  --amber-border: #fde68a;
+  --rose-bg: #fff1f2;
+  --rose-fg: #9f1239;
+  --rose-border: #fecdd3;
+  --panel-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+}
+
+.dark {
+  --canvas: #111112;
+  --header-bg: rgba(17, 17, 18, 0.9);
+  --surface: #18181a;
+  --surface-subtle: #1c1c1f;
+  --surface-hover: #212125;
+  --surface-active: #27272c;
+  --track: #202024;
+  --border: #28282d;
+  --border-subtle: #222226;
+  --border-strong: #3e3e45;
+  --ink: #f4f4f5;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+  --btn-bg: #f4f4f5;
+  --btn-fg: #111112;
+  --btn-hover: #e4e4e7;
+  --sage-bg: #12241c;
+  --sage-fg: #6ee7b7;
+  --sage-border: #1e3b2e;
+  --amber-bg: #271d0f;
+  --amber-fg: #fcd34d;
+  --amber-border: #433219;
+  --rose-bg: #291419;
+  --rose-fg: #fda4af;
+  --rose-border: #472029;
+  --panel-shadow: none;
 }
 
 * {
@@ -35,7 +82,25 @@ body {
 .panel {
   background-color: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+  box-shadow: var(--panel-shadow);
+}
+
+.pill-sage {
+  background-color: var(--sage-bg);
+  color: var(--sage-fg);
+  border: 1px solid var(--sage-border);
+}
+
+.pill-amber {
+  background-color: var(--amber-bg);
+  color: var(--amber-fg);
+  border: 1px solid var(--amber-border);
+}
+
+.pill-rose {
+  background-color: var(--rose-bg);
+  color: var(--rose-fg);
+  border: 1px solid var(--rose-border);
 }
 
 ::-webkit-scrollbar {
@@ -48,10 +113,10 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(24, 24, 27, 0.14);
+  background: rgba(113, 113, 122, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(24, 24, 27, 0.25);
+  background: rgba(113, 113, 122, 0.45);
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Moon, RefreshCw, Sun } from "lucide-react";
 import type { DashboardData, StagingItem } from "@/lib/types";
 import { OverviewTab } from "@/components/OverviewTab";
 import { CalendarTab } from "@/components/CalendarTab";
@@ -20,20 +20,36 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
   const [staging, setStaging] = useState<StagingItem[]>(initialStaging);
   const [syncing, setSyncing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [dark, setDark] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("studio-theme", next ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 3200);
+    }, 3400);
   }, []);
 
   const refreshData = useCallback(async () => {
     setRefreshing(true);
     try {
       const [dRes, sRes] = await Promise.all([
-        fetch("/api/dashboard", { cache: "no-store" }),
+        fetch("/api/dashboard?fetch=1", { cache: "no-store" }),
         fetch("/api/staging", { cache: "no-store" }),
       ]);
       if (dRes.ok) setData((await dRes.json()) as DashboardData);
@@ -41,7 +57,7 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
         const sPayload = (await sRes.json()) as { items?: StagingItem[] };
         if (Array.isArray(sPayload.items)) setStaging(sPayload.items);
       }
-      showToast("Reloaded latest local stats");
+      showToast("Pulled latest stats");
     } catch {
       showToast("Could not reload stats");
     } finally {
@@ -57,7 +73,7 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
       if (!res.ok || !payload.ok) {
         throw new Error(payload.error || "Sync failed");
       }
-      showToast("Live Instagram sync started in GitHub Actions (~90s)");
+      showToast("Sync started on GitHub (~1m50s, free on public repo) — click reload when done");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not trigger sync");
     } finally {
@@ -76,16 +92,19 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
   return (
     <div className="min-h-screen pb-16">
       {/* Minimal Editorial Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E4DC] bg-[#F7F6F2]/92 backdrop-blur-md">
+      <header
+        className="sticky top-0 z-30 border-b border-[var(--border)] backdrop-blur-md"
+        style={{ backgroundColor: "var(--header-bg)" }}
+      >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex items-baseline gap-3 min-w-0">
-            <span className="text-[15px] font-semibold tracking-tight text-zinc-950">Studio</span>
-            <span className="hidden text-xs text-zinc-500 sm:inline">
+            <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">Studio</span>
+            <span className="hidden text-xs text-[var(--ink-muted)] sm:inline">
               Synced {data.generated_at_pt}
             </span>
           </div>
 
-          <nav className="flex items-center gap-1 rounded-lg bg-[#ECEAE2] p-1">
+          <nav className="flex items-center gap-1 rounded-lg bg-[var(--track)] p-1">
             {tabs.map((item) => {
               const active = tab === item.id;
               return (
@@ -94,17 +113,13 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
                   onClick={() => setTab(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition ${
                     active
-                      ? "bg-white text-zinc-950 shadow-xs"
-                      : "text-zinc-600 hover:text-zinc-950"
+                      ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
+                      : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <span>{item.label}</span>
                   {item.count !== undefined && (
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        active ? "text-zinc-500" : "text-zinc-400"
-                      }`}
-                    >
+                    <span className="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums">
                       {item.count}
                     </span>
                   )}
@@ -115,17 +130,24 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
 
           <div className="flex items-center gap-2">
             <button
+              onClick={toggleTheme}
+              title={dark ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+            >
+              {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+            <button
               onClick={() => void refreshData()}
               disabled={refreshing}
-              title="Reload stats"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DFD7] bg-white text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 disabled:opacity-50"
+              title="Pull latest stats from GitHub"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)] disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             </button>
             <button
               onClick={() => void triggerSync()}
               disabled={syncing}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--btn-bg)] px-3 text-xs font-medium text-[var(--btn-fg)] transition hover:bg-[var(--btn-hover)] disabled:opacity-50"
             >
               <span>{syncing ? "Syncing…" : "Sync"}</span>
             </button>
@@ -144,7 +166,7 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
 
       {/* Quiet Toast */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white shadow-lg">
+        <div className="fixed bottom-5 right-5 z-50 rounded-lg border border-[var(--border)] bg-[var(--btn-bg)] px-3.5 py-2 text-xs font-medium text-[var(--btn-fg)] shadow-lg">
           {toast}
         </div>
       )}

@@ -31,17 +31,23 @@ function cleanText(raw: string): string {
 function statusPill(status: ReviewStatus) {
   switch (status) {
     case "approved":
-      return { label: "Approved", cls: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" };
+      return { label: "Approved", cls: "pill-sage" };
     case "fix":
-      return { label: "Needs Fix", cls: "bg-amber-50 text-amber-800 ring-1 ring-amber-200" };
+      return { label: "Needs Fix", cls: "pill-amber" };
     case "rejected":
-      return { label: "Rejected", cls: "bg-rose-50 text-rose-800 ring-1 ring-rose-200" };
+      return { label: "Rejected", cls: "pill-rose" };
     case "queued":
-      return { label: "Queued", cls: "bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200" };
+      return {
+        label: "Queued",
+        cls: "border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)]",
+      };
     case "archived":
-      return { label: "Archived", cls: "bg-zinc-100 text-zinc-500 ring-1 ring-zinc-200" };
+      return {
+        label: "Archived",
+        cls: "border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--ink-muted)]",
+      };
     default:
-      return { label: "Needs Review", cls: "bg-zinc-900 text-white" };
+      return { label: "Needs Review", cls: "bg-[var(--btn-bg)] text-[var(--btn-fg)]" };
   }
 }
 
@@ -55,7 +61,14 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const activeQueue = useMemo(
-    () => items.filter((i) => i.decision.status === "pending" || i.decision.status === "approved" || i.decision.status === "fix" || i.decision.status === "rejected"),
+    () =>
+      items.filter(
+        (i) =>
+          i.decision.status === "pending" ||
+          i.decision.status === "approved" ||
+          i.decision.status === "fix" ||
+          i.decision.status === "rejected",
+      ),
     [items],
   );
   const archiveQueue = useMemo(
@@ -193,7 +206,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
     <div className="space-y-6">
       {/* Clean Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 rounded-lg bg-[#ECEAE2] p-1">
+        <div className="flex items-center gap-1 rounded-lg bg-[var(--track)] p-1">
           <button
             onClick={() => {
               setBucket("active");
@@ -201,11 +214,11 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
             }}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
               bucket === "active"
-                ? "bg-white text-zinc-950 shadow-xs"
-                : "text-zinc-600 hover:text-zinc-950"
+                ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
-            Needs Review <span className="ml-1 font-mono text-zinc-400">{activeQueue.length}</span>
+            Needs Review <span className="ml-1 font-mono text-[var(--ink-muted)]">{activeQueue.length}</span>
           </button>
           <button
             onClick={() => {
@@ -214,12 +227,12 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
             }}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
               bucket === "archive"
-                ? "bg-white text-zinc-950 shadow-xs"
-                : "text-zinc-600 hover:text-zinc-950"
+                ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
+                : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
             }`}
           >
             Past &amp; Queued Archive{" "}
-            <span className="ml-1 font-mono text-zinc-400">{archiveQueue.length}</span>
+            <span className="ml-1 font-mono text-[var(--ink-muted)]">{archiveQueue.length}</span>
           </button>
         </div>
 
@@ -228,7 +241,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
             <select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="max-w-[260px] truncate rounded-lg border border-[#E2DFD7] bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-500"
+              className="max-w-[260px] truncate rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] outline-none focus:border-[var(--border-strong)]"
             >
               <option value="all">All batches ({bucketItems.length})</option>
               {groups.map((g) => (
@@ -241,9 +254,9 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
           {activeQueue.length > 0 && (
             <button
               onClick={copySummary}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DFD7] bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[var(--sage-fg)]" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
               <span>{copied ? "Copied" : "Copy Decisions"}</span>
             </button>
           )}
@@ -253,15 +266,15 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
       {/* Empty Active Queue State */}
       {filtered.length === 0 ? (
         <div className="panel rounded-xl px-8 py-16 text-center">
-          <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-700" />
-          <h2 className="mt-3 text-base font-semibold text-zinc-950">All caught up</h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm text-zinc-500">
+          <CheckCircle2 className="mx-auto h-7 w-7 text-[var(--sage-fg)]" />
+          <h2 className="mt-3 text-base font-semibold text-[var(--ink)]">All caught up</h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm text-[var(--ink-muted)]">
             Zero new Reels waiting for review. Everything you already approved is queued and archived.
           </p>
           {archiveQueue.length > 0 && bucket === "active" && (
             <button
               onClick={() => setBucket("archive")}
-              className="mt-5 rounded-lg border border-[#E2DFD7] bg-[#F7F6F2] px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+              className="mt-5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
             >
               Browse past &amp; queued archive ({archiveQueue.length})
             </button>
@@ -278,14 +291,14 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                     <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${statusPill(activeItem.decision.status).cls}`}>
                       {statusPill(activeItem.decision.status).label}
                     </span>
-                    <span className="font-mono text-xs text-zinc-400 tabular-nums">
+                    <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                       {activeIndex + 1} / {filtered.length}
                     </span>
                   </div>
-                  <h3 className="mt-2 truncate text-sm font-semibold text-zinc-950">
+                  <h3 className="mt-2 truncate text-sm font-semibold text-[var(--ink)]">
                     {cleanText(activeItem.name)}
                   </h3>
-                  <p className="mt-0.5 text-xs text-zinc-500">
+                  <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                     {activeItem.res} · {activeItem.dur > 0 ? `${activeItem.dur.toFixed(1)}s` : "1440p"}
                   </p>
                 </div>
@@ -293,14 +306,14 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     onClick={() => stepSelection(-1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DFD7] bg-[#F7F6F2] text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                     title="Previous (K)"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => stepSelection(1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DFD7] bg-[#F7F6F2] text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                     title="Next (J)"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -308,7 +321,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                 </div>
               </div>
 
-              <div className="mx-auto flex justify-center overflow-hidden rounded-xl bg-zinc-950">
+              <div className="mx-auto flex justify-center overflow-hidden rounded-xl bg-black">
                 <video
                   key={activeItem.file}
                   ref={videoRef}
@@ -327,7 +340,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     activeItem.decision.status === "approved"
                       ? "bg-emerald-700 text-white"
-                      : "border border-[#E2DFD7] bg-white text-zinc-800 hover:border-emerald-600 hover:text-emerald-800"
+                      : "border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-emerald-600"
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -339,7 +352,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     activeItem.decision.status === "fix"
                       ? "bg-amber-600 text-white"
-                      : "border border-[#E2DFD7] bg-white text-zinc-800 hover:border-amber-600 hover:text-amber-800"
+                      : "border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-amber-600"
                   }`}
                 >
                   <Wrench className="h-3.5 w-3.5" />
@@ -351,7 +364,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                   className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     activeItem.decision.status === "rejected"
                       ? "bg-rose-700 text-white"
-                      : "border border-[#E2DFD7] bg-white text-zinc-800 hover:border-rose-600 hover:text-rose-800"
+                      : "border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-rose-600"
                   }`}
                 >
                   <XCircle className="h-3.5 w-3.5" />
@@ -373,14 +386,14 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                     }
                   }}
                   placeholder="Optional revision note (Enter to save)…"
-                  className="w-full rounded-lg border border-[#E2DFD7] bg-[#FAF9F6] px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-500 focus:bg-white"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] outline-none focus:border-[var(--border-strong)] focus:bg-[var(--surface)]"
                 />
                 {activeItem.decision.status !== "pending" && (
                   <button
                     disabled={saving}
                     onClick={() => void submitDecision("pending", "")}
                     title="Move back to Needs Review"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2DFD7] bg-white text-zinc-500 transition hover:border-zinc-400 hover:text-zinc-900"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
@@ -388,7 +401,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
               </div>
 
               {activeItem.desc && (
-                <p className="mt-3 rounded-lg bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-zinc-600">
+                <p className="mt-3 rounded-lg bg-[var(--surface-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                   {activeItem.desc}
                 </p>
               )}
@@ -396,7 +409,7 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
           )}
 
           {/* Right Clean List */}
-          <div className="panel divide-y divide-[#F0EEE8] overflow-hidden rounded-xl lg:col-span-7">
+          <div className="panel divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl lg:col-span-7">
             {filtered.map((item, idx) => {
               const selected = activeItem?.id === item.id;
               const pill = statusPill(item.decision.status);
@@ -405,24 +418,24 @@ export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
                   key={item.id}
                   onClick={() => selectItem(item)}
                   className={`flex w-full items-start justify-between gap-4 px-5 py-3.5 text-left transition ${
-                    selected ? "bg-[#F1EFE8]" : "hover:bg-[#FAF9F6]"
+                    selected ? "bg-[var(--surface-active)]" : "hover:bg-[var(--surface-hover)]"
                   }`}
                 >
                   <div className="flex items-start gap-3 min-w-0">
-                    <span className="mt-0.5 w-6 shrink-0 font-mono text-xs text-zinc-400 tabular-nums">
+                    <span className="mt-0.5 w-6 shrink-0 font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-zinc-950">
+                      <div className="truncate text-sm font-medium text-[var(--ink)]">
                         {cleanText(item.name)}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--ink-muted)]">
                         <span className="truncate max-w-[260px]">{cleanText(item.group)}</span>
                         <span>·</span>
                         <span className="font-mono">{item.dur > 0 ? `${item.dur.toFixed(1)}s` : item.res}</span>
                       </div>
                       {item.decision.note && (
-                        <div className="mt-1 text-xs text-amber-800">Note: {item.decision.note}</div>
+                        <div className="mt-1 text-xs text-[var(--amber-fg)]">Note: {item.decision.note}</div>
                       )}
                     </div>
                   </div>

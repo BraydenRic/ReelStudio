@@ -64,24 +64,24 @@ export function CalendarTab({ data }: { data: DashboardData }) {
     <div className="space-y-8">
       {/* Compact Runway Filter Table */}
       <section className="panel overflow-hidden rounded-xl">
-        <div className="flex items-center justify-between border-b border-[#ECEAE2] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-950">Queue Runway</h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">Queue Runway</h2>
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
               Sorted by earliest run-out date · click an account to filter schedule
             </p>
           </div>
           {accountFilter !== "all" && (
             <button
               onClick={() => setAccountFilter("all")}
-              className="rounded-md border border-[#E2DFD7] bg-[#F7F6F2] px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+              className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
             >
               Show all ({data.upcoming.length})
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 divide-y divide-[#F0EEE8] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {activeRunway.map((a) => {
             const active = accountFilter === a.id;
             const low = a.runway_days <= 2;
@@ -89,25 +89,25 @@ export function CalendarTab({ data }: { data: DashboardData }) {
               <button
                 key={a.id}
                 onClick={() => setAccountFilter(active ? "all" : a.id)}
-                className={`flex items-center justify-between border-b border-[#F0EEE8] px-5 py-3.5 text-left transition ${
-                  active ? "bg-[#F1EFE8]" : "hover:bg-[#FAF9F6]"
+                className={`flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5 text-left transition ${
+                  active ? "bg-[var(--surface-active)]" : "hover:bg-[var(--surface-hover)]"
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-zinc-950">{a.handle}</div>
-                  <div className="mt-0.5 text-xs text-zinc-500">
+                  <div className="truncate text-sm font-medium text-[var(--ink)]">{a.handle}</div>
+                  <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
                     {a.post_times.map(fmtTime12).join(" · ")} PT
                   </div>
                 </div>
                 <div className="text-right">
                   <div
                     className={`font-mono text-sm font-semibold tabular-nums ${
-                      low ? "text-amber-700" : "text-zinc-950"
+                      low ? "text-[var(--amber-fg)]" : "text-[var(--ink)]"
                     }`}
                   >
                     {a.runway_days.toFixed(1)}d
                   </div>
-                  <div className="text-xs text-zinc-500">
+                  <div className="text-xs text-[var(--ink-muted)]">
                     {a.ready_count} · {fmtLastDate(a.last_slot)}
                   </div>
                 </div>
@@ -121,14 +121,14 @@ export function CalendarTab({ data }: { data: DashboardData }) {
       <section className="space-y-4">
         {groupedByDay.map(([day, items]) => (
           <div key={day} className="panel overflow-hidden rounded-xl">
-            <div className="flex items-center justify-between border-b border-[#ECEAE2] bg-[#FAF9F6] px-6 py-3">
-              <h3 className="text-xs font-semibold text-zinc-900">{fmtDayHeader(day)}</h3>
-              <span className="font-mono text-xs text-zinc-500 tabular-nums">
+            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-subtle)] px-6 py-3">
+              <h3 className="text-xs font-semibold text-[var(--ink)]">{fmtDayHeader(day)}</h3>
+              <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                 {items.length} {items.length === 1 ? "post" : "posts"}
               </span>
             </div>
 
-            <div className="divide-y divide-[#F0EEE8]">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {items.map((item) => {
                 const acct = accountMap.get(item.account_id);
                 const rawLine = (item.caption || item.folder).split("\n")[0];
@@ -136,18 +136,18 @@ export function CalendarTab({ data }: { data: DashboardData }) {
                 return (
                   <div
                     key={`${item.account_id}:${item.folder}:${item.scheduled_at}`}
-                    className="flex items-center gap-5 px-6 py-3 text-sm transition hover:bg-[#FAF9F6]"
+                    className="flex items-center gap-5 px-6 py-3 text-sm transition hover:bg-[var(--surface-hover)]"
                   >
-                    <span className="w-20 shrink-0 font-mono text-xs text-zinc-500 tabular-nums">
+                    <span className="w-20 shrink-0 font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                       {fmtTime12(item.time_pt)}
                     </span>
-                    <span className="w-40 shrink-0 truncate text-xs font-medium text-zinc-900">
+                    <span className="w-40 shrink-0 truncate text-xs font-medium text-[var(--ink)]">
                       {acct?.handle || item.account_id}
                     </span>
-                    <span className="w-12 shrink-0 truncate font-mono text-xs text-zinc-400">
+                    <span className="w-12 shrink-0 truncate font-mono text-xs text-[var(--ink-muted)]">
                       #{item.folder.split("-")[0]}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-zinc-700">{title}</span>
+                    <span className="min-w-0 flex-1 truncate text-[var(--ink-secondary)]">{title}</span>
                   </div>
                 );
               })}
