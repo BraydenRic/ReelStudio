@@ -1,0 +1,65 @@
+name: Studio Dashboard Stats Sync
+
+on:
+  schedule:
+    # Refresh live 10-account analytics, followers & queue runway every 6 hours
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Sync 10-account Instagram metrics & queue calendar
+        env:
+          SOFTSPOTS_IG_USER_ID: ${{ secrets.SOFTSPOTS_IG_USER_ID }}
+          SOFTSPOTS_FB_PAGE_TOKEN: ${{ secrets.SOFTSPOTS_FB_PAGE_TOKEN }}
+          ENDLESSPLACE_IG_USER_ID: ${{ secrets.ENDLESSPLACE_IG_USER_ID }}
+          ENDLESSPLACE_FB_PAGE_TOKEN: ${{ secrets.ENDLESSPLACE_FB_PAGE_TOKEN }}
+          NEVERPLACES_IG_USER_ID: ${{ secrets.NEVERPLACES_IG_USER_ID }}
+          NEVERPLACES_FB_PAGE_TOKEN: ${{ secrets.NEVERPLACES_FB_PAGE_TOKEN }}
+          SAMESTREET_IG_USER_ID: ${{ secrets.SAMESTREET_IG_USER_ID }}
+          SAMESTREET_FB_PAGE_TOKEN: ${{ secrets.SAMESTREET_FB_PAGE_TOKEN }}
+          CHIMES88_IG_USER_ID: ${{ secrets.CHIMES88_IG_USER_ID }}
+          CHIMES88_FB_PAGE_TOKEN: ${{ secrets.CHIMES88_FB_PAGE_TOKEN }}
+          IG_USER_ID_CHRISTIANITY: ${{ secrets.IG_USER_ID_CHRISTIANITY }}
+          IG_ACCESS_TOKEN_CHRISTIANITY: ${{ secrets.IG_ACCESS_TOKEN_CHRISTIANITY }}
+          IG_USER_ID_ISLAM: ${{ secrets.IG_USER_ID_ISLAM }}
+          IG_ACCESS_TOKEN_ISLAM: ${{ secrets.IG_ACCESS_TOKEN_ISLAM }}
+          IG_USER_ID_HINDUISM: ${{ secrets.IG_USER_ID_HINDUISM }}
+          IG_ACCESS_TOKEN_HINDUISM: ${{ secrets.IG_ACCESS_TOKEN_HINDUISM }}
+          IG_USER_ID_NEARUNREAL: ${{ secrets.IG_USER_ID_NEARUNREAL }}
+          IG_ACCESS_TOKEN_NEARUNREAL: ${{ secrets.IG_ACCESS_TOKEN_NEARUNREAL }}
+          IG_USER_ID_UNMADEFRAMES: ${{ secrets.IG_USER_ID_UNMADEFRAMES }}
+          IG_ACCESS_TOKEN_UNMADEFRAMES: ${{ secrets.IG_ACCESS_TOKEN_UNMADEFRAMES }}
+        run: python3 scripts/sync_dashboard_stats.py
+
+      - name: Commit refreshed dashboard stats
+        run: |
+          if [ -n "$(git status --porcelain -- stats/dashboard-data.json stats/daily/)" ]; then
+            git config user.name "stats-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add stats/dashboard-data.json stats/daily/
+            git commit -q -m "Dashboard: sync 10-account live stats"
+            for attempt in 1 2 3; do
+              git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+              sleep 10
+            done
+            exit 1
+          fi
