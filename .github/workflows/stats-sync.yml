@@ -70,10 +70,13 @@ jobs:
 
       - name: Commit refreshed dashboard stats
         run: |
-          if [ -n "$(git status --porcelain -- stats/dashboard-data.json stats/daily/ dashboard/src/data/dashboard-data.json)" ]; then
-            git config user.name "stats-bot"
-            git config user.email "bot@users.noreply.github.com"
-            git add stats/dashboard-data.json stats/daily/ dashboard/src/data/dashboard-data.json
+          git config user.name "stats-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add stats/dashboard-data.json stats/daily/
+          if [ -f dashboard/src/data/dashboard-data.json ]; then
+            git add dashboard/src/data/dashboard-data.json
+          fi
+          if ! git diff --cached --quiet; then
             git commit -q -m "Dashboard: sync 10-account live stats"
             for attempt in 1 2 3; do
               git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0

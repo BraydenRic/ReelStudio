@@ -342,7 +342,7 @@ def fetch_media_metrics(adef: dict, media_id: str, token: str) -> dict:
 
 def compute_softspots_upcoming(acct_dir: Path, acct_cfg: dict, posted_folders: set[str], now_pt: datetime) -> list[dict]:
     scenes_dir = acct_dir / "scenes"
-    sched = acct_cfg.get("posting", {}).get("schedule", {})
+    sched = acct_cfg.get("schedule") or acct_cfg.get("posting", {}).get("schedule", {})
     times = sched.get("post_times", ["12:00", "19:00"])
     ready_names = [n for n in list_folder_names("softspots/scenes") if n not in posted_folders]
     ready_dirs = [scenes_dir / n for n in ready_names]
@@ -454,7 +454,8 @@ def build_dashboard_data() -> dict:
         acct_cfg = json.loads((acct_dir / "account.json").read_text()) if (acct_dir / "account.json").exists() else {}
         posting_cfg = acct_cfg.get("posting", {})
         enabled = bool(posting_cfg.get("enabled", True))
-        post_times = posting_cfg.get("schedule", {}).get("post_times", ["12:00"])
+        sched_cfg = posting_cfg.get("schedule") or acct_cfg.get("schedule") or {}
+        post_times = sched_cfg.get("post_times", ["12:00"])
         posts_per_day = max(1, len(post_times))
 
         state_path = acct_dir / "state.json"

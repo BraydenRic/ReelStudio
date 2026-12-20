@@ -93,3 +93,11 @@ softspots/explore/2026-12-13-bestie/after_render.status
 
 # Private handoff notes (logins); never commit
 HANDOFF.private.md
+
+# Studio Command Dashboard (Next.js)
+dashboard/node_modules/
+dashboard/.next/
+dashboard/.env
+dashboard/.env*.local
+
+dashboard/*.tsbuildinfo
