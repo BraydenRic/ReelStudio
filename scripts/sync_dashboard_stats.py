@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -26,6 +27,39 @@ ROOT = Path(__file__).resolve().parent.parent
 PT = ZoneInfo("America/Los_Angeles")
 FB_GRAPH = "https://graph.facebook.com/v27.0"
 IG_GRAPH = "https://graph.instagram.com/v26.0"
+
+
+def _load_git_files() -> set[str]:
+    try:
+        out = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL)
+        return {line.strip() for line in out.splitlines() if line.strip()}
+    except Exception:
+        return set()
+
+
+GIT_FILES: set[str] = _load_git_files()
+
+
+def repo_file_exists(rel: str) -> bool:
+    return (ROOT / rel).exists() or rel in GIT_FILES
+
+
+def list_folder_names(rel_parent: str) -> list[str]:
+    names: set[str] = set()
+    disk_dir = ROOT / rel_parent
+    if disk_dir.exists():
+        for d in disk_dir.iterdir():
+            if d.is_dir() and not d.name.startswith("."):
+                names.add(d.name)
+    prefix = rel_parent.rstrip("/") + "/"
+    for f in GIT_FILES:
+        if f.startswith(prefix):
+            rest = f[len(prefix):]
+            if "/" in rest:
+                sub = rest.split("/", 1)[0]
+                if sub and not sub.startswith("."):
+                    names.add(sub)
+    return sorted(names, key=lambda name: natural_key(name))
 
 REEL_METRICS = [
     "views",
@@ -308,14 +342,12 @@ def fetch_media_metrics(adef: dict, media_id: str, token: str) -> dict:
 
 def compute_softspots_upcoming(acct_dir: Path, acct_cfg: dict, posted_folders: set[str], now_pt: datetime) -> list[dict]:
     scenes_dir = acct_dir / "scenes"
-    if not scenes_dir.exists():
-        return []
     sched = acct_cfg.get("posting", {}).get("schedule", {})
     times = sched.get("post_times", ["12:00", "19:00"])
-    ready_dirs = sorted(
-        [d for d in scenes_dir.iterdir() if d.is_dir() and d.name not in posted_folders and not d.name.startswith(".")],
-        key=lambda p: natural_key(p.name),
-    )
+    ready_names = [n for n in list_folder_names("softspots/scenes") if n not in posted_folders]
+    ready_dirs = [scenes_dir / n for n in ready_names]
+    if not ready_dirs:
+        return []
 
     # Generate upcoming slots starting from today's next unpassed slot
     upcoming_slots: list[datetime] = []
@@ -340,7 +372,7 @@ def compute_softspots_upcoming(acct_dir: Path, acct_cfg: dict, posted_folders: s
             "time_pt": slot_dt.strftime("%H:%M"),
             "caption": read_caption(folder, acct_cfg.get("posting", {}).get("caption", "")),
             "format": infer_format("softspots", folder, folder.name),
-            "has_video": (folder / "reel.mp4").exists(),
+            "has_video": repo_file_exists(f"softspots/scenes/{folder.name}/reel.mp4"),
             "cover_rel": None,
         })
     return items
@@ -348,16 +380,15 @@ def compute_softspots_upcoming(acct_dir: Path, acct_cfg: dict, posted_folders: s
 
 def compute_reelpost_upcoming(adef: dict, acct_dir: Path, acct_cfg: dict, posted_folders: set[str], now_pt: datetime) -> list[dict]:
     posting = acct_cfg.get("posting", {})
-    reels_dir = acct_dir / posting.get("reels_folder", "reels")
-    if not reels_dir.exists():
-        return []
+    reels_folder = posting.get("reels_folder", "reels")
+    reels_dir = acct_dir / reels_folder
     sched = posting.get("schedule", {})
     times = sched.get("post_times", ["12:00"])
     default_cap = posting.get("caption", "")
-    ready_dirs = sorted(
-        [d for d in reels_dir.iterdir() if d.is_dir() and d.name not in posted_folders and not d.name.startswith(".")],
-        key=lambda p: natural_key(p.name),
-    )
+    ready_names = [n for n in list_folder_names(f"{adef['id']}/{reels_folder}") if n not in posted_folders]
+    ready_dirs = [reels_dir / n for n in ready_names]
+    if not ready_dirs:
+        return []
 
     items = []
     cursor_dt = now_pt
@@ -387,9 +418,8 @@ def compute_reelpost_upcoming(adef: dict, acct_dir: Path, acct_cfg: dict, posted
             slot_dt = found
         cursor_dt = max(cursor_dt, slot_dt + timedelta(minutes=1))
 
-        cover_rel = None
-        if (folder / "cover.jpg").exists():
-            cover_rel = f"{adef['id']}/{posting.get('reels_folder', 'reels')}/{folder.name}/cover.jpg"
+        rel_base = f"{adef['id']}/{reels_folder}/{folder.name}"
+        cover_rel = f"{rel_base}/cover.jpg" if repo_file_exists(f"{rel_base}/cover.jpg") else None
 
         items.append({
             "account_id": adef["id"],
@@ -399,7 +429,10 @@ def compute_reelpost_upcoming(adef: dict, acct_dir: Path, acct_cfg: dict, posted
             "time_pt": slot_dt.strftime("%H:%M"),
             "caption": read_caption(folder, default_cap),
             "format": infer_format(adef["id"], folder, folder.name),
-            "has_video": any((folder / fn).exists() for fn in ("reel.mp4", "reel-main.mp4", "reel-heavens.mp4")),
+            "has_video": any(
+                repo_file_exists(f"{rel_base}/{fn}")
+                for fn in ("reel.mp4", "reel-main.mp4", "reel-heavens.mp4")
+            ),
             "cover_rel": cover_rel,
         })
     return items
@@ -711,9 +744,14 @@ def build_dashboard_data() -> dict:
 
 def main() -> None:
     payload = build_dashboard_data()
+    text = json.dumps(payload, indent=2) + "\n"
     out_path = ROOT / "stats" / "dashboard-data.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(payload, indent=2) + "\n")
+    out_path.write_text(text)
+    mirror_path = ROOT / "dashboard" / "src" / "data" / "dashboard-data.json"
+    if (ROOT / "dashboard").exists():
+        mirror_path.parent.mkdir(parents=True, exist_ok=True)
+        mirror_path.write_text(text)
     s = payload["summary"]
     print(
         f"Synced dashboard-data.json | live_profiles={payload['live_accounts_synced']}/10 "
