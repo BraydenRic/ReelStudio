@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isLocalMode } from "@/lib/auth";
+import { isLocalMode } from "@/lib/session";
 import { loadDashboardData } from "@/lib/data";
 
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DashboardData, ReviewDecision, StagingItem } from "@/lib/types";
-import { isLocalMode } from "@/lib/auth";
+import { isLocalMode } from "@/lib/session";
 
 const REPO_ROOT = path.resolve(process.cwd(), "..");
 const STATS_FILE = path.join(REPO_ROOT, "stats", "dashboard-data.json");

@@ -1,5 +1,6 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth, isLocalMode } from "@/lib/auth";
+import { SESSION_COOKIE, isLocalMode, verifySessionToken } from "@/lib/session";
 import { loadDashboardData, loadStagingItems } from "@/lib/data";
 import { DashboardShell } from "@/components/DashboardShell";
 
@@ -10,11 +11,12 @@ export default async function HomePage() {
   let userEmail: string | null = null;
 
   if (!localMode) {
-    const session = await auth();
-    if (!session?.user?.email) {
+    const cookieStore = await cookies();
+    const session = await verifySessionToken(cookieStore.get(SESSION_COOKIE)?.value);
+    if (!session) {
       redirect("/login");
     }
-    userEmail = session.user.email;
+    userEmail = session.email;
   }
 
   const data = loadDashboardData();

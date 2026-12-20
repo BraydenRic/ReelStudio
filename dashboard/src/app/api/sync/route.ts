@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { NextResponse } from "next/server";
-import { isLocalMode } from "@/lib/auth";
+import { isLocalMode } from "@/lib/session";
 
 const execFileAsync = promisify(execFile);
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isLocalMode } from "@/lib/auth";
+import { isLocalMode } from "@/lib/session";
 import { saveReviewDecision } from "@/lib/data";
 import type { ReviewStatus } from "@/lib/types";
 

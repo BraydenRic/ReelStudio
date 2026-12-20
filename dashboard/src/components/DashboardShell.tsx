@@ -180,7 +180,7 @@ export function DashboardShell({
                   <span className="hidden max-w-[180px] truncate text-xs text-slate-400 lg:inline">{userEmail}</span>
                 )}
                 <a
-                  href="/api/auth/signout"
+                  href="/api/auth/logout"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
                 >
                   <LogOut className="h-3.5 w-3.5" />
