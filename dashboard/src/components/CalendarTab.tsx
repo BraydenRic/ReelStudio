@@ -94,7 +94,24 @@ export function CalendarTab({ data }: { data: DashboardData }) {
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-[var(--ink)]">{a.handle}</div>
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-sm font-medium text-[var(--ink)]">{a.handle}</span>
+                    {a.tiktok?.status === "synced" ? (
+                      <span className="pill-sage shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
+                        TT synced
+                      </span>
+                    ) : a.tiktok?.status === "empty" ? (
+                      <span className="pill-rose shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
+                        TT empty
+                      </span>
+                    ) : a.tiktok?.status === "behind" ? (
+                      <span className="pill-amber shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
+                        {a.tiktok.behind_count} TT behind
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-[10px] text-[var(--ink-muted)]">IG only</span>
+                    )}
+                  </div>
                   <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
                     {a.post_times.map(fmtTime12).join(" · ")} PT
                   </div>
@@ -148,6 +165,15 @@ export function CalendarTab({ data }: { data: DashboardData }) {
                       #{item.folder.split("-")[0]}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-[var(--ink-secondary)]">{title}</span>
+                    <span className="shrink-0 text-[11px] font-medium">
+                      {item.tiktok_synced === true ? (
+                        <span className="pill-sage rounded px-2 py-0.5">IG + TT</span>
+                      ) : item.tiktok_synced === false ? (
+                        <span className="pill-amber rounded px-2 py-0.5">Needs TT</span>
+                      ) : (
+                        <span className="text-[var(--ink-muted)]">IG only</span>
+                      )}
+                    </span>
                   </div>
                 );
               })}

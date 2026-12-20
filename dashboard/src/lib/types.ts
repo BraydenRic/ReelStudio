@@ -9,6 +9,15 @@ export interface AccountTotals {
   avg_watch_sec: number | null;
 }
 
+export interface AccountTikTok {
+  enabled: boolean;
+  status: "synced" | "behind" | "empty" | "ig_only";
+  method: "tiktok_studio" | "buffer" | "none" | string;
+  behind_count: number;
+  synced_through: string | null;
+  note: string;
+}
+
 export interface AccountData {
   id: string;
   name: string;
@@ -30,6 +39,7 @@ export interface AccountData {
   health: "healthy" | "warning" | "urgent" | "paused";
   next_slot: string | null;
   last_slot: string | null;
+  tiktok?: AccountTikTok;
   totals: AccountTotals;
   data_quality: {
     live_profile: boolean;
@@ -76,6 +86,7 @@ export interface UpcomingItem {
   format: string;
   has_video: boolean;
   cover_rel: string | null;
+  tiktok_synced?: boolean | null;
 }
 
 export interface HistoryPoint {

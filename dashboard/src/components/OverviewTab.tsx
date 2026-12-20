@@ -148,7 +148,8 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                 <th className="px-3 py-3 text-right font-medium">Like %</th>
                 <th className="px-3 py-3 text-right font-medium">Shares</th>
                 <th className="px-3 py-3 text-right font-medium">Queued</th>
-                <th className="py-3 pl-3 pr-6 text-right font-medium">Runway</th>
+                <th className="px-3 py-3 text-right font-medium">Runway</th>
+                <th className="py-3 pl-3 pr-6 text-right font-medium">TikTok</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -210,7 +211,7 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                     <td className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums">
                       {a.ready_count}
                     </td>
-                    <td className="py-3.5 pl-3 pr-6 text-right font-mono text-xs tabular-nums">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums">
                       {a.enabled ? (
                         <span className="text-[var(--ink-secondary)]">
                           {a.runway_days.toFixed(1)}d{" "}
@@ -218,6 +219,26 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                         </span>
                       ) : (
                         <span className="text-[var(--ink-muted)]">Paused</span>
+                      )}
+                    </td>
+                    <td
+                      className="py-3.5 pl-3 pr-6 text-right text-xs"
+                      title={a.tiktok?.note || ""}
+                    >
+                      {a.tiktok?.status === "synced" ? (
+                        <span className="pill-sage inline-block rounded-md px-2 py-0.5 font-medium">
+                          Synced
+                        </span>
+                      ) : a.tiktok?.status === "empty" ? (
+                        <span className="pill-rose inline-block rounded-md px-2 py-0.5 font-medium tabular-nums">
+                          Empty · {a.tiktok.behind_count}
+                        </span>
+                      ) : a.tiktok?.status === "behind" ? (
+                        <span className="pill-amber inline-block rounded-md px-2 py-0.5 font-medium tabular-nums">
+                          {a.tiktok.behind_count} behind
+                        </span>
+                      ) : (
+                        <span className="text-[var(--ink-muted)]">IG only</span>
                       )}
                     </td>
                   </tr>

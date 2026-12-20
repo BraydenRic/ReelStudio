@@ -438,10 +438,77 @@ def compute_reelpost_upcoming(adef: dict, acct_dir: Path, acct_cfg: dict, posted
     return items
 
 
+def load_tiktok_queue() -> dict:
+    p = ROOT / "stats" / "tiktok-queue.json"
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text()).get("accounts", {})
+    except Exception:
+        return {}
+
+
+def compute_tiktok_status(aid: str, tt_map: dict, upcoming: list[dict], today_pt: str) -> tuple[dict, list[dict]]:
+    cfg = tt_map.get(aid) or {}
+    tt_enabled = bool(cfg.get("enabled", False))
+    method = str(cfg.get("method", "none"))
+    synced_through = cfg.get("synced_through")
+    synced_set = set(cfg.get("synced_folders") or [])
+    note = str(cfg.get("note", ""))
+
+    enriched = []
+    behind_count = 0
+    for item in upcoming:
+        if not tt_enabled:
+            tt_synced = None
+        else:
+            tt_synced = item["folder"] in synced_set
+            if not tt_synced:
+                behind_count += 1
+        enriched.append({**item, "tiktok_synced": tt_synced})
+
+    if not tt_enabled:
+        status = "ig_only"
+    elif behind_count == 0:
+        status = "synced"
+    elif synced_through and synced_through <= today_pt:
+        status = "empty"
+    else:
+        status = "behind"
+
+    return (
+        {
+            "enabled": tt_enabled,
+            "status": status,
+            "method": method,
+            "behind_count": behind_count,
+            "synced_through": synced_through,
+            "note": note,
+        },
+        enriched,
+    )
+
+
 def build_dashboard_data() -> dict:
     now_utc = datetime.now(timezone.utc)
     now_pt = now_utc.astimezone(PT)
+    today_pt_str = now_pt.strftime("%Y-%m-%d")
     historical = load_historical_insights()
+    tiktok_map = load_tiktok_queue()
+
+    # Preserve last live-synced metrics if running locally without API tokens
+    prev_path = ROOT / "stats" / "dashboard-data.json"
+    prev_accounts: dict[str, dict] = {}
+    prev_reels: dict[str, dict] = {}
+    if prev_path.exists():
+        try:
+            prev_raw = json.loads(prev_path.read_text())
+            for a in prev_raw.get("accounts", []):
+                prev_accounts[a["id"]] = a
+            for r in prev_raw.get("reels", []):
+                prev_reels[r["id"]] = r
+        except Exception:
+            pass
 
     accounts_out = []
     all_reels_out = []
@@ -466,6 +533,14 @@ def build_dashboard_data() -> dict:
         token = os.environ.get(adef["token_env"], "").strip()
 
         profile = fetch_profile(adef, ig_id, token) if token else {}
+        if not token and aid in prev_accounts and prev_accounts[aid].get("followers") is not None:
+            pa = prev_accounts[aid]
+            profile = {
+                "followers": pa.get("followers"),
+                "following": pa.get("following"),
+                "media_count": pa.get("media_count"),
+                "profile_picture_url": pa.get("profile_picture_url"),
+            }
         if profile and "profile_error" not in profile:
             live_accounts_synced += 1
 
@@ -488,16 +563,19 @@ def build_dashboard_data() -> dict:
 
             live = fetch_media_metrics(adef, media_id, token) if (token and media_id and idx >= max(0, len(posted_list) - 35)) else {}
             hist = historical.get((aid, folder_name), {})
+            prev_r = prev_reels.get(f"{aid}:{folder_name}", {}) if not token else {}
 
-            # Merge live over historical fallback
-            views = live.get("views", hist.get("views"))
-            reach = live.get("reach", hist.get("reach"))
-            likes = live.get("likes", hist.get("likes"))
-            comments = live.get("comments", hist.get("comments"))
-            shares = live.get("shares", hist.get("shares"))
-            saved = live.get("saved", hist.get("saved"))
-            avg_watch_ms = live.get("ig_reels_avg_watch_time", hist.get("ig_reels_avg_watch_time"))
-            total_watch_ms = live.get("ig_reels_video_view_total_time", hist.get("ig_reels_video_view_total_time"))
+            # Merge live over previous cached live metrics / historical fallback
+            views = live.get("views", prev_r.get("views") if prev_r.get("views") is not None else hist.get("views"))
+            reach = live.get("reach", prev_r.get("reach") if prev_r.get("reach") is not None else hist.get("reach"))
+            likes = live.get("likes", prev_r.get("likes") if prev_r.get("likes") is not None else hist.get("likes"))
+            comments = live.get("comments", prev_r.get("comments") if prev_r.get("comments") is not None else hist.get("comments"))
+            shares = live.get("shares", prev_r.get("shares") if prev_r.get("shares") is not None else hist.get("shares"))
+            saved = live.get("saved", prev_r.get("saved") if prev_r.get("saved") is not None else hist.get("saved"))
+            prev_watch_ms = prev_r.get("avg_watch_sec") * 1000.0 if prev_r.get("avg_watch_sec") else None
+            avg_watch_ms = live.get("ig_reels_avg_watch_time", prev_watch_ms if prev_watch_ms is not None else hist.get("ig_reels_avg_watch_time"))
+            prev_total_ms = prev_r.get("total_watch_min") * 60000.0 if prev_r.get("total_watch_min") else None
+            total_watch_ms = live.get("ig_reels_video_view_total_time", prev_total_ms if prev_total_ms is not None else hist.get("ig_reels_video_view_total_time"))
 
             if live.get("live_insights"):
                 insights_reels_count += 1
@@ -557,12 +635,13 @@ def build_dashboard_data() -> dict:
                 "cover_rel": cover_rel,
             })
 
-        # Compute upcoming queue schedule
+        # Compute upcoming queue schedule + TikTok sync parity
         if adef["kind"] == "softspots":
-            upcoming = compute_softspots_upcoming(acct_dir, acct_cfg, posted_folders, now_pt)
+            upcoming_raw = compute_softspots_upcoming(acct_dir, acct_cfg, posted_folders, now_pt)
         else:
-            upcoming = compute_reelpost_upcoming(adef, acct_dir, acct_cfg, posted_folders, now_pt)
+            upcoming_raw = compute_reelpost_upcoming(adef, acct_dir, acct_cfg, posted_folders, now_pt)
 
+        tiktok_info, upcoming = compute_tiktok_status(aid, tiktok_map, upcoming_raw, today_pt_str)
         all_upcoming_out.extend(upcoming)
 
         ready_count = len(upcoming)
@@ -604,6 +683,7 @@ def build_dashboard_data() -> dict:
             "health": health,
             "next_slot": next_slot,
             "last_slot": last_slot,
+            "tiktok": tiktok_info,
             "totals": {
                 "views": acct_views,
                 "reach": acct_reach,
