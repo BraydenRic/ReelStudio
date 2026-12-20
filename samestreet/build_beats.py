@@ -85,6 +85,12 @@ def build(spec_path: Path) -> Path:
     start, end = spec["start"], spec["end"]
     cuts = spec.get("cuts") or detect_onsets(song, start, end, spec.get("onset_threshold", 0.45),
                                              spec.get("min_gap", 0.18))
+    # Hard guard (2026-12-20): permanently block the retired Dec 11 offbeat main.m4a cuts (7.448 / 11.105)
+    if song.name == "main.m4a" and any(abs(c - bad) < 0.005 for c in cuts for bad in (7.448, 11.105)):
+        raise SystemExit(
+            "REFUSING TO BUILD: detected retired Dec 11 offbeat main.m4a cuts (7.448 / 11.105). "
+            "Use main_22slot_v2 from docs/dreamcore-beat-templates.json (7.259 / 10.887) instead."
+        )
     (base / "cuts.json").write_text(json.dumps({"cuts": cuts}, indent=1))
     # frame of each cut (at or just before the note), from the start
     # "frame_mode": "floor" (default) = the frame at or before each note
