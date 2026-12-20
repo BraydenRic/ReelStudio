@@ -76,15 +76,17 @@ export function OverviewTab({ data }: { data: DashboardData }) {
       {/* Single Unified Summary Strip */}
       <section className="panel grid grid-cols-2 divide-y divide-[var(--border)] rounded-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-6 py-5">
-          <div className="text-xs font-medium text-[var(--ink-muted)]">Followers</div>
+          <div className="text-xs font-medium text-[var(--ink-muted)]">Followers (IG + TT)</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-            {fmtNum(s.total_followers)}
+            {fmtNum(s.total_followers + (s.tiktok_followers || 0))}
           </div>
-          <div className="mt-1 text-xs text-[var(--ink-muted)]">{s.active_accounts} active accounts</div>
+          <div className="mt-1 text-xs text-[var(--ink-muted)]">
+            {fmtNum(s.total_followers)} IG · {fmtNum(s.tiktok_followers || 0)} TikTok
+          </div>
         </div>
 
         <div className="px-6 py-5">
-          <div className="text-xs font-medium text-[var(--ink-muted)]">Total Views</div>
+          <div className="text-xs font-medium text-[var(--ink-muted)]">IG Views</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
             {fmtNum(s.total_views)}
           </div>
@@ -92,19 +94,19 @@ export function OverviewTab({ data }: { data: DashboardData }) {
         </div>
 
         <div className="px-6 py-5">
-          <div className="text-xs font-medium text-[var(--ink-muted)]">Likes</div>
+          <div className="text-xs font-medium text-[var(--ink-muted)]">Likes (IG + TT)</div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="font-mono text-2xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-              {fmtNum(s.total_likes)}
+              {fmtNum(s.total_likes + (s.tiktok_likes || 0))}
             </span>
             {s.avg_like_rate !== null && (
               <span className="font-mono text-xs font-medium text-[var(--sage-fg)] tabular-nums">
-                {s.avg_like_rate.toFixed(1)}%
+                {s.avg_like_rate.toFixed(1)}% IG
               </span>
             )}
           </div>
           <div className="mt-1 text-xs text-[var(--ink-muted)]">
-            {fmtNum(s.total_shares)} shares · {fmtNum(s.total_saved)} saves
+            {fmtNum(s.total_likes)} IG · {fmtNum(s.tiktok_likes || 0)} TikTok
           </div>
         </div>
 
@@ -142,14 +144,14 @@ export function OverviewTab({ data }: { data: DashboardData }) {
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink-muted)]">
                 <th className="py-3 pl-6 pr-3 font-medium">Account</th>
-                <th className="px-3 py-3 text-right font-medium">Followers</th>
-                <th className="px-3 py-3 text-right font-medium">Views</th>
-                <th className="px-3 py-3 text-right font-medium">Likes</th>
-                <th className="px-3 py-3 text-right font-medium">Like %</th>
-                <th className="px-3 py-3 text-right font-medium">Shares</th>
-                <th className="px-3 py-3 text-right font-medium">Queued</th>
+                <th className="px-3 py-3 text-right font-medium">IG Fol</th>
+                <th className="px-3 py-3 text-right font-medium">IG Views</th>
+                <th className="px-3 py-3 text-right font-medium">IG Likes</th>
+                <th className="px-3 py-3 text-right font-medium">IG %</th>
+                <th className="px-3 py-3 text-right font-medium">TT Fol</th>
+                <th className="px-3 py-3 text-right font-medium">TT Likes</th>
                 <th className="px-3 py-3 text-right font-medium">Runway</th>
-                <th className="py-3 pl-3 pr-6 text-right font-medium">TikTok</th>
+                <th className="py-3 pl-3 pr-6 text-right font-medium">TT Queue</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -206,10 +208,10 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                       )}
                     </td>
                     <td className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums">
-                      {fmtNum(a.totals.shares)}
+                      {a.tiktok?.enabled ? fmtNum(a.tiktok.followers) : <span className="text-[var(--ink-muted)]">—</span>}
                     </td>
                     <td className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums">
-                      {a.ready_count}
+                      {a.tiktok?.enabled ? fmtNum(a.tiktok.likes) : <span className="text-[var(--ink-muted)]">—</span>}
                     </td>
                     <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums">
                       {a.enabled ? (

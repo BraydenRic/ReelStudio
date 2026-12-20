@@ -50,11 +50,15 @@ export function loadDashboardData(): DashboardData {
             ...a,
             tiktok: {
               enabled: false,
+              handle: null,
               status: "ig_only",
               method: "none",
               behind_count: 0,
               synced_through: null,
               note: cfg?.note || "Instagram only",
+              followers: null,
+              likes: null,
+              videos: null,
             },
           };
         }
@@ -68,6 +72,7 @@ export function loadDashboardData(): DashboardData {
         return {
           ...a,
           tiktok: {
+            ...a.tiktok,
             enabled: true,
             status,
             method: cfg.method || "tiktok_studio",

@@ -1,20 +1,22 @@
 {
-  "generated_at": "2026-12-20T05:39:14.555100+00:00",
-  "generated_at_pt": "Dec 19, 2026 \u00b7 09:39 PM PT",
+  "generated_at": "2026-12-20T05:53:42.398174+00:00",
+  "generated_at_pt": "Dec 19, 2026 \u00b7 09:53 PM PT",
   "live_accounts_synced": 10,
   "summary": {
     "active_accounts": 9,
     "total_accounts": 10,
     "total_followers": 88,
+    "tiktok_followers": 73,
+    "tiktok_likes": 1031,
     "total_views": 33967,
     "total_reach": 28378,
     "total_likes": 2489,
     "total_shares": 151,
     "total_saved": 183,
     "avg_like_rate": 8.77,
-    "total_posted": 110,
-    "total_queued": 96,
-    "shortest_runway_days": 4.0
+    "total_posted": 117,
+    "total_queued": 89,
+    "shortest_runway_days": 3.5
   },
   "accounts": [
     {
@@ -35,19 +37,23 @@
       "media_count": 16,
       "profile_picture_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t51.82787-15/958216562_18016293662793735_3934402930489645840_n.jpg?_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=7d201b&_nc_ohc=Fv2LDPw-SocQ7kNvwHfe__K&_nc_oc=Adrdd40HrEkJPj0jEeMR8s3-OgsB8ASz5hvWxOu7IeOLqRvMDBG0b99EFd0wz6rL87k&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&edm=AJ-jyNUEAAAA&_nc_gid=6WviS2D2vLUVAmrRmMGjoA&oh=00_AQUoWUQ2srVoWAO2Cxa6CILK7ohIY4G3yxL8TTLnXMMkag&oe=6B2D28B8",
       "profile_error": null,
-      "posted_count": 16,
-      "ready_count": 11,
-      "runway_days": 5.5,
+      "posted_count": 17,
+      "ready_count": 10,
+      "runway_days": 5.0,
       "health": "healthy",
-      "next_slot": "2026-12-19T18:00:00-08:00",
+      "next_slot": "2026-12-20T12:00:00-08:00",
       "last_slot": "2026-12-24T18:00:00-08:00",
       "tiktok": {
         "enabled": true,
+        "handle": "@the.same.street",
         "status": "synced",
         "method": "tiktok_studio",
         "behind_count": 0,
         "synced_through": "2026-12-24",
-        "note": "All upcoming Reels (17-27) scheduled in TikTok Studio through Dec 24"
+        "note": "All upcoming Reels (17-27) scheduled in TikTok Studio through Dec 24",
+        "followers": 31,
+        "likes": 388,
+        "videos": 17
       },
       "totals": {
         "views": 22175,
@@ -91,11 +97,15 @@
       "last_slot": "2026-12-25T19:00:00-08:00",
       "tiktok": {
         "enabled": true,
+        "handle": "@soft.spots5",
         "status": "behind",
         "method": "tiktok_studio",
         "behind_count": 5,
         "synced_through": "2026-12-29",
-        "note": "MAXED to TikTok 10-day limit (19-25 scheduled Dec 26-29 7:00 PM PT); 26-30 unlock as Dec 30+ opens"
+        "note": "MAXED to TikTok 10-day limit (19-25 scheduled Dec 26-29 7:00 PM PT); 26-30 unlock as Dec 30+ opens",
+        "followers": 1,
+        "likes": 10,
+        "videos": 28
       },
       "totals": {
         "views": 3377,
@@ -131,19 +141,23 @@
       "media_count": 3,
       "profile_picture_url": "https://scontent-lga3-2.cdninstagram.com/v/t51.82787-19/958164658_18156048079570735_616657708419942453_n.jpg?stp=dst-jpg_s240x240_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=GLJuHDkvx05c1IBAADWIYCrrzo4IbmNDAQAB2402400j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDc5LkMzIn0%3D&_nc_ohc=SYhKYcHUHnoQ7kNvwHyGmKf&_nc_oc=AdqZtoKjpdR_E-4S8a2UIb2hcwzU43hXFUq1MtUOxPh8eDd-2lR5gHSLpLVBz622IUg&_nc_zt=24&_nc_ht=scontent-lga3-2.cdninstagram.com&edm=AP4hL3IEAAAA&_nc_gid=FL9cYKYtW_-CqA0hZ50NYA&_nc_tpa=Q5bMBQIXwu2NaYVzltuxVI3T_zq_dgEa707u2nnrMwRIbMAf__kGp8HpN395ogHamxbhfBUxR6MlFZuAzA&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQXMwW--h0PhDJ3a29_6cp4I-ZKUczbX7Nk_k1lYpyex5g&oe=6B2D4A52",
       "profile_error": null,
-      "posted_count": 3,
-      "ready_count": 18,
-      "runway_days": 9.0,
+      "posted_count": 4,
+      "ready_count": 17,
+      "runway_days": 8.5,
       "health": "healthy",
-      "next_slot": "2026-12-19T19:30:00-08:00",
+      "next_slot": "2026-12-20T13:00:00-08:00",
       "last_slot": "2026-12-28T13:00:00-08:00",
       "tiktok": {
         "enabled": false,
+        "handle": null,
         "status": "ig_only",
         "method": "none",
         "behind_count": 0,
         "synced_through": null,
-        "note": "Instagram only (no TikTok account connected yet)"
+        "note": "Instagram only (no TikTok account connected yet)",
+        "followers": null,
+        "likes": null,
+        "videos": null
       },
       "totals": {
         "views": 395,
@@ -179,19 +193,23 @@
       "media_count": 7,
       "profile_picture_url": "https://scontent-lga3-1.cdninstagram.com/v/t51.82787-19/958164350_18159774262528865_7064370100400349437_n.jpg?stp=dst-jpg_s240x240_tt6&_nc_cat=101&_nc_map=urlgen_bucketless&ig_cache_key=GH5tHDlhix7uN4RAAP3gQHwtrwlibmNDAQAB2402400j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDc5LkMzIn0%3D&_nc_ohc=2B97J2r3OmMQ7kNvwG9jYAo&_nc_oc=AdpRQHBqih5ZEHKaW3QuCjtZF0k4u9N_T4hNGVY-r13ACs9cXJ0-NJ5MwoIDVYt51Ys&_nc_zt=24&_nc_ht=scontent-lga3-1.cdninstagram.com&edm=AP4hL3IEAAAA&_nc_gid=eGhKNRNaVwDJxgo_pzFaZQ&_nc_tpa=Q5bMBQJysxqHQ0sZ1AiGUQTk9VapMJJlUIkU9o8l81e0XXC2Dj13S67APzRhVqMBiTGuOHs8-8e3dy-nAA&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQUVe2fAKm7YE3y8Ji6p02BwF5VOlMsm-Bi9GPJwv-lzzQ&oe=6B2D20B7",
       "profile_error": null,
-      "posted_count": 7,
-      "ready_count": 8,
-      "runway_days": 4.0,
-      "health": "healthy",
-      "next_slot": "2026-12-19T17:30:00-08:00",
+      "posted_count": 8,
+      "ready_count": 7,
+      "runway_days": 3.5,
+      "health": "warning",
+      "next_slot": "2026-12-20T11:30:00-08:00",
       "last_slot": "2026-12-23T11:30:00-08:00",
       "tiktok": {
         "enabled": true,
+        "handle": "@past.the.hill",
         "status": "synced",
         "method": "buffer",
         "behind_count": 0,
         "synced_through": "2026-12-23",
-        "note": "All 8 upcoming Reels (08-15) scheduled in Buffer through Dec 23"
+        "note": "All 8 upcoming Reels (08-15) scheduled in Buffer through Dec 23",
+        "followers": 7,
+        "likes": 221,
+        "videos": 7
       },
       "totals": {
         "views": 927,
@@ -227,19 +245,23 @@
       "media_count": 7,
       "profile_picture_url": "https://scontent-lga3-1.xx.fbcdn.net/v/t51.82787-15/954377576_18009664205828705_3157246446554190206_n.jpg?_nc_cat=101&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=7d201b&_nc_ohc=civQLMcE5ocQ7kNvwGqXGtz&_nc_oc=AdoR3j5b62eD5ET2OxE_metfx_PbqRXBfEQczIV-uGmRXlNjCg1CESUDaftJyHFiB_U&_nc_zt=23&_nc_ht=scontent-lga3-1.xx&edm=AJ-jyNUEAAAA&_nc_gid=ws9JzRyQCdml77INdDHFCg&oh=00_AQXfQ7HiLa43Z7VMM6fRLqioxvSY5J3CL8ihuEI6RWGfRw&oe=6B2D28BA",
       "profile_error": null,
-      "posted_count": 16,
-      "ready_count": 8,
-      "runway_days": 4.0,
-      "health": "healthy",
-      "next_slot": "2026-12-19T17:00:00-08:00",
+      "posted_count": 17,
+      "ready_count": 7,
+      "runway_days": 3.5,
+      "health": "warning",
+      "next_slot": "2026-12-20T11:00:00-08:00",
       "last_slot": "2026-12-23T11:00:00-08:00",
       "tiktok": {
         "enabled": true,
+        "handle": "@never.places",
         "status": "synced",
         "method": "buffer",
         "behind_count": 0,
         "synced_through": "2026-12-23",
-        "note": "All 7 upcoming Reels (18-24) scheduled in Buffer through Dec 23"
+        "note": "All 7 upcoming Reels (18-24) scheduled in Buffer through Dec 23",
+        "followers": 2,
+        "likes": 45,
+        "videos": 8
       },
       "totals": {
         "views": 1768,
@@ -283,11 +305,15 @@
       "last_slot": "2026-12-23T16:00:00-08:00",
       "tiktok": {
         "enabled": false,
+        "handle": null,
         "status": "ig_only",
         "method": "none",
         "behind_count": 0,
         "synced_through": null,
-        "note": "Instagram only (no TikTok account connected yet)"
+        "note": "Instagram only (no TikTok account connected yet)",
+        "followers": null,
+        "likes": null,
+        "videos": null
       },
       "totals": {
         "views": 305,
@@ -323,19 +349,23 @@
       "media_count": 3,
       "profile_picture_url": "https://scontent-lga3-1.cdninstagram.com/v/t51.82787-19/958331003_17880768327585809_3867337247356355053_n.jpg?stp=dst-jpg_s240x240_tt6&_nc_cat=100&_nc_map=urlgen_bucketless&ig_cache_key=GHv4HjkREHrMdoY-AO0BUIe8iqs1bmNDAQAB2402400j-ccb7-5&ccb=7-5&_nc_sid=669407&efg=eyJ2ZW5jb2RlX3RhZyI6InByb2ZpbGVfcGljLnd3dy4xMDgwLkMzIn0%3D&_nc_ohc=U26aKEx6r6wQ7kNvwHU8-eM&_nc_oc=AdrSyImGqznLFz42m3mTP9Xc08Pi3-jEaCKsH2S266yIE6UhrtKi0WInV2MJR1llRM4&_nc_zt=24&_nc_ht=scontent-lga3-1.cdninstagram.com&edm=AP4hL3IEAAAA&_nc_gid=7FHJRx-yRYGlsyxAB9Tzlg&_nc_tpa=Q5bMBQKwNkiwBglgb4QVRPGt5bGi_-gTmW4FSDJ5Vb3DuJaYrNIdDu9FkQvhMpWQxXKnp7e8-rgCengEsA&_nc_ct=FQQlChUKLDwVAhUCAAAA&oh=00_AQUHwgDGh7sfP3AheJcPawV-YBj2yQSSw-A-jsjO7AM7rw&oe=6B2D2EEF",
       "profile_error": null,
-      "posted_count": 3,
-      "ready_count": 9,
-      "runway_days": 4.5,
+      "posted_count": 4,
+      "ready_count": 8,
+      "runway_days": 4.0,
       "health": "healthy",
-      "next_slot": "2026-12-19T19:30:00-08:00",
+      "next_slot": "2026-12-20T13:30:00-08:00",
       "last_slot": "2026-12-23T19:30:00-08:00",
       "tiktok": {
         "enabled": false,
+        "handle": null,
         "status": "ig_only",
         "method": "none",
         "behind_count": 0,
         "synced_through": null,
-        "note": "Instagram only (no TikTok account connected yet)"
+        "note": "Instagram only (no TikTok account connected yet)",
+        "followers": null,
+        "likes": null,
+        "videos": null
       },
       "totals": {
         "views": 262,
@@ -371,19 +401,23 @@
       "media_count": 16,
       "profile_picture_url": "https://scontent-lga3-2.xx.fbcdn.net/v/t51.82787-15/945817956_18129110320769637_247238850647070670_n.jpg?_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=7d201b&_nc_ohc=BIFCngH43xIQ7kNvwEmoh3a&_nc_oc=AdpzMY88XPVCbUIjI9CbomBlEH1sLn6Z0KgyanPEFWUSEIldbr9j14yW3ub9li-YkkI&_nc_zt=23&_nc_ht=scontent-lga3-2.xx&edm=AJ-jyNUEAAAA&_nc_gid=WjREsgVvYcZpNATcvycyLg&oh=00_AQVboGVgHLcSr2b-E9CHeV_QOYJ9uc-K13fnu380SI_6yg&oe=6B2D24F7",
       "profile_error": null,
-      "posted_count": 16,
-      "ready_count": 9,
-      "runway_days": 4.5,
+      "posted_count": 17,
+      "ready_count": 8,
+      "runway_days": 4.0,
       "health": "healthy",
-      "next_slot": "2026-12-19T18:30:00-08:00",
+      "next_slot": "2026-12-20T12:30:00-08:00",
       "last_slot": "2026-12-23T18:30:00-08:00",
       "tiktok": {
         "enabled": true,
+        "handle": "@the.endless.place",
         "status": "synced",
         "method": "tiktok_studio",
         "behind_count": 0,
         "synced_through": "2026-12-25",
-        "note": "All 9 upcoming Reels (17-25) scheduled in TikTok Studio through Dec 25 6:00 PM PT"
+        "note": "All 9 upcoming Reels (17-25) scheduled in TikTok Studio through Dec 25 6:00 PM PT",
+        "followers": 29,
+        "likes": 261,
+        "videos": 12
       },
       "totals": {
         "views": 2049,
@@ -420,19 +454,23 @@
       "media_count": 16,
       "profile_picture_url": "https://scontent-lga3-1.xx.fbcdn.net/v/t51.82787-15/952245877_17899897323437385_6038025884181073829_n.jpg?_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=7d201b&_nc_ohc=0I97k7caJiEQ7kNvwE5jbS7&_nc_oc=Adoaf2uiMuMBVCFW9pM1AKZffd0RvEGZOr8mlxpUo-tMmHv96IZIb2oci7NI-QNV4KI&_nc_zt=23&_nc_ht=scontent-lga3-1.xx&edm=AJ-jyNUEAAAA&_nc_gid=7hCjvAh1knCEs6HHpr5_mw&oh=00_AQVuGGfiiA3hDfuBYY70obsRk3_z0Y3XIDdJK7IIAp9YUg&oe=6B2D18CD",
       "profile_error": null,
-      "posted_count": 16,
-      "ready_count": 13,
-      "runway_days": 4.3,
+      "posted_count": 17,
+      "ready_count": 12,
+      "runway_days": 4.0,
       "health": "healthy",
-      "next_slot": "2026-12-19T16:00:00-08:00",
+      "next_slot": "2026-12-19T20:00:00-08:00",
       "last_slot": "2026-12-23T16:00:00-08:00",
       "tiktok": {
         "enabled": true,
+        "handle": "@88chimes",
         "status": "behind",
         "method": "buffer",
         "behind_count": 1,
         "synced_through": "2026-12-23",
-        "note": "Buffer Free 10/10 MAXED (19-28 through Dec 23 12:00 PM PT); #29 waits for tomorrow's noon slot"
+        "note": "Buffer Free 10/10 MAXED (19-28 through Dec 23 12:00 PM PT); #29 waits for tomorrow's noon slot",
+        "followers": 3,
+        "likes": 106,
+        "videos": 15
       },
       "totals": {
         "views": 2402,
@@ -476,11 +514,15 @@
       "last_slot": null,
       "tiktok": {
         "enabled": false,
+        "handle": null,
         "status": "ig_only",
         "method": "none",
         "behind_count": 0,
         "synced_through": null,
-        "note": "Paused (Instagram only)"
+        "note": "Paused (Instagram only)",
+        "followers": null,
+        "likes": null,
+        "videos": null
       },
       "totals": {
         "views": 307,
@@ -931,6 +973,33 @@
       "source": "state_only",
       "thumbnail_url": null,
       "cover_rel": "samestreet/reels/16/cover.jpg"
+    },
+    {
+      "id": "samestreet:17",
+      "account_id": "samestreet",
+      "account_name": "The Same Street",
+      "handle": "@the.same.street",
+      "accent": "#34D399",
+      "folder": "17",
+      "media_id": "18137437294684259",
+      "posted_at": "2026-12-20T05:27:32+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJnU3OGE6/",
+      "caption": "don't stay here after dark \ud83c\udf11\n\n#dreamcore #liminalspace #weirdcore #dreamworld #aiart",
+      "format": "Beat-Cut",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": "samestreet/reels/17/cover.jpg"
     },
     {
       "id": "softspots:01-toilets-with-a-view",
@@ -1743,6 +1812,33 @@
       "cover_rel": "offbeatzoo/reels/03/cover.jpg"
     },
     {
+      "id": "offbeatzoo:04",
+      "account_id": "offbeatzoo",
+      "account_name": "Offbeat Zoo",
+      "handle": "@offbeat.zoo",
+      "accent": "#22D3EE",
+      "folder": "04",
+      "media_id": "18101257754679880",
+      "posted_at": "2026-12-20T05:26:16+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJeCxhktB/",
+      "caption": "which crystal cut hit hardest? \ud83c\udf0b\ud83d\udc8e\u2728",
+      "format": "Macro ASMR",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": "offbeatzoo/reels/04/cover.jpg"
+    },
+    {
       "id": "pastthehill:01",
       "account_id": "pastthehill",
       "account_name": "Past The Hill",
@@ -1930,6 +2026,33 @@
       "source": "state_only",
       "thumbnail_url": null,
       "cover_rel": "pastthehill/reels/07/cover.jpg"
+    },
+    {
+      "id": "pastthehill:08",
+      "account_id": "pastthehill",
+      "account_name": "Past The Hill",
+      "handle": "@past.the.hill",
+      "accent": "#38BDF8",
+      "folder": "08",
+      "media_id": "17930472915444790",
+      "posted_at": "2026-12-20T05:27:04+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJhaTBHS1/",
+      "caption": "50 stories of the same house \ud83c\udfe0\n\n#dreamcore #liminalspace #surreal #weirdcore #aesthetic",
+      "format": "Animated",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": null
     },
     {
       "id": "neverplaces:01",
@@ -2364,6 +2487,33 @@
       "cover_rel": "neverplaces/reels/16/cover.jpg"
     },
     {
+      "id": "neverplaces:17",
+      "account_id": "neverplaces",
+      "account_name": "Never Places",
+      "handle": "@never.places",
+      "accent": "#2DD4BF",
+      "folder": "17",
+      "media_id": "18107034068560550",
+      "posted_at": "2026-12-20T05:25:23+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJXEtB0-X/",
+      "caption": "memories from a place you never visited \ud83c\udf08\u2601\ufe0f\n\n#retrofuturism #dreamcore #liminalspace #weirdcore #aesthetic",
+      "format": "Animated",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": "neverplaces/reels/17/cover.jpg"
+    },
+    {
       "id": "nearunreal:01",
       "account_id": "nearunreal",
       "account_name": "Near Unreal",
@@ -2548,6 +2698,33 @@
       "like_rate": 11.82,
       "share_rate": 0.91,
       "save_rate": 0.91,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": null
+    },
+    {
+      "id": "unmadeframes:04",
+      "account_id": "unmadeframes",
+      "account_name": "Unmade Frames",
+      "handle": "@unmade.frames",
+      "accent": "#FB7185",
+      "folder": "04",
+      "media_id": "17999790234064653",
+      "posted_at": "2026-12-20T05:28:27+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJtdtxt5h/",
+      "caption": "midnight neon stations on mirror water \ud83c\udf19",
+      "format": "Animated",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
       "source": "state_only",
       "thumbnail_url": null,
       "cover_rel": null
@@ -2985,6 +3162,33 @@
       "cover_rel": null
     },
     {
+      "id": "endlessplace:17",
+      "account_id": "endlessplace",
+      "account_name": "The Endless Place",
+      "handle": "@the.endless.place",
+      "accent": "#C084FC",
+      "folder": "17",
+      "media_id": "18107483336549014",
+      "posted_at": "2026-12-20T05:24:31+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJQjnOPyq/",
+      "caption": "orbital sanctuaries 2500 \ud83d\udcad\u2601\ufe0f\n\n#dreamcore #liminalspace #futurism #surreal #dreamworld",
+      "format": "Animated",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": "endlessplace/reels/17/cover.jpg"
+    },
+    {
       "id": "88chimes:01",
       "account_id": "88chimes",
       "account_name": "88 Chimes",
@@ -3417,6 +3621,33 @@
       "cover_rel": "88chimes/reels/16/cover.jpg"
     },
     {
+      "id": "88chimes:17",
+      "account_id": "88chimes",
+      "account_name": "88 Chimes",
+      "handle": "@88chimes",
+      "accent": "#F59E0B",
+      "folder": "17",
+      "media_id": "17910475917348657",
+      "posted_at": "2026-12-20T05:23:35+00:00",
+      "permalink": "https://www.instagram.com/reel/DhKJK9TNWTe/",
+      "caption": "500 crystal dominoes \u00b7 wait for it \ud83d\udc8e",
+      "format": "Blender 3D",
+      "views": null,
+      "reach": null,
+      "likes": null,
+      "comments": null,
+      "shares": null,
+      "saved": null,
+      "avg_watch_sec": null,
+      "total_watch_min": null,
+      "like_rate": null,
+      "share_rate": null,
+      "save_rate": null,
+      "source": "state_only",
+      "thumbnail_url": null,
+      "cover_rel": "88chimes/reels/17/cover.jpg"
+    },
+    {
       "id": "feralfootwork:01",
       "account_id": "feralfootwork",
       "account_name": "Feral Footwork",
@@ -3472,90 +3703,6 @@
     }
   ],
   "upcoming": [
-    {
-      "account_id": "88chimes",
-      "folder": "17",
-      "scheduled_at": "2026-12-19T16:00:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "16:00",
-      "caption": "500 crystal dominoes \u00b7 wait for it \ud83d\udc8e",
-      "format": "Blender 3D",
-      "has_video": true,
-      "cover_rel": "88chimes/reels/17/cover.jpg",
-      "tiktok_synced": true
-    },
-    {
-      "account_id": "neverplaces",
-      "folder": "17",
-      "scheduled_at": "2026-12-19T17:00:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "17:00",
-      "caption": "memories from a place you never visited \ud83c\udf08\u2601\ufe0f\n\n#retrofuturism #dreamcore #liminalspace #weirdcore #aesthetic",
-      "format": "Animated",
-      "has_video": true,
-      "cover_rel": "neverplaces/reels/17/cover.jpg",
-      "tiktok_synced": true
-    },
-    {
-      "account_id": "pastthehill",
-      "folder": "08",
-      "scheduled_at": "2026-12-19T17:30:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "17:30",
-      "caption": "50 stories of the same house \ud83c\udfe0\n\n#dreamcore #liminalspace #surreal #weirdcore #aesthetic",
-      "format": "Animated",
-      "has_video": true,
-      "cover_rel": null,
-      "tiktok_synced": true
-    },
-    {
-      "account_id": "samestreet",
-      "folder": "17",
-      "scheduled_at": "2026-12-19T18:00:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "18:00",
-      "caption": "don't stay here after dark \ud83c\udf11\n\n#dreamcore #liminalspace #weirdcore #dreamworld #aiart",
-      "format": "Beat-Cut",
-      "has_video": true,
-      "cover_rel": "samestreet/reels/17/cover.jpg",
-      "tiktok_synced": true
-    },
-    {
-      "account_id": "endlessplace",
-      "folder": "17",
-      "scheduled_at": "2026-12-19T18:30:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "18:30",
-      "caption": "orbital sanctuaries 2500 \ud83d\udcad\u2601\ufe0f\n\n#dreamcore #liminalspace #futurism #surreal #dreamworld",
-      "format": "Animated",
-      "has_video": true,
-      "cover_rel": "endlessplace/reels/17/cover.jpg",
-      "tiktok_synced": true
-    },
-    {
-      "account_id": "offbeatzoo",
-      "folder": "04",
-      "scheduled_at": "2026-12-19T19:30:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "19:30",
-      "caption": "which crystal cut hit hardest? \ud83c\udf0b\ud83d\udc8e\u2728",
-      "format": "Macro ASMR",
-      "has_video": true,
-      "cover_rel": "offbeatzoo/reels/04/cover.jpg",
-      "tiktok_synced": null
-    },
-    {
-      "account_id": "unmadeframes",
-      "folder": "04",
-      "scheduled_at": "2026-12-19T19:30:00-08:00",
-      "date_pt": "2026-12-19",
-      "time_pt": "19:30",
-      "caption": "midnight neon stations on mirror water \ud83c\udf19",
-      "format": "Animated",
-      "has_video": true,
-      "cover_rel": null,
-      "tiktok_synced": null
-    },
     {
       "account_id": "88chimes",
       "folder": "18",
@@ -4754,14 +4901,14 @@
     },
     {
       "date": "2026-12-19",
-      "synced_at": "2026-12-20T05:39:14.555100+00:00",
+      "synced_at": "2026-12-20T05:53:42.398174+00:00",
       "total_followers": 88,
       "total_views": 33967,
       "total_reach": 28378,
       "total_likes": 2489,
       "total_shares": 151,
       "total_saved": 183,
-      "total_posted": 110,
+      "total_posted": 117,
       "by_account": {
         "samestreet": {
           "followers": 48,
@@ -4769,7 +4916,7 @@
           "likes": 2086,
           "shares": 112,
           "saved": 149,
-          "posted": 16
+          "posted": 17
         },
         "softspots": {
           "followers": 3,
@@ -4785,7 +4932,7 @@
           "likes": 5,
           "shares": 4,
           "saved": 0,
-          "posted": 3
+          "posted": 4
         },
         "pastthehill": {
           "followers": 18,
@@ -4793,7 +4940,7 @@
           "likes": 32,
           "shares": 0,
           "saved": 3,
-          "posted": 7
+          "posted": 8
         },
         "neverplaces": {
           "followers": 3,
@@ -4801,7 +4948,7 @@
           "likes": 90,
           "shares": 0,
           "saved": 9,
-          "posted": 16
+          "posted": 17
         },
         "nearunreal": {
           "followers": 1,
@@ -4817,7 +4964,7 @@
           "likes": 23,
           "shares": 1,
           "saved": 2,
-          "posted": 3
+          "posted": 4
         },
         "endlessplace": {
           "followers": 4,
@@ -4825,7 +4972,7 @@
           "likes": 107,
           "shares": 5,
           "saved": 8,
-          "posted": 16
+          "posted": 17
         },
         "88chimes": {
           "followers": 0,
@@ -4833,7 +4980,7 @@
           "likes": 20,
           "shares": 0,
           "saved": 2,
-          "posted": 16
+          "posted": 17
         },
         "feralfootwork": {
           "followers": 2,

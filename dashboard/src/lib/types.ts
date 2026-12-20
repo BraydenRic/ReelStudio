@@ -11,11 +11,15 @@ export interface AccountTotals {
 
 export interface AccountTikTok {
   enabled: boolean;
+  handle?: string | null;
   status: "synced" | "behind" | "empty" | "ig_only";
   method: "tiktok_studio" | "buffer" | "none" | string;
   behind_count: number;
   synced_through: string | null;
   note: string;
+  followers?: number | null;
+  likes?: number | null;
+  videos?: number | null;
 }
 
 export interface AccountData {
@@ -108,6 +112,8 @@ export interface DashboardData {
     active_accounts: number;
     total_accounts: number;
     total_followers: number;
+    tiktok_followers?: number;
+    tiktok_likes?: number;
     total_views: number;
     total_reach: number;
     total_likes: number;

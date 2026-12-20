@@ -448,9 +448,45 @@ def load_tiktok_queue() -> dict:
         return {}
 
 
-def compute_tiktok_status(aid: str, tt_map: dict, upcoming: list[dict], today_pt: str) -> tuple[dict, list[dict]]:
+def fetch_tiktok_public_stats(handle: str) -> dict:
+    if not handle:
+        return {}
+    clean = handle.lstrip("@").strip()
+    url = f"https://www.tiktok.com/@{clean}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        },
+    )
+    try:
+        html = urllib.request.urlopen(req, timeout=12).read().decode("utf-8", "ignore")
+        m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', html)
+        if not m:
+            return {}
+        data = json.loads(m.group(1))
+        st = data.get("__DEFAULT_SCOPE__", {}).get("webapp.user-detail", {}).get("userInfo", {}).get("stats", {})
+        if not st:
+            return {}
+        return {
+            "followers": int(st.get("followerCount", 0)),
+            "likes": int(st.get("heartCount", 0)),
+            "videos": int(st.get("videoCount", 0)),
+        }
+    except Exception:
+        return {}
+
+
+def compute_tiktok_status(
+    aid: str,
+    tt_map: dict,
+    upcoming: list[dict],
+    today_pt: str,
+    prev_tt: dict | None = None,
+) -> tuple[dict, list[dict]]:
     cfg = tt_map.get(aid) or {}
     tt_enabled = bool(cfg.get("enabled", False))
+    handle = str(cfg.get("handle", "")).strip()
     method = str(cfg.get("method", "none"))
     synced_through = cfg.get("synced_through")
     synced_set = set(cfg.get("synced_folders") or [])
@@ -476,14 +512,24 @@ def compute_tiktok_status(aid: str, tt_map: dict, upcoming: list[dict], today_pt
     else:
         status = "behind"
 
+    live_tt = fetch_tiktok_public_stats(handle) if (tt_enabled and handle) else {}
+    prev_tt = prev_tt or {}
+    tt_followers = live_tt.get("followers", prev_tt.get("followers"))
+    tt_likes = live_tt.get("likes", prev_tt.get("likes"))
+    tt_videos = live_tt.get("videos", prev_tt.get("videos"))
+
     return (
         {
             "enabled": tt_enabled,
+            "handle": f"@{handle}" if handle else None,
             "status": status,
             "method": method,
             "behind_count": behind_count,
             "synced_through": synced_through,
             "note": note,
+            "followers": tt_followers if tt_enabled else None,
+            "likes": tt_likes if tt_enabled else None,
+            "videos": tt_videos if tt_enabled else None,
         },
         enriched,
     )
@@ -641,7 +687,8 @@ def build_dashboard_data() -> dict:
         else:
             upcoming_raw = compute_reelpost_upcoming(adef, acct_dir, acct_cfg, posted_folders, now_pt)
 
-        tiktok_info, upcoming = compute_tiktok_status(aid, tiktok_map, upcoming_raw, today_pt_str)
+        prev_tt = prev_accounts.get(aid, {}).get("tiktok") if aid in prev_accounts else None
+        tiktok_info, upcoming = compute_tiktok_status(aid, tiktok_map, upcoming_raw, today_pt_str, prev_tt)
         all_upcoming_out.extend(upcoming)
 
         ready_count = len(upcoming)
@@ -795,6 +842,8 @@ def build_dashboard_data() -> dict:
     total_shares = sum(a["totals"]["shares"] for a in accounts_out)
     total_saved = sum(a["totals"]["saved"] for a in accounts_out)
     total_followers = sum((a["followers"] or 0) for a in accounts_out)
+    tiktok_followers = sum(((a.get("tiktok") or {}).get("followers") or 0) for a in accounts_out)
+    tiktok_likes = sum(((a.get("tiktok") or {}).get("likes") or 0) for a in accounts_out)
     denom = total_reach if total_reach > 0 else total_views
 
     payload = {
@@ -805,6 +854,8 @@ def build_dashboard_data() -> dict:
             "active_accounts": len(active_accounts),
             "total_accounts": len(accounts_out),
             "total_followers": total_followers,
+            "tiktok_followers": tiktok_followers,
+            "tiktok_likes": tiktok_likes,
             "total_views": total_views,
             "total_reach": total_reach,
             "total_likes": total_likes,
