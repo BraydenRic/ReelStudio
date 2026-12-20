@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T05:03:18.228427+00:00",
-  "generated_at_pt": "Dec 19, 2026 \u00b7 09:03 PM PT",
+  "generated_at": "2026-12-20T05:39:14.555100+00:00",
+  "generated_at_pt": "Dec 19, 2026 \u00b7 09:39 PM PT",
   "live_accounts_synced": 10,
   "summary": {
     "active_accounts": 9,
@@ -47,7 +47,7 @@
         "method": "tiktok_studio",
         "behind_count": 0,
         "synced_through": "2026-12-24",
-        "note": "All 11 upcoming Reels (17-27) scheduled in TikTok Studio through Dec 24"
+        "note": "All upcoming Reels (17-27) scheduled in TikTok Studio through Dec 24"
       },
       "totals": {
         "views": 22175,
@@ -93,9 +93,9 @@
         "enabled": true,
         "status": "behind",
         "method": "tiktok_studio",
-        "behind_count": 12,
-        "synced_through": "2026-12-26",
-        "note": "Older legacy static Reels run til Dec 26; 12 new V2 animated Reels (19-30) not mirrored yet"
+        "behind_count": 5,
+        "synced_through": "2026-12-29",
+        "note": "MAXED to TikTok 10-day limit (19-25 scheduled Dec 26-29 7:00 PM PT); 26-30 unlock as Dec 30+ opens"
       },
       "totals": {
         "views": 3377,
@@ -186,12 +186,12 @@
       "next_slot": "2026-12-19T17:30:00-08:00",
       "last_slot": "2026-12-23T11:30:00-08:00",
       "tiktok": {
-        "enabled": false,
-        "status": "ig_only",
-        "method": "none",
+        "enabled": true,
+        "status": "synced",
+        "method": "buffer",
         "behind_count": 0,
-        "synced_through": null,
-        "note": "Instagram only (no TikTok account connected yet)"
+        "synced_through": "2026-12-23",
+        "note": "All 8 upcoming Reels (08-15) scheduled in Buffer through Dec 23"
       },
       "totals": {
         "views": 927,
@@ -235,11 +235,11 @@
       "last_slot": "2026-12-23T11:00:00-08:00",
       "tiktok": {
         "enabled": true,
-        "status": "behind",
-        "method": "tiktok_studio",
-        "behind_count": 8,
-        "synced_through": "2026-12-22",
-        "note": "Pre-rebrand TikTok queue ends Dec 22; new Dreamcore Reels (17-24) not mirrored yet"
+        "status": "synced",
+        "method": "buffer",
+        "behind_count": 0,
+        "synced_through": "2026-12-23",
+        "note": "All 7 upcoming Reels (18-24) scheduled in Buffer through Dec 23"
       },
       "totals": {
         "views": 1768,
@@ -379,11 +379,11 @@
       "last_slot": "2026-12-23T18:30:00-08:00",
       "tiktok": {
         "enabled": true,
-        "status": "behind",
+        "status": "synced",
         "method": "tiktok_studio",
-        "behind_count": 9,
-        "synced_through": "2026-12-22",
-        "note": "TikTok runs 1x/day til Dec 22; new 2x/day Reels (17-25) not mirrored yet"
+        "behind_count": 0,
+        "synced_through": "2026-12-25",
+        "note": "All 9 upcoming Reels (17-25) scheduled in TikTok Studio through Dec 25 6:00 PM PT"
       },
       "totals": {
         "views": 2049,
@@ -428,11 +428,11 @@
       "last_slot": "2026-12-23T16:00:00-08:00",
       "tiktok": {
         "enabled": true,
-        "status": "empty",
+        "status": "behind",
         "method": "buffer",
-        "behind_count": 13,
-        "synced_through": "2026-12-19",
-        "note": "Buffer Free queue (07-16) ended Dec 19 12:00 PT; load 17-26 next (10-slot free cap)"
+        "behind_count": 1,
+        "synced_through": "2026-12-23",
+        "note": "Buffer Free 10/10 MAXED (19-28 through Dec 23 12:00 PM PT); #29 waits for tomorrow's noon slot"
       },
       "totals": {
         "views": 2402,
@@ -3482,7 +3482,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/17/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "neverplaces",
@@ -3494,7 +3494,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "neverplaces/reels/17/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -3506,7 +3506,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -3530,7 +3530,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/17/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -3566,7 +3566,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/18/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "nearunreal",
@@ -3590,7 +3590,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -3602,7 +3602,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -3626,7 +3626,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "88chimes",
@@ -3638,7 +3638,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/19/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "endlessplace",
@@ -3650,7 +3650,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/18/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -3698,7 +3698,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/20/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "neverplaces",
@@ -3710,7 +3710,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -3722,7 +3722,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -3746,7 +3746,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/19/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "softspots",
@@ -3758,7 +3758,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -3794,7 +3794,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/21/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "nearunreal",
@@ -3818,7 +3818,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -3830,7 +3830,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -3854,7 +3854,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "88chimes",
@@ -3866,7 +3866,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/22/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "endlessplace",
@@ -3878,7 +3878,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/20/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -3926,7 +3926,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/23/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "neverplaces",
@@ -3938,7 +3938,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -3950,7 +3950,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -3974,7 +3974,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/21/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "softspots",
@@ -3986,7 +3986,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -4022,7 +4022,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/24/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "nearunreal",
@@ -4046,7 +4046,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -4058,7 +4058,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -4082,7 +4082,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "88chimes",
@@ -4094,7 +4094,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/25/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "endlessplace",
@@ -4106,7 +4106,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/22/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -4154,7 +4154,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/26/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "neverplaces",
@@ -4166,7 +4166,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -4178,7 +4178,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -4202,7 +4202,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/23/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "softspots",
@@ -4214,7 +4214,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -4250,7 +4250,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/27/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "nearunreal",
@@ -4274,7 +4274,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "pastthehill",
@@ -4286,7 +4286,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": null
+      "tiktok_synced": true
     },
     {
       "account_id": "samestreet",
@@ -4310,7 +4310,7 @@
       "format": "V2 6-Room Animated",
       "has_video": true,
       "cover_rel": null,
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "88chimes",
@@ -4322,7 +4322,7 @@
       "format": "Blender 3D",
       "has_video": true,
       "cover_rel": "88chimes/reels/28/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "endlessplace",
@@ -4334,7 +4334,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/24/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "offbeatzoo",
@@ -4406,7 +4406,7 @@
       "format": "Animated",
       "has_video": true,
       "cover_rel": "endlessplace/reels/25/cover.jpg",
-      "tiktok_synced": false
+      "tiktok_synced": true
     },
     {
       "account_id": "softspots",
@@ -4754,7 +4754,7 @@
     },
     {
       "date": "2026-12-19",
-      "synced_at": "2026-12-20T05:03:18.228427+00:00",
+      "synced_at": "2026-12-20T05:39:14.555100+00:00",
       "total_followers": 88,
       "total_views": 33967,
       "total_reach": 28378,
