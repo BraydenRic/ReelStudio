@@ -37,8 +37,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-# Where Instagram can fetch a Reel's cover.jpg (this repo is public).
-PUBLIC_FILES = "https://raw.githubusercontent.com/BraydenRic/BibleVerseDaily/main/"
+# Where Instagram can fetch a Reel's media/cover (this repo is public).
+PUBLIC_FILES = f"https://raw.githubusercontent.com/{os.environ.get('GITHUB_REPOSITORY', 'BraydenRic/ReelStudio')}/main/"
 SECRET_KEYS = ("IG_USER_ID", "FB_PAGE_ID", "FB_PAGE_TOKEN")
 IG_LOGIN_SECRET_KEYS = ("IG_USER_ID", "IG_ACCESS_TOKEN")
 AUTH_MODES = ("facebook_page", "instagram_login")

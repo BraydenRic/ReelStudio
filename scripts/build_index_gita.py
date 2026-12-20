@@ -73,7 +73,7 @@ def page_lines(chapter: int) -> list[str]:
     # anonymous-looking clients get HTTP 429.
     for attempt in range(5):
         r = requests.get(WIKISOURCE.format(n=chapter), timeout=60,
-                         headers={"User-Agent": "daily-verse-index-builder/1.0 (https://github.com/BraydenRic/BibleVerseDaily)"})
+                         headers={"User-Agent": "reel-studio-index-builder/1.0 (https://github.com/BraydenRic/ReelStudio)"})
         if r.status_code != 429:
             break
         time.sleep(10 * (attempt + 1))

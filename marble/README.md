@@ -619,7 +619,7 @@ per the standing rule):
 - Plan: extract ONE bar / a key section from each model, fit it to the
   1.0 x 0.2 slab, keep its materials; check on stills before any render.
 - 2026-12-12: tried "Continue with Google" on sketchfab.com (login + signup
-  pages, braystach account) in the user's Chrome → back to
+  pages, owner Chrome profile) in the user's Chrome → back to
   `/login?error_code=1` both times; console full of `ERR_BLOCKED_BY_CLIENT`
   (an ad blocker blocking Sketchfab scripts is the likely cause). Next: allow
   sketchfab.com in the blocker, or the user signs up once by hand.

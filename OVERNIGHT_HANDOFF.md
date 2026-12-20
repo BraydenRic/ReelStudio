@@ -85,7 +85,7 @@ python3 scripts/reel_stats.py
 
 ## 5. Google Flow Credit Audit (`2,745 / 3,000` Used)
 
-All generations ran on Chrome `/u/5/` (`fullstach@gmail.com`). Live balance checked directly in Google Flow after all 80 Reels finished: **`21,617` credits remaining** (started at `24,362`, hard floor was `21,362`).
+All generations ran on Chrome `/u/5/` (see `HANDOFF.private.md`). Live balance checked directly in Google Flow after all 80 Reels finished: **`21,617` credits remaining** (started at `24,362`, hard floor was `21,362`).
 
 | Bucket | Volume | Credits | Avg / Reel |
 |---|---|---|---|

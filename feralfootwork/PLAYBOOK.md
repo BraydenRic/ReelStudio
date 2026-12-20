@@ -22,7 +22,7 @@ Rebranded **2026-12-15 night** from `bibleatnoon` (IG ID `17841458868136012`; ol
   5. Optional dry run: `gh workflow run reels.yml -f account=feralfootwork -f mode=check`.
 
 ## Production Pipeline & Lessons Learned (Updated 2026-12-16 Evening — Full Verbatim Recipe in `feralfootwork/RECIPE.md`)
-- **Flow project (`/u/5/`, `fullstach@gmail.com`):** `Animal Dance Lab` (`1e10e7ca-356a-408f-b847-f32e9c297f8e`)
+- **Flow project (`/u/5/`, see `HANDOFF.private.md`):** `Animal Dance Lab` (`1e10e7ca-356a-408f-b847-f32e9c297f8e`)
 - **PROVEN BREAKTHROUGH (2026-12-16 Evening) — True 1:1 Frame-for-Frame Viral Dance Character Swap inside Google Flow:**
   - **NEVER** slap recycled songs onto random stock dances or text-to-video animals (owner culled 17/19 overnight Reels on 2026-12-16 because off-beat non-viral dances flop!).
   - **HOW TO DO TRUE 1:1 VIRAL DANCE TRANSFER IN FLOW (2-Step Pipeline — Owner Approved 2026-12-16 on `T02` 3-Cat Wassup!):**

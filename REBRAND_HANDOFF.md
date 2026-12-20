@@ -75,7 +75,7 @@ For any of the 4 accounts (`feralfootwork`, `offbeatzoo`, `neverplaces`, `pastth
 ```
 
 ### Critical Technical Notes for `instagram_login` Accounts (`feralfootwork`, `offbeatzoo`, `pastthehill`)
-1. **New `reelpost` auth mode (`"auth": "instagram_login"`):** Added in `reelpost/account.py`, `reelpost/meta.py`, and `reelpost/cli.py`. Instead of `rupload.facebook.com`, it publishes to `https://graph.instagram.com/v26.0` using each account's existing `IG_USER_ID_*` + `IG_ACCESS_TOKEN_*` GitHub Secrets and passes `video_url = https://raw.githubusercontent.com/BraydenRic/BibleVerseDaily/main/<account>/reels/NN/reel.mp4` (plus `cover_url` if `cover.jpg` exists).
+1. **New `reelpost` auth mode (`"auth": "instagram_login"`):** Added in `reelpost/account.py`, `reelpost/meta.py`, and `reelpost/cli.py`. Instead of `rupload.facebook.com`, it publishes to `https://graph.instagram.com/v26.0` using each account's existing `IG_USER_ID_*` + `IG_ACCESS_TOKEN_*` GitHub Secrets and passes `video_url = https://raw.githubusercontent.com/BraydenRic/ReelStudio/main/<account>/reels/NN/reel.mp4` (plus `cover_url` if `cover.jpg` exists).
 2. **ALWAYS `git push origin main` BEFORE posting or running `--check`:** Instagram's servers pull both `reel.mp4` and `cover.jpg` straight from `raw.githubusercontent.com/.../main/...`.
 3. **Never touch `accounts/{christianity,islam,hinduism}.json`:** Leaving them `"enabled": false` keeps `daily-post.yml` silent while keeping `refresh-token.yml` refreshing all 3 Instagram tokens every Monday.
 4. **Always `git pull --rebase origin main` before pushing** because GitHub bots commit `*/state.json` after every post.

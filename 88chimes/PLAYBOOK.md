@@ -305,7 +305,7 @@ recipe". Other Blender formats come later (user: "keep that in mind").
         due to browser mixed-content / Private Network Access blocking.
       - *Working method:* After `88chimes/reels/NN/reel.mp4` is pushed to `main`, inside the Buffer
         composer on `publish.buffer.com`, fetch directly from GitHub raw (`HTTPS`, `CORS *`):
-        `https://raw.githubusercontent.com/BraydenRic/BibleVerseDaily/main/88chimes/reels/NN/reel.mp4`,
+        `https://raw.githubusercontent.com/BraydenRic/ReelStudio/main/88chimes/reels/NN/reel.mp4`,
         wrap the blob in `new File([blob], 'reelNN.mp4', { type: 'video/mp4' })`, attach via
         `DataTransfer` to `document.querySelector('input[type=file]')` and dispatch `change`, fill
         caption from `caption.txt`, wait for `Schedule Post` to enable, and click `Schedule Post`

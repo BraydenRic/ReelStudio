@@ -19,7 +19,7 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 ---
 
 ## Repeatable V5 Glass ASMR Recipe & Pitfall Checklist (Locked 2026-12-18)
-- **Flow Project (`/u/5/`, `fullstach@gmail.com`):** `09b05b67-2faa-4f96-99cb-8a91042fb718` (Glass) & `ccc3dac1-4255-4ae4-a527-5f3a2b794e88` (New Satisfying ASMR).
+- **Flow Project (`/u/5/`, see `HANDOFF.private.md`):** `09b05b67-2faa-4f96-99cb-8a91042fb718` (Glass) & `ccc3dac1-4255-4ae4-a527-5f3a2b794e88` (New Satisfying ASMR).
 - **Step 1 — Frame-0 Stills (`Nano Banana 3 · 9:16 · 2K · High · x2 · 0 credits`):**
   - Always generate a **sleek 2-inch-tall rectangular horizontal blown-glass bar** (never bulky 4-inch bricks or rounded loaves, which cause mid-cut stops and lava/volume collapse).
   - **CRITICAL KNIFE ORIENTATION LOCK (ASMR #8 Golden Standard, 2026-12-19):** Frame the chef's dark-shirt torso directly behind the golden oak cutting board with the right gloved hand holding the chef's knife **ALREADY angled at a steep `50°–60°` diagonal ACROSS the center of the bar (blade tip pointing toward the front-left corner of the cutting board)**, hovering **1–2 inches ABOVE** the 100% intact uncut bar! **INSTANT REJECT** any still where the knife blade is horizontal/parallel (`===` over `===`) with the long axis of the bar — parallel-knife stills cause impossible mid-air rotations, blade clipping through glass, or magical perpendicular splits!

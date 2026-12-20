@@ -287,7 +287,7 @@ def test_a_cover_jpg_becomes_the_instagram_cover_url(fake_meta, account_on_disk)
     assert cli.main(["dreamy", "next", "--check"]) == 0
     create = next(call for call in fake_meta if call[0] == "post" and call[1].endswith("/media"))
     assert create[2]["cover_url"] == (
-        "https://raw.githubusercontent.com/BraydenRic/BibleVerseDaily/main/dreamy/reels/01/cover.jpg")
+        "https://raw.githubusercontent.com/BraydenRic/ReelStudio/main/dreamy/reels/01/cover.jpg")
     assert "thumb_offset" not in create[2]
 
 
@@ -442,9 +442,9 @@ def test_instagram_login_account_uses_explicit_secrets_and_posts_without_faceboo
     assert cli.main(["dreamy", "next"]) == 0
     create = next(c for c in calls if c[0] == "post" and c[1].endswith("/media"))
     assert create[3]["video_url"] == (
-        "https://raw.githubusercontent.com/BraydenRic/BibleVerseDaily/main/dreamy/reels/01/reel.mp4")
+        "https://raw.githubusercontent.com/BraydenRic/ReelStudio/main/dreamy/reels/01/reel.mp4")
     assert create[3]["cover_url"] == (
-        "https://raw.githubusercontent.com/BraydenRic/BibleVerseDaily/main/dreamy/reels/01/cover.jpg")
+        "https://raw.githubusercontent.com/BraydenRic/ReelStudio/main/dreamy/reels/01/cover.jpg")
     state = load_state(folder / "state.json")
     assert state["posted"][0]["permalink"] == "https://www.instagram.com/reel/iglogin1/"
     assert "facebook" not in state["posted"][0]

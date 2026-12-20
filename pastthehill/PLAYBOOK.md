@@ -31,7 +31,7 @@ Rebranded **2026-12-15 night** from `gitaatnoon` (IG ID `17841415865939791`; old
 - **Approved reference concepts (`v3` & `v4`, 2026-12-16):** 50-storey skyscraper of stacked pastel houses with lawn balconies piercing a cloud ring; extreme-wide aerial of thousands of pastel houses in concentric rings around a turquoise pond; floating square-lawn house sky-city connected by white ladders; mile-tall step-pyramid covered in thousands of pastel houses; sky-bridge of pastel houses over clouds; grid of identical green domes each topped with a pastel house; colossal pastel tower on hill.
 
 ## Production Pipeline & Approved Queued Lineup (`02–06`, 2026-12-16 Evening — Owner Approved ALL 5!)
-- **Flow project (`/u/5/`, `fullstach@gmail.com`):** `Past The Hill` (`d3e762b0-b968-42c2-96d5-465c87e305fb`)
+- **Flow project (`/u/5/`, see `HANDOFF.private.md`):** `Past The Hill` (`d3e762b0-b968-42c2-96d5-465c87e305fb`)
 - **Approved Max-Quality Pipeline (`1440×2560 @ 30fps`, native real-time speed):**
   1. **Images (`0 cr`):** `Nano Banana 3 · 9:16 · 2K · High · x2` (`1530×2720`) with `samestreet/brand/u-style.jpg` attached via `Search assets: u-style` on EVERY prompt + exact `week1` miniature-3D header + wildly creative mega-scale pastel buildings/structures. Always show owner all stills before animating.
   2. **Video (`12 cr`/shot = `48 cr`/Reel):** `Omni 1.2 Flash · 9:16 · 720p · 4s · x1` (`3.92s` native duration → **`stretch x1.00`**, zero slow-mo morphing artifacts!). Visually QA every clip start/mid/end before assembling.
