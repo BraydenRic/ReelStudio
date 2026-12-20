@@ -7,87 +7,80 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCopy,
-  Film,
-  MonitorPlay,
   RotateCcw,
-  Sparkles,
   Wrench,
   XCircle,
 } from "lucide-react";
 import type { ReviewStatus, StagingItem } from "@/lib/types";
 
 interface TheaterTabProps {
-  initialItems: StagingItem[];
-  localMode: boolean;
+  items: StagingItem[];
+  onItemsChange: (next: StagingItem[]) => void;
   onToast: (message: string) => void;
 }
 
-function statusMeta(status: ReviewStatus) {
+type ViewBucket = "active" | "archive";
+
+function cleanText(raw: string): string {
+  return raw
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function statusPill(status: ReviewStatus) {
   switch (status) {
     case "approved":
-      return {
-        label: "Approved",
-        badge: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30",
-        dot: "bg-emerald-400",
-      };
+      return { label: "Approved", cls: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200" };
     case "fix":
-      return {
-        label: "Needs Fix",
-        badge: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30",
-        dot: "bg-amber-400",
-      };
+      return { label: "Needs Fix", cls: "bg-amber-50 text-amber-800 ring-1 ring-amber-200" };
     case "rejected":
-      return {
-        label: "Rejected",
-        badge: "bg-rose-500/15 text-rose-300 ring-1 ring-rose-400/30",
-        dot: "bg-rose-400",
-      };
+      return { label: "Rejected", cls: "bg-rose-50 text-rose-800 ring-1 ring-rose-200" };
+    case "queued":
+      return { label: "Queued", cls: "bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200" };
+    case "archived":
+      return { label: "Archived", cls: "bg-zinc-100 text-zinc-500 ring-1 ring-zinc-200" };
     default:
-      return {
-        label: "Pending",
-        badge: "bg-slate-800 text-slate-300 ring-1 ring-slate-700",
-        dot: "bg-slate-500",
-      };
+      return { label: "Needs Review", cls: "bg-zinc-900 text-white" };
   }
 }
 
-export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps) {
-  const [items, setItems] = useState<StagingItem[]>(initialItems);
+export function TheaterTab({ items, onItemsChange, onToast }: TheaterTabProps) {
+  const [bucket, setBucket] = useState<ViewBucket>("active");
   const [groupFilter, setGroupFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<ReviewStatus | "all">("all");
-  const [selectedId, setSelectedId] = useState<string | null>(initialItems[0]?.id ?? null);
-  const [noteDraft, setNoteDraft] = useState<string>(initialItems[0]?.decision.note ?? "");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState<string>("");
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
+  const activeQueue = useMemo(
+    () => items.filter((i) => i.decision.status === "pending" || i.decision.status === "approved" || i.decision.status === "fix" || i.decision.status === "rejected"),
+    [items],
+  );
+  const archiveQueue = useMemo(
+    () => items.filter((i) => i.decision.status === "queued" || i.decision.status === "archived"),
+    [items],
+  );
+
+  const bucketItems = bucket === "active" ? activeQueue : archiveQueue;
+
   const groups = useMemo(() => {
     const seen = new Set<string>();
     const list: string[] = [];
-    for (const item of items) {
+    for (const item of bucketItems) {
       if (!seen.has(item.group)) {
         seen.add(item.group);
         list.push(item.group);
       }
     }
     return list;
-  }, [items]);
-
-  const counts = useMemo(() => {
-    const c = { all: items.length, pending: 0, approved: 0, fix: 0, rejected: 0 };
-    for (const item of items) {
-      c[item.decision.status] += 1;
-    }
-    return c;
-  }, [items]);
+  }, [bucketItems]);
 
   const filtered = useMemo(() => {
-    return items.filter((item) => {
-      if (groupFilter !== "all" && item.group !== groupFilter) return false;
-      if (statusFilter !== "all" && item.decision.status !== statusFilter) return false;
-      return true;
-    });
-  }, [items, groupFilter, statusFilter]);
+    if (groupFilter === "all") return bucketItems;
+    return bucketItems.filter((i) => i.group === groupFilter);
+  }, [bucketItems, groupFilter]);
 
   const activeIndex = useMemo(() => {
     if (filtered.length === 0) return -1;
@@ -98,9 +91,7 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
   const activeItem = activeIndex >= 0 ? filtered[activeIndex] : null;
 
   useEffect(() => {
-    if (activeItem) {
-      setNoteDraft(activeItem.decision.note || "");
-    }
+    setNoteDraft(activeItem?.decision.note || "");
   }, [activeItem?.id, activeItem?.decision.note]);
 
   const selectItem = useCallback((item: StagingItem) => {
@@ -120,7 +111,7 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
 
   const submitDecision = useCallback(
     async (status: ReviewStatus, customNote?: string) => {
-      if (!activeItem || !localMode) return;
+      if (!activeItem) return;
       const noteToSave = customNote !== undefined ? customNote : noteDraft;
       setSaving(true);
       try {
@@ -129,32 +120,30 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: activeItem.id, status, note: noteToSave }),
         });
-        if (!res.ok) throw new Error("Failed to save decision");
+        if (!res.ok) throw new Error("Failed");
         const payload = (await res.json()) as {
           decision: { status: ReviewStatus; note: string; updatedAt: string };
         };
-        setItems((prev) =>
-          prev.map((it) => (it.id === activeItem.id ? { ...it, decision: payload.decision } : it)),
+        onItemsChange(
+          items.map((it) => (it.id === activeItem.id ? { ...it, decision: payload.decision } : it)),
         );
-        const label = statusMeta(status).label;
-        onToast(`${activeItem.name} marked ${label}`);
+        onToast(`Marked ${statusPill(status).label}`);
       } catch {
-        onToast("Could not save review decision");
+        onToast("Could not save decision");
       } finally {
         setSaving(false);
       }
     },
-    [activeItem, localMode, noteDraft, onToast],
+    [activeItem, items, noteDraft, onItemsChange, onToast],
   );
 
   useEffect(() => {
-    if (!localMode) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
         return;
       }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !activeItem) return;
       const key = e.key.toLowerCase();
       if (key === "j" || key === "arrowright") {
         e.preventDefault();
@@ -175,164 +164,143 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [localMode, stepSelection, submitDecision]);
+  }, [activeItem, stepSelection, submitDecision]);
 
   const copySummary = async () => {
-    const approved = items.filter((i) => i.decision.status === "approved");
-    const fixes = items.filter((i) => i.decision.status === "fix");
-    const rejected = items.filter((i) => i.decision.status === "rejected");
+    const approved = activeQueue.filter((i) => i.decision.status === "approved");
+    const fixes = activeQueue.filter((i) => i.decision.status === "fix");
+    const rejected = activeQueue.filter((i) => i.decision.status === "rejected");
     const lines = [
-      `APPROVED (${approved.length}): ${approved.map((i) => i.name).join(", ") || "none"}`,
+      `APPROVED (${approved.length}): ${approved.map((i) => cleanText(i.name)).join(", ") || "none"}`,
       `NEEDS FIX (${fixes.length}): ${
-        fixes.map((i) => (i.decision.note ? `${i.name} (${i.decision.note})` : i.name)).join(", ") || "none"
+        fixes.map((i) => (i.decision.note ? `${cleanText(i.name)} (${i.decision.note})` : cleanText(i.name))).join(", ") || "none"
       }`,
       `REJECTED (${rejected.length}): ${
-        rejected.map((i) => (i.decision.note ? `${i.name} (${i.decision.note})` : i.name)).join(", ") || "none"
+        rejected.map((i) => (i.decision.note ? `${cleanText(i.name)} (${i.decision.note})` : cleanText(i.name))).join(", ") || "none"
       }`,
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
       setCopied(true);
-      onToast("Copied review summary to clipboard");
+      onToast("Copied decisions to clipboard");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      onToast("Clipboard permission unavailable");
+      onToast("Clipboard unavailable");
     }
   };
 
-  if (!localMode) {
-    return (
-      <div className="mx-auto max-w-2xl py-8">
-        <div className="studio-card rounded-2xl p-8 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400/20 to-violet-400/20 ring-1 ring-sky-400/30">
-            <MonitorPlay className="h-7 w-7 text-sky-300" />
-          </div>
-          <h2 className="text-lg font-semibold text-white">Local 1440p Screening Room</h2>
-          <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-slate-400">
-            Raw staging `.mp4` Reels live on your studio PC so your private Vercel dashboard stays instant and
-            lightweight. Open the dashboard locally to stream 1440p staging videos and mark Approve / Needs Fix / Reject.
-          </p>
-          <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-2.5 font-mono text-xs text-sky-200">
-            <span>cd dashboard &amp;&amp; npm run start:local</span>
-          </div>
-          <p className="mt-5 text-xs text-slate-500">
-            Once Reels are approved and pushed, they appear automatically in your Overview &amp; Queue Calendar everywhere.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (items.length === 0) {
-    return (
-      <div className="mx-auto max-w-xl py-12">
-        <div className="studio-card rounded-2xl p-8 text-center">
-          <Film className="mx-auto h-8 w-8 text-slate-500" />
-          <h2 className="mt-4 text-base font-semibold text-white">No Staged Reels Yet</h2>
-          <p className="mt-2 text-sm text-slate-400">
-            When new 1440p Reels are staged into your local gallery manifest, they will appear here automatically for
-            1-click screening and approval.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
-      {/* Top Toolbar */}
-      <section className="studio-card flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {(
-            [
-              ["all", `All (${counts.all})`],
-              ["pending", `Pending (${counts.pending})`],
-              ["approved", `Approved (${counts.approved})`],
-              ["fix", `Needs Fix (${counts.fix})`],
-              ["rejected", `Rejected (${counts.rejected})`],
-            ] as Array<[ReviewStatus | "all", string]>
-          ).map(([key, label]) => {
-            const active = statusFilter === key;
-            return (
-              <button
-                key={key}
-                onClick={() => setStatusFilter(key)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? "bg-white text-slate-950"
-                    : "border border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-600 hover:text-white"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
+      {/* Clean Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1 rounded-lg bg-[#ECEAE2] p-1">
+          <button
+            onClick={() => {
+              setBucket("active");
+              setGroupFilter("all");
+            }}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              bucket === "active"
+                ? "bg-white text-zinc-950 shadow-xs"
+                : "text-zinc-600 hover:text-zinc-950"
+            }`}
+          >
+            Needs Review <span className="ml-1 font-mono text-zinc-400">{activeQueue.length}</span>
+          </button>
+          <button
+            onClick={() => {
+              setBucket("archive");
+              setGroupFilter("all");
+            }}
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+              bucket === "archive"
+                ? "bg-white text-zinc-950 shadow-xs"
+                : "text-zinc-600 hover:text-zinc-950"
+            }`}
+          >
+            Past &amp; Queued Archive{" "}
+            <span className="ml-1 font-mono text-zinc-400">{archiveQueue.length}</span>
+          </button>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           {groups.length > 1 && (
             <select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="max-w-[260px] truncate rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-200 outline-none transition focus:border-sky-400/60"
+              className="max-w-[260px] truncate rounded-lg border border-[#E2DFD7] bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 outline-none focus:border-zinc-500"
             >
-              <option value="all">All Waves ({items.length})</option>
+              <option value="all">All batches ({bucketItems.length})</option>
               {groups.map((g) => (
                 <option key={g} value={g}>
-                  {g}
+                  {cleanText(g)}
                 </option>
               ))}
             </select>
           )}
-
-          <button
-            onClick={copySummary}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-800/70 px-3.5 py-1.5 text-xs font-medium text-slate-200 transition hover:border-sky-400/50 hover:text-white"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
-            <span>{copied ? "Copied" : "Copy Decisions"}</span>
-          </button>
+          {activeQueue.length > 0 && (
+            <button
+              onClick={copySummary}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DFD7] bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+              <span>{copied ? "Copied" : "Copy Decisions"}</span>
+            </button>
+          )}
         </div>
-      </section>
+      </div>
 
-      {/* Main Screening Room Split */}
+      {/* Empty Active Queue State */}
       {filtered.length === 0 ? (
-        <div className="studio-card rounded-2xl p-10 text-center text-sm text-slate-400">
-          No staged Reels match this filter.
+        <div className="panel rounded-xl px-8 py-16 text-center">
+          <CheckCircle2 className="mx-auto h-7 w-7 text-emerald-700" />
+          <h2 className="mt-3 text-base font-semibold text-zinc-950">All caught up</h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm text-zinc-500">
+            Zero new Reels waiting for review. Everything you already approved is queued and archived.
+          </p>
+          {archiveQueue.length > 0 && bucket === "active" && (
+            <button
+              onClick={() => setBucket("archive")}
+              className="mt-5 rounded-lg border border-[#E2DFD7] bg-[#F7F6F2] px-3.5 py-2 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
+            >
+              Browse past &amp; queued archive ({archiveQueue.length})
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left: Sticky 9:16 Screening Player */}
+          {/* Left Sticky Player */}
           {activeItem && (
-            <div className="studio-card rounded-2xl p-5 lg:sticky lg:top-24 lg:col-span-5">
-              {/* Player Header */}
-              <div className="mb-3.5 flex items-start justify-between gap-3">
+            <div className="panel rounded-xl p-5 lg:sticky lg:top-20 lg:col-span-5">
+              <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusMeta(activeItem.decision.status).badge}`}>
-                      {statusMeta(activeItem.decision.status).label}
+                    <span className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${statusPill(activeItem.decision.status).cls}`}>
+                      {statusPill(activeItem.decision.status).label}
                     </span>
-                    <span className="font-mono text-[11px] text-slate-400">
+                    <span className="font-mono text-xs text-zinc-400 tabular-nums">
                       {activeIndex + 1} / {filtered.length}
                     </span>
                   </div>
-                  <h3 className="mt-2 truncate text-base font-semibold text-white">{activeItem.name}</h3>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {activeItem.era} · {activeItem.res} · {activeItem.dur > 0 ? `${activeItem.dur.toFixed(1)}s` : "1440p"}
+                  <h3 className="mt-2 truncate text-sm font-semibold text-zinc-950">
+                    {cleanText(activeItem.name)}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    {activeItem.res} · {activeItem.dur > 0 ? `${activeItem.dur.toFixed(1)}s` : "1440p"}
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     onClick={() => stepSelection(-1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-200 transition hover:border-slate-500 hover:text-white"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DFD7] bg-[#F7F6F2] text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
                     title="Previous (K)"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => stepSelection(1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-800/70 text-slate-200 transition hover:border-slate-500 hover:text-white"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DFD7] bg-[#F7F6F2] text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
                     title="Next (J)"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -340,8 +308,7 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
                 </div>
               </div>
 
-              {/* Crisp 9:16 Video Frame */}
-              <div className="relative mx-auto flex justify-center overflow-hidden rounded-2xl border border-slate-800/90 bg-black shadow-2xl">
+              <div className="mx-auto flex justify-center overflow-hidden rounded-xl bg-zinc-950">
                 <video
                   key={activeItem.file}
                   ref={videoRef}
@@ -349,52 +316,50 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
                   controls
                   playsInline
                   preload="metadata"
-                  className="aspect-[9/16] max-h-[46vh] w-auto object-contain"
+                  className="aspect-[9/16] max-h-[48vh] w-auto object-contain"
                 />
               </div>
 
-              {/* 1-Click Decision Bar — Always Above the Fold */}
-              <div className="mt-4 grid grid-cols-3 gap-2.5">
+              <div className="mt-4 grid grid-cols-3 gap-2">
                 <button
                   disabled={saving}
                   onClick={() => void submitDecision("approved")}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     activeItem.decision.status === "approved"
-                      ? "bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20"
-                      : "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                      ? "bg-emerald-700 text-white"
+                      : "border border-[#E2DFD7] bg-white text-zinc-800 hover:border-emerald-600 hover:text-emerald-800"
                   }`}
                 >
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Approve</span>
                 </button>
                 <button
                   disabled={saving}
                   onClick={() => void submitDecision("fix")}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     activeItem.decision.status === "fix"
-                      ? "bg-amber-400 text-slate-950 shadow-lg shadow-amber-400/20"
-                      : "border border-amber-400/30 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20"
+                      ? "bg-amber-600 text-white"
+                      : "border border-[#E2DFD7] bg-white text-zinc-800 hover:border-amber-600 hover:text-amber-800"
                   }`}
                 >
-                  <Wrench className="h-4 w-4" />
-                  <span>Needs Fix</span>
+                  <Wrench className="h-3.5 w-3.5" />
+                  <span>Fix</span>
                 </button>
                 <button
                   disabled={saving}
                   onClick={() => void submitDecision("rejected")}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
                     activeItem.decision.status === "rejected"
-                      ? "bg-rose-500 text-white shadow-lg shadow-rose-500/20"
-                      : "border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
+                      ? "bg-rose-700 text-white"
+                      : "border border-[#E2DFD7] bg-white text-zinc-800 hover:border-rose-600 hover:text-rose-800"
                   }`}
                 >
-                  <XCircle className="h-4 w-4" />
+                  <XCircle className="h-3.5 w-3.5" />
                   <span>Reject</span>
                 </button>
               </div>
 
-              {/* Revision Note */}
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-2.5 flex items-center gap-2">
                 <input
                   type="text"
                   value={noteDraft}
@@ -407,82 +372,63 @@ export function TheaterTab({ initialItems, localMode, onToast }: TheaterTabProps
                       void submitDecision(nextStatus, noteDraft);
                     }
                   }}
-                  placeholder="Optional note (e.g. cut 3 glitch, great hook)…"
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-sky-400/60"
+                  placeholder="Optional revision note (Enter to save)…"
+                  className="w-full rounded-lg border border-[#E2DFD7] bg-[#FAF9F6] px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-500 focus:bg-white"
                 />
                 {activeItem.decision.status !== "pending" && (
                   <button
                     disabled={saving}
                     onClick={() => void submitDecision("pending", "")}
-                    title="Reset to pending"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
+                    title="Move back to Needs Review"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E2DFD7] bg-white text-zinc-500 transition hover:border-zinc-400 hover:text-zinc-900"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              {/* Description */}
               {activeItem.desc && (
-                <p className="mt-3 rounded-xl bg-slate-900/70 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">
+                <p className="mt-3 rounded-lg bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-zinc-600">
                   {activeItem.desc}
                 </p>
               )}
-
-              {/* Subtle Keyboard Legend */}
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-3 text-[11px] text-slate-500">
-                <span>Shortcuts: J/K navigate · A approve · F fix · X reject</span>
-                <span className="inline-flex items-center gap-1 text-slate-400">
-                  <Sparkles className="h-3 w-3 text-sky-400" />
-                  Auto-saved locally
-                </span>
-              </div>
             </div>
           )}
 
-          {/* Right: Clean Screening Queue */}
-          <div className="space-y-2.5 lg:col-span-7">
+          {/* Right Clean List */}
+          <div className="panel divide-y divide-[#F0EEE8] overflow-hidden rounded-xl lg:col-span-7">
             {filtered.map((item, idx) => {
               const selected = activeItem?.id === item.id;
-              const meta = statusMeta(item.decision.status);
+              const pill = statusPill(item.decision.status);
               return (
                 <button
                   key={item.id}
                   onClick={() => selectItem(item)}
-                  className={`studio-card studio-card-hover flex w-full items-start justify-between gap-4 rounded-2xl p-4 text-left ${
-                    selected ? "ring-2 ring-sky-400/70 bg-slate-800/50" : ""
+                  className={`flex w-full items-start justify-between gap-4 px-5 py-3.5 text-left transition ${
+                    selected ? "bg-[#F1EFE8]" : "hover:bg-[#FAF9F6]"
                   }`}
                 >
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <span className="mt-1 w-6 shrink-0 font-mono text-xs text-slate-500 tabular-nums">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span className="mt-0.5 w-6 shrink-0 font-mono text-xs text-zinc-400 tabular-nums">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} />
-                        <span className="truncate text-sm font-semibold text-white">{item.name}</span>
-                        <span className="shrink-0 rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
-                          {item.era}
-                        </span>
+                      <div className="truncate text-sm font-medium text-zinc-950">
+                        {cleanText(item.name)}
                       </div>
-                      {item.desc && (
-                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">{item.desc}</p>
-                      )}
-                      <div className="mt-2 flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500">
-                        <span className="truncate max-w-[240px]">{item.group}</span>
+                      <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-500">
+                        <span className="truncate max-w-[260px]">{cleanText(item.group)}</span>
                         <span>·</span>
                         <span className="font-mono">{item.dur > 0 ? `${item.dur.toFixed(1)}s` : item.res}</span>
-                        {item.decision.note && (
-                          <span className="rounded-md bg-amber-400/10 px-2 py-0.5 text-amber-200">
-                            Note: {item.decision.note}
-                          </span>
-                        )}
                       </div>
+                      {item.decision.note && (
+                        <div className="mt-1 text-xs text-amber-800">Note: {item.decision.note}</div>
+                      )}
                     </div>
                   </div>
 
-                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${meta.badge}`}>
-                    {meta.label}
+                  <span className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-medium ${pill.cls}`}>
+                    {pill.label}
                   </span>
                 </button>
               );

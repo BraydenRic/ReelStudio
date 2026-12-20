@@ -745,14 +745,9 @@ def build_dashboard_data() -> dict:
 
 def main() -> None:
     payload = build_dashboard_data()
-    text = json.dumps(payload, indent=2) + "\n"
     out_path = ROOT / "stats" / "dashboard-data.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(text)
-    mirror_path = ROOT / "dashboard" / "src" / "data" / "dashboard-data.json"
-    if (ROOT / "dashboard").exists():
-        mirror_path.parent.mkdir(parents=True, exist_ok=True)
-        mirror_path.write_text(text)
+    out_path.write_text(json.dumps(payload, indent=2) + "\n")
     s = payload["summary"]
     print(
         f"Synced dashboard-data.json | live_profiles={payload['live_accounts_synced']}/10 "

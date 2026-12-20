@@ -1,14 +1,17 @@
 import { NextResponse } from "next/server";
-import { isLocalMode } from "@/lib/session";
 import { saveReviewDecision } from "@/lib/data";
 import type { ReviewStatus } from "@/lib/types";
 
-const ALLOWED: Set<ReviewStatus> = new Set(["pending", "approved", "fix", "rejected"]);
+const ALLOWED: Set<ReviewStatus> = new Set([
+  "pending",
+  "approved",
+  "fix",
+  "rejected",
+  "queued",
+  "archived",
+]);
 
 export async function POST(req: Request) {
-  if (!isLocalMode()) {
-    return NextResponse.json({ error: "Review edits are available in local mode only." }, { status: 403 });
-  }
   try {
     const body = (await req.json()) as { id?: string; status?: ReviewStatus; note?: string };
     const id = String(body.id || "").trim();

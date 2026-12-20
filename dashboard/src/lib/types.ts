@@ -113,7 +113,7 @@ export interface DashboardData {
   history: HistoryPoint[];
 }
 
-export type ReviewStatus = "pending" | "approved" | "fix" | "rejected";
+export type ReviewStatus = "pending" | "approved" | "fix" | "rejected" | "queued" | "archived";
 
 export interface ReviewDecision {
   status: ReviewStatus;

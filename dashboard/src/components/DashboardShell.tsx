@@ -1,38 +1,23 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import {
-  BarChart3,
-  CalendarRange,
-  Clapperboard,
-  Cloud,
-  Laptop,
-  LogOut,
-  RefreshCw,
-  Sparkles,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { DashboardData, StagingItem } from "@/lib/types";
 import { OverviewTab } from "@/components/OverviewTab";
 import { CalendarTab } from "@/components/CalendarTab";
 import { TheaterTab } from "@/components/TheaterTab";
 
-type TabId = "overview" | "calendar" | "theater";
+type TabId = "overview" | "schedule" | "review";
 
 interface DashboardShellProps {
   initialData: DashboardData;
   initialStaging: StagingItem[];
-  localMode: boolean;
-  userEmail: string | null;
 }
 
-export function DashboardShell({
-  initialData,
-  initialStaging,
-  localMode,
-  userEmail,
-}: DashboardShellProps) {
+export function DashboardShell({ initialData, initialStaging }: DashboardShellProps) {
   const [tab, setTab] = useState<TabId>("overview");
   const [data, setData] = useState<DashboardData>(initialData);
+  const [staging, setStaging] = useState<StagingItem[]>(initialStaging);
   const [syncing, setSyncing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -41,19 +26,24 @@ export function DashboardShell({
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 3600);
+    }, 3200);
   }, []);
 
   const refreshData = useCallback(async () => {
     setRefreshing(true);
     try {
-      const res = await fetch("/api/dashboard", { cache: "no-store" });
-      if (!res.ok) throw new Error("Failed to refresh");
-      const fresh = (await res.json()) as DashboardData;
-      setData(fresh);
-      showToast("Reloaded latest studio data");
+      const [dRes, sRes] = await Promise.all([
+        fetch("/api/dashboard", { cache: "no-store" }),
+        fetch("/api/staging", { cache: "no-store" }),
+      ]);
+      if (dRes.ok) setData((await dRes.json()) as DashboardData);
+      if (sRes.ok) {
+        const sPayload = (await sRes.json()) as { items?: StagingItem[] };
+        if (Array.isArray(sPayload.items)) setStaging(sPayload.items);
+      }
+      showToast("Reloaded latest local stats");
     } catch {
-      showToast("Could not reload studio data");
+      showToast("Could not reload stats");
     } finally {
       setRefreshing(false);
     }
@@ -67,84 +57,55 @@ export function DashboardShell({
       if (!res.ok || !payload.ok) {
         throw new Error(payload.error || "Sync failed");
       }
-      showToast(payload.message || "Triggered live GitHub Actions stats sync");
+      showToast("Live Instagram sync started in GitHub Actions (~90s)");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Could not trigger stats sync");
+      showToast(err instanceof Error ? err.message : "Could not trigger sync");
     } finally {
       setSyncing(false);
     }
   }, [showToast]);
 
-  const pendingReviewCount = initialStaging.filter((i) => i.decision.status === "pending").length;
+  const pendingCount = staging.filter((i) => i.decision.status === "pending").length;
 
-  const navItems: Array<{ id: TabId; label: string; icon: typeof BarChart3; badge?: number }> = [
-    { id: "overview", label: "Overview", icon: BarChart3 },
-    { id: "calendar", label: "Queue Calendar", icon: CalendarRange, badge: data.upcoming.length },
-    {
-      id: "theater",
-      label: "Review Theater",
-      icon: Clapperboard,
-      badge: localMode && pendingReviewCount > 0 ? pendingReviewCount : undefined,
-    },
+  const tabs: Array<{ id: TabId; label: string; count?: number }> = [
+    { id: "overview", label: "Overview" },
+    { id: "schedule", label: "Schedule", count: data.upcoming.length },
+    { id: "review", label: "Review", count: pendingCount > 0 ? pendingCount : undefined },
   ];
 
   return (
-    <div className="flex min-h-screen flex-col pb-20 md:pb-8">
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/70 bg-[#090b10]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          {/* Brand */}
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400/20 via-indigo-400/20 to-violet-400/20 ring-1 ring-sky-400/30">
-              <Sparkles className="h-4 w-4 text-sky-300" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="truncate text-sm font-semibold tracking-tight text-white sm:text-base">
-                  Studio Command
-                </h1>
-                {localMode ? (
-                  <span className="hidden items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25 sm:inline-flex">
-                    <Laptop className="h-2.5 w-2.5" />
-                    Local Studio
-                  </span>
-                ) : (
-                  <span className="hidden items-center gap-1 rounded-full bg-violet-500/12 px-2 py-0.5 text-[10px] font-semibold text-violet-300 ring-1 ring-violet-400/25 sm:inline-flex">
-                    <Cloud className="h-2.5 w-2.5" />
-                    Private Cloud
-                  </span>
-                )}
-              </div>
-              <p className="hidden truncate text-[11px] text-slate-400 sm:block">
-                Synced {data.generated_at_pt} · {data.live_accounts_synced}/{data.summary.total_accounts} live profiles
-              </p>
-            </div>
+    <div className="min-h-screen pb-16">
+      {/* Minimal Editorial Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E6E4DC] bg-[#F7F6F2]/92 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <div className="flex items-baseline gap-3 min-w-0">
+            <span className="text-[15px] font-semibold tracking-tight text-zinc-950">Studio</span>
+            <span className="hidden text-xs text-zinc-500 sm:inline">
+              Synced {data.generated_at_pt}
+            </span>
           </div>
 
-          {/* Desktop Center Segmented Navigation */}
-          <nav className="hidden items-center gap-1 rounded-2xl border border-slate-800/80 bg-slate-900/70 p-1 md:flex">
-            {navItems.map((item) => {
-              const Icon = item.icon;
+          <nav className="flex items-center gap-1 rounded-lg bg-[#ECEAE2] p-1">
+            {tabs.map((item) => {
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition ${
                     active
-                      ? "bg-white text-slate-950 shadow-sm"
-                      : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
+                      ? "bg-white text-zinc-950 shadow-xs"
+                      : "text-zinc-600 hover:text-zinc-950"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
                   <span>{item.label}</span>
-                  {item.badge !== undefined && (
+                  {item.count !== undefined && (
                     <span
-                      className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
-                        active ? "bg-slate-900/15 text-slate-800" : "bg-slate-800 text-slate-400"
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? "text-zinc-500" : "text-zinc-400"
                       }`}
                     >
-                      {item.badge}
+                      {item.count}
                     </span>
                   )}
                 </button>
@@ -152,80 +113,38 @@ export function DashboardShell({
             })}
           </nav>
 
-          {/* Right Controls */}
           <div className="flex items-center gap-2">
-            {localMode ? (
-              <>
-                <button
-                  onClick={() => void refreshData()}
-                  disabled={refreshing}
-                  title="Reload stats JSON"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 transition hover:border-slate-600 hover:text-white disabled:opacity-50"
-                >
-                  <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                </button>
-                <button
-                  onClick={() => void triggerSync()}
-                  disabled={syncing}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-400/15 px-3.5 py-2 text-xs font-semibold text-sky-200 ring-1 ring-sky-400/35 transition hover:bg-sky-400/25 disabled:opacity-50"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-                  <span className="hidden sm:inline">{syncing ? "Syncing…" : "Sync Live Stats"}</span>
-                  <span className="sm:hidden">Sync</span>
-                </button>
-              </>
-            ) : (
-              <div className="flex items-center gap-2">
-                {userEmail && (
-                  <span className="hidden max-w-[180px] truncate text-xs text-slate-400 lg:inline">{userEmail}</span>
-                )}
-                <a
-                  href="/api/auth/logout"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:text-white"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Sign out</span>
-                </a>
-              </div>
-            )}
+            <button
+              onClick={() => void refreshData()}
+              disabled={refreshing}
+              title="Reload stats"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2DFD7] bg-white text-zinc-600 transition hover:border-zinc-400 hover:text-zinc-950 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            </button>
+            <button
+              onClick={() => void triggerSync()}
+              disabled={syncing}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
+            >
+              <span>{syncing ? "Syncing…" : "Sync"}</span>
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content Canvas */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 lg:px-8">
+      {/* Main Content */}
+      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
         {tab === "overview" && <OverviewTab data={data} />}
-        {tab === "calendar" && <CalendarTab data={data} />}
-        {tab === "theater" && (
-          <TheaterTab initialItems={initialStaging} localMode={localMode} onToast={showToast} />
+        {tab === "schedule" && <CalendarTab data={data} />}
+        {tab === "review" && (
+          <TheaterTab items={staging} onItemsChange={setStaging} onToast={showToast} />
         )}
       </main>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-800/80 bg-[#090b10]/95 px-2 py-2 backdrop-blur-xl md:hidden">
-        <div className="grid grid-cols-3 gap-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setTab(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition ${
-                  active ? "bg-sky-400/15 text-sky-200" : "text-slate-400"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Subtle Floating Toast */}
+      {/* Quiet Toast */}
       {toast && (
-        <div className="fixed bottom-20 right-4 z-50 rounded-xl border border-sky-400/30 bg-slate-900/95 px-4 py-2.5 text-xs font-medium text-sky-100 shadow-2xl backdrop-blur-lg md:bottom-6 md:right-6">
+        <div className="fixed bottom-5 right-5 z-50 rounded-lg border border-zinc-800 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white shadow-lg">
           {toast}
         </div>
       )}
