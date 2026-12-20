@@ -1,17 +1,17 @@
 {
   "date": "2026-12-19",
-  "synced_at": "2026-12-20T03:08:56.973040+00:00",
+  "synced_at": "2026-12-20T04:46:58.181220+00:00",
   "total_followers": 88,
-  "total_views": 33921,
-  "total_reach": 28365,
-  "total_likes": 2488,
+  "total_views": 33967,
+  "total_reach": 28378,
+  "total_likes": 2489,
   "total_shares": 151,
   "total_saved": 183,
   "total_posted": 110,
   "by_account": {
     "samestreet": {
       "followers": 48,
-      "views": 22141,
+      "views": 22175,
       "likes": 2086,
       "shares": 112,
       "saved": 149,
@@ -51,7 +51,7 @@
     },
     "nearunreal": {
       "followers": 1,
-      "views": 302,
+      "views": 305,
       "likes": 15,
       "shares": 0,
       "saved": 3,
@@ -59,7 +59,7 @@
     },
     "unmadeframes": {
       "followers": 1,
-      "views": 256,
+      "views": 262,
       "likes": 23,
       "shares": 1,
       "saved": 2,
@@ -67,8 +67,8 @@
     },
     "endlessplace": {
       "followers": 4,
-      "views": 2048,
-      "likes": 106,
+      "views": 2049,
+      "likes": 107,
       "shares": 5,
       "saved": 8,
       "posted": 16
@@ -83,7 +83,7 @@
     },
     "feralfootwork": {
       "followers": 2,
-      "views": 305,
+      "views": 307,
       "likes": 12,
       "shares": 2,
       "saved": 2,
