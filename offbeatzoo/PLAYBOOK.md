@@ -60,7 +60,7 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 | `10` | Dec 22 19:30 | **Queued** | `ASMR_NEW_03` — Impossible Blank Crystal Keycaps (Ice-Honey · Sea-Glass Pearl · Obsidian Amber, `16.3s · 1440p`) |
 | `11` | Dec 23 13:00 | **Queued** | `GLASS_ON_03` — Cosmic Gems (Aurora Borealis · Ruby Pyrite · Glacier Sapphire, `15.8s · 1440p`, `#8` gold standard) |
 | `12` | Dec 23 19:30 | **Queued** | `POUR_ON_01` — 8s Obsidian Pours #1 (24K Gold Hex · Cobalt Spiral · Ruby Circuit, `22.8s · 1440p`) |
-| `13` | Dec 24 13:00 | **Queued** | `ICE_ON_01` — Slow-Cooling Red-Hot Ice #1 (Steel Sphere · Sapphire Cube · Emerald Ring Pillar, `17.5s · 1440p`) |
+| `13` | Dec 24 13:00 | **Queued** | `ICE_ON_03` — Deep-Sink Red-Hot Ice #2 (Ruby Gear · Clear Disc · Deep-Plunging Cobalt Ball, `17.5s · 1440p`; replaced `ICE_ON_01` emerald ring) |
 | `14` | Dec 24 19:30 | **Queued** | `GLASS_ON_02` — Midnight Fruit (Blackberry Amethyst · Peach Opal · Blue Raspberry, `15.2s · 1440p`) |
 | `15` | Dec 25 13:00 | **Queued** | `POUR_ON_02` — 8s Obsidian Pours #2 (Emerald Mandala · Amethyst Chevron · Chrome Maze, `23.3s · 1440p`) |
 | `16` | Dec 25 19:30 | **Queued** | `GLASS_ON_06` — Ocean Opal Reef (`#8`-spec rebuilt: Bioluminescent · Fire Opal · Coral Jade, `16.3s · 1440p`) |
