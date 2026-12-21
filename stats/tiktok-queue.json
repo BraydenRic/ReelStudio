@@ -1,51 +1,51 @@
 {
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "accounts": {
     "samestreet": {
       "enabled": true,
       "handle": "the.same.street",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-24",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27"],
-      "note": "All upcoming Reels (17-27) scheduled in TikTok Studio through Dec 24"
+      "synced_through": "2026-12-27",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"],
+      "note": "All upcoming Reels (20-33) scheduled in TikTok Studio through Dec 27 6:00 PM PT"
     },
     "pastthehill": {
       "enabled": true,
       "handle": "past.the.hill",
       "method": "buffer",
-      "synced_through": "2026-12-23",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15"],
-      "note": "All 8 upcoming Reels (08-15) scheduled in Buffer through Dec 23"
+      "synced_through": "2026-12-25",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
+      "note": "Buffer Free 10/10 MAXED (10-19 scheduled Dec 21 11:30 AM through Dec 25 5:30 PM PT); #20-21 wait for rolling slots"
     },
     "neverplaces": {
       "enabled": true,
       "handle": "never.places",
       "method": "buffer",
-      "synced_through": "2026-12-23",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"],
-      "note": "All 7 upcoming Reels (18-24) scheduled in Buffer through Dec 23"
+      "synced_through": "2026-12-25",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29"],
+      "note": "Buffer Free 10/10 MAXED (20-29 scheduled Dec 21 11:00 AM through Dec 25 5:00 PM PT); #30 waits for tomorrow's slot"
     },
     "endlessplace": {
       "enabled": true,
       "handle": "the.endless.place",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-25",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25"],
-      "note": "All 9 upcoming Reels (17-25) scheduled in TikTok Studio through Dec 25 6:00 PM PT"
+      "synced_through": "2026-12-29",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32"],
+      "note": "All upcoming Reels (17-32) scheduled in TikTok Studio through Dec 29 12:30 PM PT (#26-32 Native-4K V5.5+ Electric Realism on Dec 26-29 12:30/18:30 PT)"
     },
     "88chimes": {
       "enabled": true,
       "handle": "88chimes",
       "method": "buffer",
-      "synced_through": "2026-12-23",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28"],
-      "note": "Buffer Free 10/10 MAXED (19-28 through Dec 23 12:00 PM PT); #29 waits for tomorrow's noon slot"
+      "synced_through": "2026-12-24",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
+      "note": "Buffer Free 10/10 MAXED (22-31 scheduled Dec 21 12:00 PM through Dec 24 12:00 PM PT); #32-36 wait for rolling slots"
     },
     "softspots": {
       "enabled": true,
       "handle": "soft.spots5",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-29",
+      "synced_through": "2026-12-30",
       "synced_folders": [
         "19-rainy-night-bed",
         "20-best-friend-retreat",
@@ -53,9 +53,11 @@
         "22-midnight-reading-nook",
         "23-sunlit-mornings",
         "24-treehouse-sanctuaries",
-        "25-midnight-cafe"
+        "25-midnight-cafe",
+        "26-seaside-rooms",
+        "27-quiet-ryokan-retreat"
       ],
-      "note": "MAXED to TikTok 10-day limit (19-25 scheduled Dec 26-29 7:00 PM PT); 26-30 unlock as Dec 30+ opens"
+      "note": "MAXED to TikTok 10-day limit (19-27 scheduled Dec 26-30 12:00 PM / 7:00 PM PT); 28-34 unlock as Dec 31+ opens"
     },
     "offbeatzoo": {
       "enabled": false,
