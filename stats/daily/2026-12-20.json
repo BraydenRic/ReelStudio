@@ -1,20 +1,20 @@
 {
   "date": "2026-12-20",
-  "synced_at": "2026-12-21T04:58:06.265753+00:00",
-  "total_followers": 114,
-  "total_views": 43998,
-  "total_reach": 36537,
-  "total_likes": 3123,
+  "synced_at": "2026-12-21T05:54:14.642281+00:00",
+  "total_followers": 116,
+  "total_views": 44211,
+  "total_reach": 36707,
+  "total_likes": 3139,
   "total_shares": 197,
-  "total_saved": 238,
+  "total_saved": 239,
   "total_posted": 134,
   "by_account": {
     "samestreet": {
-      "followers": 71,
-      "views": 27979,
-      "likes": 2622,
+      "followers": 73,
+      "views": 28101,
+      "likes": 2632,
       "shares": 154,
-      "saved": 188,
+      "saved": 189,
       "posted": 19
     },
     "softspots": {
@@ -35,15 +35,15 @@
     },
     "pastthehill": {
       "followers": 19,
-      "views": 1407,
-      "likes": 47,
+      "views": 1484,
+      "likes": 53,
       "shares": 1,
       "saved": 7,
       "posted": 10
     },
     "neverplaces": {
       "followers": 4,
-      "views": 2193,
+      "views": 2195,
       "likes": 111,
       "shares": 1,
       "saved": 12,
@@ -51,7 +51,7 @@
     },
     "nearunreal": {
       "followers": 1,
-      "views": 515,
+      "views": 527,
       "likes": 19,
       "shares": 0,
       "saved": 3,
