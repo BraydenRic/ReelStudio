@@ -30,13 +30,12 @@ on:
 permissions:
   contents: write   # save each account's state.json after a post
 
-concurrency:
-  group: reels
-  cancel-in-progress: false
-
 jobs:
   test:
     if: github.event_name == 'push'
+    concurrency:
+      group: reels-test
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -49,6 +48,9 @@ jobs:
 
   post:
     if: github.event_name != 'push'
+    concurrency:
+      group: reels-post
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     # Up to 6 hours: a run that lands before a post time waits for it (below).
     timeout-minutes: 360
