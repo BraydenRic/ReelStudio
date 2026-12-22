@@ -13,17 +13,17 @@
       "enabled": true,
       "handle": "past.the.hill",
       "method": "buffer",
-      "synced_through": "2026-12-25",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"],
-      "note": "Buffer Free 10/10 MAXED (10-19 scheduled Dec 21 11:30 AM through Dec 25 5:30 PM PT); #20-22 wait for rolling slots"
+      "synced_through": "2026-12-26",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"],
+      "note": "Buffer Free 10/10 MAXED (11-20 scheduled Dec 22 11:30 AM through Dec 26 5:30 PM PT); #21-22 wait for rolling slots"
     },
     "neverplaces": {
       "enabled": true,
       "handle": "never.places",
       "method": "buffer",
       "synced_through": "2026-12-26",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"],
-      "note": "Buffer Free 10/10 MAXED (21-30 scheduled Dec 21 5:00 PM through Dec 26 11:00 AM PT); all rendered reels 01-30 synced"
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
+      "note": "Buffer Free 10/10 MAXED (22-31 scheduled Dec 22 11:00 AM through Dec 26 5:00 PM PT); #32-35 wait for rolling slots"
     },
     "endlessplace": {
       "enabled": true,
@@ -37,9 +37,9 @@
       "enabled": true,
       "handle": "88chimes",
       "method": "buffer",
-      "synced_through": "2026-12-25",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
-      "note": "Buffer Free 10/10 MAXED, switched to 2 posts/day (12:00 & 20:00 PT) to match IG — 22-31 reflowed Dec 21 12:00 PM through Dec 25 8:00 PM PT; #32-36 wait for rolling slots"
+      "synced_through": "2026-12-26",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"],
+      "note": "Buffer Free 10/10 MAXED (24-33 scheduled Dec 22 12:00 PM through Dec 26 8:00 PM PT); #34-37 wait for rolling slots"
     },
     "softspots": {
       "enabled": true,
