@@ -1,9 +1,9 @@
 {
   "date": "2026-12-21",
-  "synced_at": "2026-12-22T00:48:27.105206+00:00",
+  "synced_at": "2026-12-22T01:36:16.822081+00:00",
   "total_followers": 131,
-  "total_views": 47766,
-  "total_reach": 39635,
+  "total_views": 47783,
+  "total_reach": 39646,
   "total_likes": 3324,
   "total_shares": 203,
   "total_saved": 265,
@@ -11,7 +11,7 @@
   "by_account": {
     "samestreet": {
       "followers": 88,
-      "views": 29572,
+      "views": 29581,
       "likes": 2786,
       "shares": 159,
       "saved": 207,
@@ -19,7 +19,7 @@
     },
     "softspots": {
       "followers": 3,
-      "views": 3802,
+      "views": 3807,
       "likes": 116,
       "shares": 28,
       "saved": 7,
@@ -83,7 +83,7 @@
     },
     "feralfootwork": {
       "followers": 2,
-      "views": 360,
+      "views": 363,
       "likes": 12,
       "shares": 2,
       "saved": 2,
