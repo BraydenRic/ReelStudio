@@ -1,4 +1,11 @@
-# Handoff: what is in progress (updated 2026-12-18 early morning Pacific)
+# Handoff: what is in progress (updated 2026-12-21 afternoon Pacific)
+
+> **⚡ 2026-12-21 UPDATE — SHARED COLAB GPU OFFLOADER LIVE, ORCA MOBILE RELAY PAIRED, 7/9 CHANNELS THROUGH MON DEC 28:**
+> - **Queue Scoreboard (7/9 active channels done through Mon Dec 28):** `@the.endless.place` (`#35`), `@the.same.street` (`#35`), `@offbeat.zoo` (`#21`), `@softspots3` (`#37`), `@never.places` (`#35`), `@near.unreal` (`#22`), and `@88chimes` (`#36`, switched to 2×/day `12:00/20:00 PT`). Only **`@unmade.frames` (`#19–22`)** and **`@past.the.hill` (`#23–26`, pink-vs-green A/B test live Dec 21–22)** remain to reach Mon Dec 28.
+> - **Pending Owner Review (`http://localhost:3000 → Review`):** `CHIMES_GROW_CLEAN_2D_60FPS_1080P.mp4` (`@88chimes` Zero-Bloat / Zero-Effects / Strict-Containment clean sample — hold until approved).
+> - **Google Flow Cooldown:** `fullstach@gmail.com` hit *"We noticed some unusual activity"* at `~1:11 PM PT` Dec 21 after a long 0-credit Veo streak — keep paused until cooled off; pace future waves to `15–25` clips with `35–60s` spacing.
+> - **Shared Zero-Waste Colab GPU Offloader LIVE (`docs/colab-offload.md`):** `/home/lm1/.local/bin/colab-offload` (shared with `/home/lm1/roblox-games`, global skill `~/.agents/skills/colab-offload/SKILL.md`, `2,711.22 CCU` balance, `0.00/hr` idle). Verified live on `L4` (`2.73 CCU/hr`): Blender 4.5.5 Cycles OptiX pixel-identical (`1.88s/f`), `Real-ESRGAN 1440p` (`0.44s/f`), `SeedVR2-3B` diffusion 1440p (`11.5s/f` with `batch=9`/`tile=768`), Roblox `sm_89` CUDA wheels prebuilt & cached, plus `--shards N` seamless multi-GPU PNG splitting, `--attach auto` (for Chrome-allocated `G4` `12.35/hr` / `A100` / `H100`), detached `setsid` watchdog + API `unassign` teardown, and **permanent local-fallback rule** (never remove local GPU pipelines).
+> - **Orca Mobile Remote Access LIVE:** BGPC signed into `braystach@gmail.com` and Brayden's iPhone paired via E2EE **Orca Mobile Relay** (works off home Wi-Fi / cellular).
 
 > **🔥 2026-12-18 OVERNIGHT V2 PERFECTION RUN COMPLETE — 22 QA-VERIFIED REELS STAGED LIVE ON `http://localhost:8780` (ZERO UNAPPROVED LIVE POSTING!):**
 > - **Total Flow Credits Spent:** Only **`18 cr`** (one `Omni 1.2 Flash` A/B test; free `Veo 3.1 - Lite [Lower Priority]` with `Return silent videos = false` beat paid Omni cleanly on locked macro glass-cutting!). Remaining Flow balance: `~20,016` credits.
