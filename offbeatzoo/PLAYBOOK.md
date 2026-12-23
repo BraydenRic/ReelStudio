@@ -1,8 +1,13 @@
 # Offbeat Zoo Playbook (`@offbeat.zoo` — Satisfying Macro ASMR)
 
 Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scripture posting disabled in `accounts/islam.json`, weekly token refresh stays active via `.github/workflows/refresh-token.yml`).
-**Pivoted 2026-12-18** to **Satisfying Macro ASMR** (`"enabled": true`, **2×/day** at `13:00` and `19:30` PT).
-> **Meta Anti-Hijack Safety Rule:** Leave `reels/01` and `reels/02` untouched on Instagram (never bulk-delete) and wait until **~Dec 30, 2026** (14-day cooldown since Dec 15) before renaming the handle to a dedicated ASMR brand name.
+**Pivoted 2026-12-18** to **Satisfying Macro ASMR** (`"enabled": true`, **2×/day** at `13:00` and `19:30` PT; TikTok mirror live at `@crisp.matter`).
+- **2026-12-22 Profile Cleanup & Breakout:** `#09` (Obsidian Molten Metal Pour) broke out to **8,000+ views** (all-time channel record). Per owner direction, deleted old unrelated animal Reels `#01` & `#02` from Instagram, updated IG profile picture to `offbeatzoo/brand/crisp_matter_avatar.jpg` (molten gold pour into matte-black obsidian hex maze), and updated IG bio to `satisfying ASMR · headphones on 🎧✨`. Rename IG handle `@offbeat.zoo` → `@crisp.matter` once the 14-day cooldown clears (~Dec 29–30).
+
+## Signature Brand Aesthetic — LOCKED BY OWNER (2026-12-22)
+- **Clean Matte-Black Studio World:** ALL future `@offbeat.zoo` / `@crisp.matter` ASMR Reels MUST use a **clean, minimal matte-black / honed obsidian / dark volcanic slate studio surface and seamless dark-black background** — zero cluttered wood/kitchen tables, zero distracting props, zero bright busy backgrounds!
+- **High-Contrast Luminous Materials:** Pair the clean matte-black canvas with rich, glowing, or hyper-tactile hero materials (molten 24K gold, copper, electric cobalt, liquid silver/chrome, iridescent liquid bismuth, glowing 2,000°F molten glass, jewel crystal/mineral crusts on obsidian).
+- **Ear-Candy First Audio:** Crystal-clear, hyper-satisfying tactile ASMR audio strictly synced to every visual movement (zero background music, static linear gain targeting `-2.1..-2.3 dBFS` peak, zero loudnorm pumping). Every clip must pass 3-layer QA (`scripts/qa_full.py`) + 4-FPS video+audio watch before upscaling.
 
 ---
 
@@ -54,8 +59,8 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 ## Posting & Active Queue (`2×/day` `13:00` & `19:30` PT, IG-only via `instagram_login`)
 | # | Slot (PT) | Status | Concept |
 |---|---|---|---|
-| `01` | Dec 16 13:00 | Posted (kept) | Legacy animal dance (left untouched for Meta safety) |
-| `02` | Dec 16 19:30 | Posted (kept) | Legacy animal dance (left untouched for Meta safety) |
+| `01` | Dec 16 13:00 | Deleted on IG (2026-12-22) | Legacy animal dance (removed per owner so grid is 100% ASMR) |
+| `02` | Dec 16 19:30 | Deleted on IG (2026-12-22) | Legacy animal dance (removed per owner so grid is 100% ASMR) |
 | `03` | Dec 19 13:00 | **Queued** | `V5_GLASS_01` — Honey Mango · Ruby Watermelon · Amethyst Dragonfruit (`16.4s · 1440p`) |
 | `04` | Dec 19 19:30 | **Queued** | `V5_GLASS_02` — Volcanic Obsidian · Sapphire Gold Lapis · Emerald Jade Geode (`15.7s · 1440p`) |
 | `05` | Dec 20 13:00 | **Queued** | `V5_GLASS_03` — Salmon Avocado Sushi · Ruby Tuna Sashimi · Bioluminescent Coral (`15.8s · 1440p`) |
