@@ -65,23 +65,23 @@
       "enabled": true,
       "handle": "crisp.matter",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-31",
-      "synced_folders": ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"],
-      "note": "All 19 ASMR Reels (#03-21, skipping old animal #01-02) scheduled in TikTok Studio under @crisp.matter (Dec 22 1:00 PM through Dec 31 1:00 PM PT, opening with proven 1,200+ view hits #08/#07/#05/#06; AI-generated ON). Rename IG @offbeat.zoo -> @crisp.matter + set TikTok display name 'crisp matter · ASMR' on ~Dec 29-30."
+      "synced_through": "2027-01-01",
+      "synced_folders": ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"],
+      "note": "All 21 ASMR Reels (#03-23, skipping old animal #01-02) scheduled in TikTok Studio under @crisp.matter (Dec 22 1:00 PM through Jan 1 1:00 PM PT; #22 Bare-Bench 2x Scraper Dec 31 7:30 PM, #23 Molten Glass Folds Jan 1 1:00 PM; AI-generated ON). Rename IG @offbeat.zoo -> @crisp.matter + set TikTok display name 'crisp matter · ASMR' on ~Dec 29-30."
     },
     "nearunreal": {
       "enabled": false,
       "method": "none",
       "synced_through": null,
       "synced_folders": [],
-      "note": "Instagram only (no TikTok account connected yet)"
+      "note": "Instagram only (mobile TikTok capped at 7 logged-in accounts; intentionally no TikTok)"
     },
     "unmadeframes": {
       "enabled": false,
       "method": "none",
       "synced_through": null,
       "synced_folders": [],
-      "note": "Instagram only (no TikTok account connected yet)"
+      "note": "Instagram only (mobile TikTok capped at 7 logged-in accounts; intentionally no TikTok)"
     },
     "feralfootwork": {
       "enabled": false,
