@@ -69,17 +69,17 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 | `08` | Dec 21 19:30 | **Queued** | `ASMR_NEW_01` — Red-Hot Metal vs Crystal Ice (Clear Sphere · Cooling Arctic Sphere · Cooling Emerald Cube, `17.5s · 1440p`) |
 | `09` | Dec 22 13:00 | **Queued** | `ASMR_NEW_02` — Obsidian Labyrinth Molten Pours (24k Gold Hex · Copper Spiral · Silver Sunburst, `17.5s · 1440p`) |
 | `10` | Dec 22 19:30 | **Queued** | `ASMR_NEW_03` — Impossible Blank Crystal Keycaps (Ice-Honey · Sea-Glass Pearl · Obsidian Amber, `16.3s · 1440p`) |
-| `11` | Dec 23 13:00 | **Queued** | `GLASS_ON_03` — Cosmic Gems (Aurora Borealis · Ruby Pyrite · Glacier Sapphire, `15.8s · 1440p`, `#8` gold standard) |
-| `12` | Dec 23 19:30 | **Queued** | `POUR_ON_01` — 8s Obsidian Pours #1 (24K Gold Hex · Cobalt Spiral · Ruby Circuit, `22.8s · 1440p`) |
-| `13` | Dec 24 13:00 | **Queued** | `ICE_ON_03` — Deep-Sink Red-Hot Ice #2 (Ruby Gear · Clear Disc · Deep-Plunging Cobalt Ball, `17.5s · 1440p`; replaced `ICE_ON_01` emerald ring) |
-| `14` | Dec 24 19:30 | **Queued** | `GLASS_ON_02` — Midnight Fruit (Blackberry Amethyst · Peach Opal · Blue Raspberry, `15.2s · 1440p`) |
-| `15` | Dec 25 13:00 | **Queued** | `POUR_ON_02` — 8s Obsidian Pours #2 (Emerald Mandala · Amethyst Chevron · Chrome Maze, `23.3s · 1440p`) |
-| `16` | Dec 25 19:30 | **Queued** | `GLASS_ON_06` — Ocean Opal Reef (`#8`-spec rebuilt: Bioluminescent · Fire Opal · Coral Jade, `16.3s · 1440p`) |
-| `17` | Dec 26 13:00 | **Queued** | `POUR_ON_03` — 8s Obsidian Pours #3 (Rose Copper Celtic · Turquoise Aztec · Solar Sunburst, `23.1s · 1440p`) |
-| `18` | Dec 26 19:30 | **Queued** | `GLASS_ON_05` — Luxury Patisserie (`#8`-spec rebuilt: Honeycomb · Pistachio · Caramel Espresso, `16.3s · 1440p`) |
-| `19` | Dec 27 13:00 | **Queued** | `POUR_ON_04` — 8s Obsidian Pours #4 (Magenta Diamond · Ice Titanium Waves · Bronze Octagon, `23.2s · 1440p`) |
-| `20` | Dec 27 19:30 | **Queued** | `GLASS_ON_04` — Tropical Sorbet (`#8`-spec fixed: Mango · Dragonfruit · Emerald Kiwi, `15.5s · 1440p`) |
-| `21` | Dec 28 13:00 | **Queued** | `GLASS_ON_01` — Neon Desserts (`#8`-spec rebuilt: Matcha · Rose Quartz · Gold-Leaf Choco, `15.7s · 1440p`) |
-| `22` | Dec 28 19:30 | **Queued** | `SCRAPER_01` — Bare-Bench 2× Putty Scraper Chalk Peel (Ruby-Gold · Sapphire-Pearl · Emerald-Honey, `21.9s · 1440p`) |
-| `23` | Dec 29 13:00 | **Queued** | `MOLTEN_FOLD_01` — 2,000°F Molten Glass Accordion Folds (Ruby-Gold · Honey-Amber · Turquoise-Gold, `21.2s · 1440p`) |
-| `24` | Dec 29 19:30 | **Queued** | `POUR_V2_01` — Cascading Gravity Molten Pours (3-Tier Copper Honeycomb · Electric Cobalt Spiral · 24K Gold Labyrinth, `23.2s · 1440p`) |
+| `11` | Dec 23 13:00 | **Queued (Matte Black)** | `POUR_ON_01` — 8s Obsidian Pours #1 (24K Gold Hex · Cobalt Spiral · Ruby Circuit, `22.8s · 1440p`) |
+| `12` | Dec 23 19:30 | **Queued (Matte Black)** | `ICE_ON_03` — Deep-Sink Red-Hot Ice #2 on Pure Black (Ruby Gear · Clear Disc · Deep-Plunging Cobalt Ball, `17.5s · 1440p`) |
+| `13` | Dec 24 13:00 | **Queued (Matte Black)** | `POUR_V2_01` — Cascading Gravity Molten Pours V2 (3-Tier Copper Honeycomb · Electric Cobalt Spiral · 24K Gold Labyrinth, `23.2s · 1440p`) |
+| `14` | Dec 24 19:30 | **Queued (Matte Black)** | `MOLTEN_FOLD_01` — 2,000°F Molten Glass Accordion Folds on Basalt (Ruby-Gold · Honey-Amber · Turquoise-Gold, `21.2s · 1440p`) |
+| `15` | Dec 25 13:00 | **Queued (Matte Black)** | `POUR_ON_02` — 8s Obsidian Pours #2 (Emerald Mandala · Amethyst Chevron · Chrome Maze, `23.3s · 1440p`) |
+| `16` | Dec 25 19:30 | **Queued (Matte Black)** | `POUR_ON_03` — 8s Obsidian Pours #3 (Rose Copper Celtic · Turquoise Aztec · Solar Sunburst, `23.1s · 1440p`) |
+| `17` | Dec 26 13:00 | **Queued (Matte Black)** | `POUR_ON_04` — 8s Obsidian Pours #4 (Magenta Diamond · Ice Titanium Waves · Bronze Octagon, `23.2s · 1440p`) |
+| `18` | Dec 26 19:30 | Queued (Wood — replace w/ Black) | `GLASS_ON_03` — Cosmic Gems (Aurora Borealis · Ruby Pyrite · Glacier Sapphire, `15.8s · 1440p`) |
+| `19` | Dec 27 13:00 | Queued (Wood — replace w/ Black) | `GLASS_ON_02` — Midnight Fruit (Blackberry Amethyst · Peach Opal · Blue Raspberry, `15.2s · 1440p`) |
+| `20` | Dec 27 19:30 | Queued (Wood — replace w/ Black) | `GLASS_ON_06` — Ocean Opal Reef (Bioluminescent · Fire Opal · Coral Jade, `16.3s · 1440p`) |
+| `21` | Dec 28 13:00 | Queued (Wood — replace w/ Black) | `GLASS_ON_05` — Luxury Patisserie (Honeycomb · Pistachio · Caramel Espresso, `16.3s · 1440p`) |
+| `22` | Dec 28 19:30 | Queued (Wood — replace w/ Black) | `GLASS_ON_04` — Tropical Sorbet (Mango · Dragonfruit · Emerald Kiwi, `15.5s · 1440p`) |
+| `23` | Dec 29 13:00 | Queued (Wood — replace w/ Black) | `GLASS_ON_01` — Neon Desserts (Matcha · Rose Quartz · Gold-Leaf Choco, `15.7s · 1440p`) |
+| `24` | Dec 29 19:30 | Queued (Wood — replace w/ Black) | `SCRAPER_01` — Bare-Bench 2× Putty Scraper Chalk Peel (walnut bench, `21.9s · 1440p`) |
