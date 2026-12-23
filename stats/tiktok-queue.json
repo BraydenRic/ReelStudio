@@ -5,9 +5,9 @@
       "enabled": true,
       "handle": "the.same.street",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-28",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35"],
-      "note": "All upcoming Reels (20-35) scheduled in TikTok Studio through Dec 28 6:00 PM PT"
+      "synced_through": "2026-12-29",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37"],
+      "note": "All upcoming Reels (20-37) scheduled in TikTok Studio through Tue Dec 29 6:00 PM PT (AI-generated ON)"
     },
     "pastthehill": {
       "enabled": true,
@@ -29,9 +29,9 @@
       "enabled": true,
       "handle": "the.endless.place",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-30",
-      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35"],
-      "note": "All upcoming Reels (17-35) scheduled in TikTok Studio through Dec 30 6:30 PM PT (#26-35 Native-4K V5.5+ Electric Realism on Dec 26-30 12:30/18:30 PT)"
+      "synced_through": "2026-12-31",
+      "synced_folders": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37"],
+      "note": "All upcoming Reels (17-37) scheduled in TikTok Studio through Thu Dec 31 6:30 PM PT (#26-37 Native-4K V5.5+ Electric Realism, AI-generated ON)"
     },
     "88chimes": {
       "enabled": true,
@@ -66,8 +66,8 @@
       "handle": "crisp.matter",
       "method": "tiktok_studio",
       "synced_through": "2027-01-01",
-      "synced_folders": ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"],
-      "note": "All 21 ASMR Reels (#03-23, skipping old animal #01-02) scheduled in TikTok Studio under @crisp.matter (Dec 22 1:00 PM through Jan 1 1:00 PM PT; #22 Bare-Bench 2x Scraper Dec 31 7:30 PM, #23 Molten Glass Folds Jan 1 1:00 PM; AI-generated ON). Rename IG @offbeat.zoo -> @crisp.matter + set TikTok display name 'crisp matter · ASMR' on ~Dec 29-30."
+      "synced_folders": ["03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"],
+      "note": "All 22 ASMR Reels (#03-24, skipping old animal #01-02) scheduled in TikTok Studio under @crisp.matter (Dec 22 1:00 PM through Jan 1 7:30 PM PT; #22 Bare-Bench 2x Scraper Dec 31 7:30 PM, #23 Molten Glass Folds Jan 1 1:00 PM, #24 Cascading Obsidian Pours V2 Jan 1 7:30 PM; AI-generated ON). Rename IG @offbeat.zoo -> @crisp.matter + set TikTok display name 'crisp matter · ASMR' on ~Dec 29-30."
     },
     "nearunreal": {
       "enabled": false,
