@@ -77,3 +77,4 @@ Rebranded **2026-12-15** from `quranatnoon` (IG ID `17841417122041875`; scriptur
 | `21` | Dec 28 13:00 | **Queued** | `GLASS_ON_01` — Neon Desserts (`#8`-spec rebuilt: Matcha · Rose Quartz · Gold-Leaf Choco, `15.7s · 1440p`) |
 | `22` | Dec 28 19:30 | **Queued** | `SCRAPER_01` — Bare-Bench 2× Putty Scraper Chalk Peel (Ruby-Gold · Sapphire-Pearl · Emerald-Honey, `21.9s · 1440p`) |
 | `23` | Dec 29 13:00 | **Queued** | `MOLTEN_FOLD_01` — 2,000°F Molten Glass Accordion Folds (Ruby-Gold · Honey-Amber · Turquoise-Gold, `21.2s · 1440p`) |
+| `24` | Dec 29 19:30 | **Queued** | `POUR_V2_01` — Cascading Gravity Molten Pours (3-Tier Copper Honeycomb · Electric Cobalt Spiral · 24K Gold Labyrinth, `23.2s · 1440p`) |
