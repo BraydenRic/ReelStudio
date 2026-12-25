@@ -1266,9 +1266,10 @@ def run_in_blender(args: argparse.Namespace) -> None:
         orig_min = scene.cycles.adaptive_min_samples
         orig_col_states = {c.name: c.hide_render for c in bpy.data.collections}
 
-        # Wire compositor (clean pass-through or shared film comp per stage)
+        # Wire compositor (clean pass-through or shared film comp per stage — skip heavy 27-AOV EXR buffers!)
         configure_denoiser(True)
-        enable_full_aov_passes()
+        if any(st.get("use_film_comp", False) for st in stages):
+            scene.view_layers[0].use_pass_mist = True
         scene.render.image_settings.file_format = "PNG"
         scene.render.image_settings.color_depth = "8"
 
