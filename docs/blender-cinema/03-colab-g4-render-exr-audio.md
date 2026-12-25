@@ -85,6 +85,9 @@ Verified directly on **Blender 5.2.6 LTS** on Colab GPU:
 - `scene.use_nodes` and `scene.node_tree` were removed → use `scene.compositing_node_group` (`CompositorNodeTree`) + `NodeGroupOutput` with an explicit `Image` interface socket.
 - `CompositorNodeOutputFile` removed `base_path` and `file_slots` → use **`node.directory`**, **`node.file_name`**, and **`node.file_output_items.new(socket_type, name)`** (`'RGBA'`, `'FLOAT'`, `'VECTOR'`). Also set **`node.format.media_type`** (`'MULTI_LAYER_IMAGE'` for `OPEN_EXR_MULTILAYER`, `'IMAGE'` for `PNG`/`OPEN_EXR`) *before* assigning `node.format.file_format`!
 - Always pass **`--python-exit-code 1`** to headless `blender -b` invocations (without it, Blender exits `0` even when a Python script raises an uncaught exception!).
+- `ShaderNodeTexSky`: `"NISHITA"` was renamed to **`"MULTIPLE_SCATTERING"`** (or `"SINGLE_SCATTERING"`), and `dust_density` was renamed to **`aerosol_density`** (verified live on Blender 5.2.6 LTS).
+- `ShaderNodeMix` (`data_type='RGBA'`): select sockets by `(socket.name, socket.type == 'RGBA')` rather than name alone (`.inputs['A']` hits the `VALUE` socket first).
+- `CompositorNodeGlare` & `CompositorNodeLensdist`: legacy node properties moved to `.inputs[...]` sockets with Title Case enum strings (e.g. `"Bloom"`, `"Fog Glow"`).
 - EEVEE reverted from `'BLENDER_EEVEE_NEXT'` back to `'BLENDER_EEVEE'`.
 - `download.blender.org` directory listings return Cloudflare HTTP 403 to headless scrapers → pull official release tarballs from **UC Berkeley (`mirrors.ocf.berkeley.edu`)**, **Clarkson (`mirror.clarkson.edu`)**, or **NLUUG (`ftp.nluug.nl`)**.
 

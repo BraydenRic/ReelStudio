@@ -1,0 +1,67 @@
+{
+  "shot_id": "shot_01_arrakeen",
+  "title": "Arrakeen: City of 20 Million (Dune 3 IMAX)",
+  "created": "2026-12-25",
+  "moodboard_ref": "refs/gate0b_moodboard_d1.jpg",
+  "format": {
+    "aspect": "9:16",
+    "master_res": [1440, 2560],
+    "animatic_res": [360, 640],
+    "fps": 24,
+    "animatic_frame_step": 2,
+    "frame_start": 1,
+    "frame_end": 240,
+    "shutter": 0.5
+  },
+  "scale_architecture": {
+    "zone1_rooftop_z_m": 160.0,
+    "human_height_m": 1.78,
+    "parapet_height_m": 1.15,
+    "canyon_half_width_m": 380.0,
+    "canyon_length_m": 2500.0,
+    "citadel_distance_y_m": 3200.0,
+    "citadel_height_m": 1360.0,
+    "citadel_base_width_m": 880.0,
+    "cloud_deck_z_m": 960.0
+  },
+  "lighting_event": {
+    "sun_elevation_deg": 22.0,
+    "sun_azimuth_deg": -58.0,
+    "exposure": -1.45,
+    "cloud_gobo_drift_start_x": -1500.0,
+    "cloud_gobo_drift_end_x": 1250.0,
+    "description": "Drifting overhead cloud shadow sweeps across the terraced canyon city and illuminates the colossal Imperial Citadel flank from t=3.5s to t=8.5s."
+  },
+  "cameras": [
+    {
+      "id": "cam_a_crane_rise",
+      "label": "A · Crane Rise Over Terrace (38mm)",
+      "lens_mm": 38.0,
+      "loc_start": [-3.2, -10.0, 163.0],
+      "loc_end": [-0.8, -8.2, 167.2],
+      "target_start": [40.0, 900.0, 145.0],
+      "target_end": [140.0, 3200.0, 440.0],
+      "hook": "Closest to D1: rises smoothly above the sand-drifted terrace keeping the lone figure anchored below as the canyon city & cloud-sliced Citadel unveil."
+    },
+    {
+      "id": "cam_b_telephoto_glide",
+      "label": "B · 58mm Telephoto Lateral Glide",
+      "lens_mm": 58.0,
+      "loc_start": [-5.2, -14.5, 164.4],
+      "loc_end": [4.2, -13.2, 165.6],
+      "target_start": [5.0, 650.0, 165.0],
+      "target_end": [140.0, 3200.0, 460.0],
+      "hook": "Heavy IMAX telephoto lateral helicopter glide sweeping cleanly past the lone figure with huge parallax against framing canyon cliffs & Citadel."
+    },
+    {
+      "id": "cam_c_push_over_abyss",
+      "label": "C · Push Past Silhouette Into Abyss (35mm)",
+      "lens_mm": 35.0,
+      "loc_start": [-3.6, -10.5, 163.8],
+      "loc_end": [2.0, 26.0, 174.0],
+      "target_start": [25.0, 750.0, 130.0],
+      "target_end": [145.0, 3200.0, 520.0],
+      "hook": "Visceral forward push right past the robed figure's shoulder out over the 160m cliff drop into open canyon air as the Citadel dominates the sky."
+    }
+  ]
+}

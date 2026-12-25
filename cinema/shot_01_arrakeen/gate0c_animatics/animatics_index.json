@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cam_a_crane_rise",
+    "label": "A \u00b7 Crane Rise Over Terrace (38mm)",
+    "hook": "Closest to D1: rises smoothly above the sand-drifted terrace keeping the lone figure anchored below as the canyon city & cloud-sliced Citadel unveil.",
+    "mp4": "cinema/shot_01_arrakeen/gate0c_animatics/cam_a_crane_rise.mp4"
+  },
+  {
+    "id": "cam_b_telephoto_glide",
+    "label": "B \u00b7 58mm Telephoto Lateral Glide",
+    "hook": "Heavy IMAX telephoto lateral helicopter glide sweeping cleanly past the lone figure with huge parallax against framing canyon cliffs & Citadel.",
+    "mp4": "cinema/shot_01_arrakeen/gate0c_animatics/cam_b_telephoto_glide.mp4"
+  },
+  {
+    "id": "cam_c_push_over_abyss",
+    "label": "C \u00b7 Push Past Silhouette Into Abyss (35mm)",
+    "hook": "Visceral forward push right past the robed figure's shoulder out over the 160m cliff drop into open canyon air as the Citadel dominates the sky.",
+    "mp4": "cinema/shot_01_arrakeen/gate0c_animatics/cam_c_push_over_abyss.mp4"
+  }
+]

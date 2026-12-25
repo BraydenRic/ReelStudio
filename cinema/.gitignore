@@ -1,0 +1,16 @@
+# Keep cinema scripts, manifests, and small refs tracked in Git;
+# keep heavy Blender binaries, EXR sequences, raw frame dumps, and audio local / on Drive.
+*.blend
+*.blend1
+*.exr
+*.wav
+*.flac
+*.mp4
+*.mov
+*.vdb
+*.hdr
+**/frames/
+**/stills/
+**/renders/
+**/local_out/
+**/assets_raw/
