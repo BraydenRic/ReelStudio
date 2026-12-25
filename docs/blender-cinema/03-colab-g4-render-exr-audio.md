@@ -85,7 +85,7 @@ Because Stream A already separates albedo, lighting, emissives, and volumes, **4
 ### Blender 5.0+ / 5.2 LTS Verified Python Compositor API Changes (Live-Tested 2026-12-25)
 Verified directly on **Blender 5.2.6 LTS** on Colab GPU:
 - `scene.use_nodes` and `scene.node_tree` were removed → use `scene.compositing_node_group` (`CompositorNodeTree`) + `NodeGroupOutput` with an explicit `Image` interface socket.
-- `CompositorNodeOutputFile` removed `base_path` and `file_slots` → use **`node.directory`**, **`node.file_name`**, and **`node.file_output_items.new(socket_type, name)`** (`'RGBA'`, `'FLOAT'`, `'VECTOR'`).
+- `CompositorNodeOutputFile` removed `base_path` and `file_slots` → use **`node.directory`**, **`node.file_name`**, and **`node.file_output_items.new(socket_type, name)`** (`'RGBA'`, `'FLOAT'`, `'VECTOR'`). Also set **`node.format.media_type`** (`'MULTI_LAYER_IMAGE'` for `OPEN_EXR_MULTILAYER`, `'IMAGE'` for `PNG`/`OPEN_EXR`) *before* assigning `node.format.file_format`!
 - Always pass **`--python-exit-code 1`** to headless `blender -b` invocations (without it, Blender exits `0` even when a Python script raises an uncaught exception!).
 - EEVEE reverted from `'BLENDER_EEVEE_NEXT'` back to `'BLENDER_EEVEE'`.
 - `download.blender.org` directory listings return Cloudflare HTTP 403 to headless scrapers → pull official release tarballs from **UC Berkeley (`mirrors.ocf.berkeley.edu`)**, **Clarkson (`mirror.clarkson.edu`)**, or **NLUUG (`ftp.nluug.nl`)**.

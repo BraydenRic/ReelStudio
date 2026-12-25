@@ -232,6 +232,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
         out_folder.mkdir(parents=True, exist_ok=True)
         node = tree.nodes.new("CompositorNodeOutputFile")
         node.name = name
+        if hasattr(node.format, "media_type"):  # Blender 5.0+: must set media_type before file_format!
+            node.format.media_type = "MULTI_LAYER_IMAGE" if file_format == "OPEN_EXR_MULTILAYER" else "IMAGE"
         node.format.file_format = file_format
         node.format.color_depth = depth
         if codec:
