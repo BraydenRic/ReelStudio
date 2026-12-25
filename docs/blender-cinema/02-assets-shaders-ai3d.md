@@ -43,9 +43,23 @@ def fetch_ambientcg_pbr(query="Asphalt", res="4K"):
 
 ---
 
-## 2. Real-World City Footprints as Skeleton (`OSMnx 2.x`)
+## 2. Zone-Based City Construction & Real-World Street Skeletons (`OSMnx 2.x`)
 
-Uniform procedural grids scream "fake CG." Extract authentic organic parcel geometry, narrow back-alleys, and arterial avenues from **Shinjuku (Tokyo)**, **Kowloon (Hong Kong)**, or **Lower Manhattan** via headless `OSMnx 2.x` (MIT, runs in Python outside Blender), then amplify heights and snap futuristic facades/megastructures onto real urban density:
+**Critical Scale & Architecture Reality Check (Audited 2026-12-25):**
+- **The 20M-Person Area Math:** A `1.36 × 1.33 km` Shinjuku box (~1.8 km²) cannot honestly house 20 million people (~1,300 km² at 15,000/km², or ~17 km² even at Kowloon Walled City density). Viewers *will* check the math! Design the shot to **embrace real density & visible horizon sprawl** (and show the real population math honestly on screen—e.g. stacked multi-tier vertical arcologies extending to the horizon!).
+- **OSM Is Street Density, NOT Architecture:** Extruded OSM footprints look like flat boxes, and fixed-footprint kitbash towers don't neatly fit irregular parcels. Build **ONLY what the locked camera frustum sees**, using a strict 4-zone architecture:
+
+| Zone | Distance | Construction Strategy |
+| :--- | :--- | :--- |
+| **Zone 1: Foreground Hero** | `0–100 m` | **One hand-directed hero rooftop** from Fab Megascans + vetted kits — **zero blind procedural layout**. Spend ~50% of total asset effort here; use a real scanned/filmed person rather than a generic CG figure. |
+| **Zone 2: Midground Core** | `100 m–2 km` | **12–20 approved hero towers** placed onto OSM street parcels matched by footprint size & orientation (`OSMnx` drives organic street angles & clustering density, NOT raw box extrusion). |
+| **Zone 3: Deep Sprawl** | `2–8 km` | **~30 low-poly LOD variants** of those towers, instanced via Geometry Nodes. |
+| **Zone 4: Horizon** | `8 km+` | **Silhouette cards / matte painting** fading into haze (zero wasted geometry). |
+
+- **Mandatory Asset Intake & Compilation Rule:** Vendors mix scales, origins, and texel densities. Every kit/scan passes **one intake script** (normalized metric scale, bottom-center origin `Z=0`, clean PBR materials, license tag, and a director-approved turntable) before entering `assets_catalog.json`. Compile shots via `shot_manifest.json → build_shot.py → .blend + validation report` (failing loudly on missing textures, floating meshes, or VRAM spikes).
+- **Use Your Laptop's RTX 3070 (8 GB) for Local Blocking (0 CCU!):** WSL on this laptop has an **RTX 3070 (8 GB)** (verified running Blender 5.2.6 CUDA; watch WSL's 7.8 GB system RAM ceiling—keep full-pass 1440p on Colab, use the 3070 for **Gate 0C grey-box animatics** and fast clay blocking!).
+
+### Headless `OSMnx 2.x` Street & Density Skeleton Script
 
 ```python
 import osmnx as ox
@@ -98,7 +112,7 @@ roads_edges[["highway", "lanes", "geometry"]].to_file("shinjuku_roads.geojson", 
 - **[Disney Cloud Data Set](https://www.disneyanimation.com/resources/clouds/):** Free hero Hyperion clouds — **WARNING: `CC BY-SA 3.0` (ShareAlike copyleft)**; use for R&D/tests only, not proprietary commercial work.
 
 **3-Layer Cycles Volume Architecture (Blender 5.0+ Null-Scattering):**
-1. **Bounded Global Haze Cube** (never unbounded World Volume!): `Density = 0.0004–0.0025`, height-attenuated by `Object Z`, gated by `Max(Is Camera Ray, Is Glossy Ray * 0.25)` so diffuse bounces don't multiply smog noise.
+1. **Bounded Global Haze Cube** (never unbounded World Volume!): `Density = 0.0004–0.0025`, height-attenuated by `Object Z`. *(Audit correction 2026-12-25: do **NOT** gate haze density by `Is Camera Ray` by default—that breaks physical consistency between reflections, lighting attenuation, and fog; only restrict rays if volumetric noise truly forces it!)*
 2. **Mid/High Cloud Deck (OpenVDBs):** Immediately set **`OpenVDB Precision = Half`** and **`Clipping = 0.001`** (cuts VRAM ~50% with zero visual loss); set `Anisotropy = 0.35–0.65` for Mie sunlight silver linings; `Volume Bounces = 2–4`.
 3. **Street Steam & Exhaust Plumes:** Instance JangaFX CC0 VDB sequences near vents/rooftops via Geometry Nodes.
 
@@ -120,15 +134,18 @@ Replaces flat glowing window stickers with genuine 3D shifting room depth using 
      - `B` → room on/off switch (`Greater Than 0.42` → ~42–60% dark rooms; multiply unlit rooms by `0.03` vs lit `3.0–8.0`).
      - `Value` → Kelvin color temperature variation (`2700K–6500K`).
    - `Fraction(UV)` → centered front-face origin $P = (2u - 1,\; 2v - 1,\; 0)$.
-2. **Tangent-Space Inward Ray (OptiX NaN-Safe):**
+2. **Tangent-Space Inward Ray (OptiX Zero-Safe Guard — Audited 2026-12-25):**
    - Transform `Geometry → Incoming` from World to Tangent space ($T = \text{Tangent}$, $N = \text{Normal}$, $B = \text{Cross}(N, T)$), negate into room ($D = -V_{\text{tan}}$).
-   - **CRITICAL OptiX Guard:** Add signed epsilon $D'_i = D_i + \text{sign}(D_i) \cdot 10^{-5}$ to prevent black divide-by-zero tiles at exact grazing angles.
-3. **Analytical Slab Intersection (Room depth $d \in [0.5, 2.5]$):**
-   $$t_x = \frac{\text{sign}(D'_x) - P_x}{D'_x}, \quad t_y = \frac{\text{sign}(D'_y) - P_y}{D'_y}, \quad t_z = \frac{-d - P_z}{D'_z}$$
+   - **CRITICAL Divide-by-Zero Guard:** Do **NOT** use `D + sign(D) * 1e-5` because `sign(0) == 0`, which still divides by zero at exact perpendicular angles! Instead compute `s = 1.0 if D_i >= 0.0 else -1.0` (in Blender nodes: `Greater Than or Equal(D_i, 0) * 2 - 1`) and enforce $D'_i = s \cdot \max(|D_i|,\; 10^{-5})$.
+3. **Analytical Slab Intersection (Normalized Cube Room $X,Y \in [-1, 1],\; Z \in [-d, 0]$):**
+   $$t_x = \frac{s_x - P_x}{D'_x}, \quad t_y = \frac{s_y - P_y}{D'_y}, \quad t_z = \frac{-d - P_z}{D'_z}$$
    $$t = \min(t_x,\; \min(t_y,\; t_z)), \qquad H = P + t \cdot D'$$
-4. **2D Perspective Atlas Lookup (`Extension = Clip`):**
-   - $z_{\text{norm}} = \text{clamp}(-H_z / d,\; 0,\; 1)$, contraction $k = \text{mix}(1.0,\; 0.5,\; z_{\text{norm}})$ (for 90° FOV room bakes).
-   - $\text{uv}_{\text{room}} = 0.5 + 0.5 \cdot k \cdot (H_x, H_y)$, offset into `4×4` atlas: $\text{uv}_{\text{atlas}} = (\text{uv}_{\text{room}} + (\text{tile}_x, \text{tile}_y)) / 4.0$.
+4. **True Perspective Atlas Projection (`Extension = Clip` — Audited 2026-12-25):**
+   - Normalize depth $z_{\text{norm}} = \text{clamp}(-H_z / d,\; 0,\; 1)$.
+   - **CRITICAL Perspective Law (No Bent Walls!):** Linear mixing `mix(1.0, 0.5, z)` bends straight side walls! For a room baked with a `90° FOV` camera placed at distance $z_0$ in front of the window plane (e.g., for a $2\times 2\times 2$ cubic room with camera 1 unit in front of the front face, back wall spans $\frac{1}{1+2} = 0.333$ of the frame; for a camera placed at $z_0$ units ahead of a depth-$d$ box):
+     $$k = \frac{z_0}{z_0 + (-H_z)} \quad \Big(\text{for } z_0 = 1.0,\; d = 2.0:\; k = \frac{1}{1 + (-H_z)} \in \big[\tfrac{1}{3},\; 1\big]\Big)$$
+   - Local tile UV: $\text{uv}_{\text{room}} = 0.5 + 0.5 \cdot k \cdot (H_x, H_y)$, then offset into the `4×4` atlas: $\text{uv}_{\text{atlas}} = (\text{uv}_{\text{room}} + (\text{tile}_x, \text{tile}_y)) / 4.0$.
+   - **Mandatory Verification Test:** Always test 1 parallax window from **3 angles** (dead-on, 45° left, 45° steep up) at Gate 1 to confirm straight interior wall corners!
 5. **Glass Layering (Mandatory):**
    - Mix interior `Emission` + subtle `Diffuse` with a glossy exterior glass `Principled BSDF` (`Roughness = 0.04–0.14` modulated by grime streaks, thin mullion border mask) using **`Fresnel (IOR = 1.52)`** so windows reflect neighboring towers while revealing 3D interiors inside.
 - **Sourcing Sci-Fi Room Atlases:** Use **[wParallax](https://wparallax.com/) GPU KPACKs** (skip their OSL script; free demo KPACK available) OR **self-bake a custom `4096×4096` 16-room EXR sci-fi atlas** in headless Blender (16 miniature `2m×2m×2m` cyber-offices/server bays/hydroponics rendered with a `90° FOV` `18mm` camera on a `36mm` sensor, stitched via Python!).

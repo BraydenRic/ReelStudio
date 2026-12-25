@@ -1,78 +1,46 @@
-# 05 — Director-Approved Production Plan & Shot #1 Blueprint (Zero Blind Overnight Renders)
+# 05 — Director-Approved Production Plan & Shot #1 Blueprint (Audited 10/10 Edition)
 
-**Created:** 2026-12-25  
-**Standing Owner Rule:** No long-running Colab GPU renders, no mass batches, and no unattended final generations until the owner (Director) explicitly reviews and signs off on every upstream creative gate.
+**Created:** 2026-12-25 | **Audited & Hardened:** 2026-12-25 (incorporating Opus 5.6 `xhigh` empirical audit)  
+**Standing Owner Rules:**
+1. **Zero blind overnight renders:** No long-running Colab GPU renders until every upstream gate is visually reviewed and locked.
+2. **Preferred Agent Tier:** Default to **Claude Opus 5.6 on `xhigh`** for heavy Blender architecture, lookdev critique, and reviews (unless hitting usage limits).
+3. **Strict Off-Peak GPU Tier Guard (Enforced in Colab Cell 1):**
+   - **Gate 0C (Grey-box animatics):** Run **locally on this laptop's RTX 3070 (8 GB) at `0.00 CCU`**!
+   - **Gates 1–4 (Lookdev / Contact Sheets / Playblasts):** Require **Colab L4 (24 GB OptiX)** or **G4 (96 GB)** — refuse peak-hour T4/CPU/non-RT fallbacks unless explicitly overridden.
+   - **Gate 5 (Overnight Dual-EXR Hero):** Strictly require **Colab G4 (96 GB RTX PRO 6000 Blackwell, `>=80 GB VRAM`)** — if peak hours hand out anything weaker, **abort in 1 second and immediately call `runtime.unassign()` (`0.00 CCU` burned)**. Run Gate 5 during off-peak overnight hours.
 
 ---
 
-## 1. The 6-Gate Human-in-the-Loop Director Pipeline
+## 1. The Upgraded Director Approval Pipeline (Gates 0A–0C → 1–5)
 
-Every high-craft Blender cinema short moves strictly through **6 explicit Go/No-Go gates**. You have full creative veto and steering at every step while burning **< 2 CCU total** before locking the overnight hero render.
+Show **at most 3 concrete options per decision**, always provide a phone-friendly **static visual review page** (previous vs. current + real film reference side-by-side + phone-size thumbnail), and **always judge motion as video, never from stills**.
 
-```text
-[Gate 0: Brief & Look] ──(Director OK)──▶ [Gate 1: Kit & OSM Skeleton] ──(Director OK)──▶ [Gate 2: Clay Framing & Camera]
-                                                                                                      │ (Director OK)
-[Gate 5: Overnight G4 EXR + 7-Stage Breakdown] ◀──(Director OK)── [Gate 4: Motion Playblast] ◀──(Director OK)── [Gate 3: Hero 1-Frame Lookdev Loop]
-```
-
-| Gate | What Gets Built & Shown to You | GPU Used & Est. CCU | Your Exact Director Decision |
+| Gate | What Gets Built & Shown to You | Compute & Est. CCU | Your Exact Director Decision |
 | :--- | :--- | :--- | :--- |
-| **Gate 0 — Shot Brief & Visual Direction** | Lock 1-page `shot_brief.md`: city vibe/era, lighting mood, camera move, lens focal length (`50–135mm`), primary framing (`9:16` vs `2.39:1` or dual), and the **2–3 "secret cheats"** we'll highlight in the viral breakdown. Show 2–3 reference stills/moodboard cues. | **0 CCU** (laptop only) | *"Yes, this is the exact movie shot I want to build."* |
-| **Gate 1 — Asset Kit, OSM Skeleton & Shader Turntables** | Pull real OSM city footprint (`OSMnx 2.x`), verify CC0/Fab/KitBash3D/TRELLIS.2 asset catalog (`assets_catalog.json`), and render **1 turntable still** each of: (a) Parallax Interior Window Shader, (b) Wet Asphalt/Weathering Shader, (c) VDB Cloud Layer. | **Colab L4** (~0.1–0.3 CCU, ~3 min) | *"Materials & window depth look real—no plastic CG."* |
-| **Gate 2 — Grey Clay Blocking & Camera Framing** | Assemble the 4-Depth-Band city geometry onto the OSM skeleton (untextured neutral grey clay + sun). Render **4 keyframe clay stills** (`f001`, `f080`, `f160`, `f240`) + top-down layout map. | **Colab L4** (~0.1–0.2 CCU, ~2 min) | *"Even in grey clay, the silhouette & 20M-person scale feel massive."* **(If not, fix geometry/lens here—never try to texture a weak composition!)** |
-| **Gate 3 — Hero 1-Frame Visual Lookdev Loop** | Turn on all shaders, parallax windows, lighting, VDB clouds, traffic curves, and linear film compositing (halation, mist, AgX/ACES 2.0, 35mm grain). Render **4-panel diagnostic contact sheet** (`Hero 1-Frame`, `Top-Down`, `Mist`, `100% Foreground Crop`). Iterate 4–8 rapid rounds fixing CGI tells together. | **Colab L4** (~0.5–1.5 CCU total across iterations) | *"This single still frame looks indistinguishable from a feature film screenshot."* |
-| **Gate 4 — Low-Res 240-Frame Motion Playblast + Audio Scratch** | Render all `240 frames @ 24fps` at low res (`540×960` / `960×400`, 32 spp, ~2–4 min on L4/G4) + rough 5-stem sound design scratch track. Check camera inertia, traffic speed, cloud drift, motion blur, and temporal flicker on a 10-frame full-res crop! | **Colab L4 or G4** (~0.5–1.5 CCU, ~4 min) | *"Camera weight, traffic speed, motion blur, and audio timing feel cinematic—no flickering."* |
-| **Gate 5 — Overnight G4 Dual-EXR Hero Render + Free 7-Stage Breakdown** | **ONLY AFTER GATES 0–4 SIGN-OFF:** Run checkpointed overnight **Colab G4 (96 GB)** render of `240 frames`: Dual-EXR (`16-bit DWAA` Beauty/AOVs + `32-bit ZIP` Data/Crypto) + automatic 3-pass technical capture (`Quad Wireframe`, `Technical Clay`, `Untextured Light`) + composite + `-14 LUFS` 5-stem audio master. | **Colab G4** (**~12–36 CCU**, ~1–3 hrs overnight, auto-teardown guaranteed) | Final review of Clean Cinema Cut + Layer-Stack Breakdown + Diagonal Wipe + Stills Carousel! |
-
-> **Total Pre-Commit Cost (Gates 0–4): ~1.5–3.5 CCU** (out of ~2,700 CCU available). You NEVER gamble an overnight render on an unproven frame.
-
----
-
-## 2. Infrastructure Prep Needed Once (Before Gate 1)
-
-Zero creative guesswork — just 3 clean one-time upgrades to our existing `colab-offload` + repo workspace:
-1. **Upgrade Colab Blender Runner to `Blender 5.2 LTS`** (with persistent `~/.cache/cycles/kernels` cache + verified `bpy.app.version >= (5, 0, 0)` compositor support + `use_placeholder = False` integrity-checked resume). Keep `4.5.5` fallback intact per owner standing rule.
-2. **Create a dedicated project workspace folder** (e.g., `cinema/` or `blender-cinema/` — with `assets_catalog.json` git-tracked, heavy `.blend`/EXR/VDB assets git-ignored and synced to Drive/GCS so the public repo stays lightweight and clean!).
-3. **Assemble our Starter Legally-Clean City Kit:**
-   - **Poly Haven + ambientCG** automated CC0 downloader (HDRIs, concrete, wet asphalt, metal, grime).
-   - **JangaFX Free CC0 VDBs** (steam vents, fog, clouds).
-   - **Fab Quixel Megascans** (free commercial foreground street/concrete/decal packs) + **KitBash3D *Mission to Minerva*** ($0 free sci-fi kit) + optional 1–2 `TRELLIS.2` (MIT) distant arcology silhouettes.
-   - **Reusable Core `.blend` Modules:** `parallax_interior_gpu.blend` (pure-GPU 4×4 EXR room atlas shader + custom sci-fi room baker), `wet_asphalt_weathering.blend`, `spline_traffic_geonodes.blend`, `film_comp_halation_agx.blend`, and `auto_breakdown_passes.py`.
+| **Gate 0A — Real Film/Photo Look Lock** | Curate **12 real photographs / theatrical film frames** (*Blade Runner 2049*, *Dune*, real aerial Tokyo/Hong Kong dusk). You pick 3, reject 3, and lock **1 single North-Star reference frame** for black level, haze falloff, highlight roll-off, and saturation. | **0 CCU** (Orca inline visual board) | *"Match THIS exact photographic lighting & black level."* |
+| **Gate 0B — AI Concept Mood Board** | Generate **3–6 Nano Banana concept frames** of the *same* composition under different lighting/moods, displayed inline in Orca chat (**explicitly labelled "mood only, not a 3D geometry promise"**). Zero Blender demos yet! | **0 CCU** (Nano Banana + Orca visual lookbook) | *"Lock mood/palette + focal silhouette."* |
+| **Gate 0C — 3 Grey-Box Camera Animatics** | Render **3 short grey-box camera animatics** (10s @ 24fps, pure primitive blocks + focal tower + 1 human figure + moving cloud shadow + rough scratch audio) **locally on the laptop RTX 3070**. Judge pacing, scale shift, and 10-second narrative arc (*beginning → turn → reveal*) as real video **before buying kits or building towers!** | **0 CCU** (Laptop RTX 3070!) | *"Animatic #X feels huge and cinematic even in grey boxes—build THIS shot."* |
+| **Gate 1 — Asset Intake & Shader Turntables** | Run every selected asset through the intake script (metric scale, origin, PBR, license). Render **1 turntable still** each of hero rooftop scans, 12–20 approved towers, and a **3-angle test of 1 Parallax Interior Window** (dead-on, 45° left, 45° up — proving straight walls!). | **Local RTX 3070 or Colab L4** (~0.1–0.3 CCU) | *"Materials, parallax depth & scale match across kits."* |
+| **Gate 2 — Fog-Free Clay Keyframes** | Assemble ONLY what the locked camera frustum sees (4 zones: hand-directed 0–100m rooftop, 12–20 OSM-placed towers, ~30 LOD instanced sprawl, 8km+ silhouette cards). Render **4 neutral-lit fog-free clay stills** (`f001, f080, f160, f240`) + phone-size squint thumbnail. | **Local RTX 3070 or Colab L4** (~0.1–0.2 CCU) | *"Even as a phone thumbnail in grey clay, focal point & 20M scale hit in 0.5s."* |
+| **Gate 3 — 5-Panel Lookdev Contact Sheet (Shared Film Comp)** | Turn on Light Groups (`sun`, `sky`, `windows`, `signs`, `traffic`), shaders, VDB clouds, and the **EXACT same restrained film finishing compositor** used in Gate 5. Render **5-Panel Sheet** (Hero Beauty, False-Color Exposure from same EXR, Mist, Fog-Free Top-Down, True 1:1 100% Crop) beside your **Gate 0A real film reference**. Archive every round (`V01 → V12`) automatically! | **Colab L4** (~0.5–1.5 CCU total) | *"Black level, haze falloff, highlight rolloff, and foreground craft match our real film reference."* |
+| **Gate 4 — Motion Playblast + 100% Window Flicker Test + Approval Lock** | Render versioned 50% BT.709 playblast (240f) + **real 10-frame 100% full-res crop of the worst distant window grid** (`--flicker-frames 10`) + 5-stem scratch audio. Upon approval, write a **Gate 5 SHA256 Approval Lock** hashing `.blend`, manifest, driver & settings! | **Colab L4** (~0.5–1.5 CCU) | *"Motion, audio, and 100% window crop are rock-solid with zero flicker—LOCK Gate 5!"* |
+| **Gate 5 — Overnight G4 Dual-EXR + Causal Breakdowns** | **ONLY AFTER APPROVAL LOCK + G4 (96 GB) GUARD PASS:** Check `df` (~38–60 GB needed), render 240f frame-by-frame with fail-loud EXR channel validation + atomic `done/frame_####.done` receipts + fog-free Quad Wireframe, AO Clay, True No-Fog & `--mode finish` BT.709 Master. Verify Drive checksums → `drive.flush_and_unmount()` → `runtime.unassign()`! | **Colab G4 96 GB (Off-Peak)** (~15–36 CCU, ~1–3 hrs) | Final review of 3 launch cuts: Clean Cinema Cut, Causal Breakdown Wipe (4.5s final hold!), and "Secret Trick / 20M Math" Explainer! |
 
 ---
 
-## 3. Creative Brief Decision Menu for Shot #1 (*20-Million-Person Futuristic Megacity*)
+## 2. Recommended Shot #1 Lock (Zero Scope Creep)
 
-Before touching a single script or GPU credit, pick your creative direction across these **5 Director Decisions** (Gate 0):
-
-### Decision 1 — City Aesthetic & Lighting Mood
-- **A. Misty Rain-Slicked Dusk (*Blade Runner 2049* / Neo-Tokyo):** Wet neon reflections on dark rooftops, towering brutalist arcologies sliced by amber/teal fog decks, thousands of warm/cool parallax windows, subtle anamorphic flares. *(Highest viral contrast for Layer-Stack reveals because toggling Lights + Volumetrics creates an insane transformation!)*
-- **B. Golden-Hour Monumental Megacity (*Dune* × *Coruscant*):** Massive sunlit hazy bronze/sandstone/titanium mega-towers, blinding crepuscular god-rays cutting between km-wide canyons, giant slow-moving cargo vessels, dense low smog. *(Ultra-photoreal in Blender 5.0+ Multiple-Scattering Nishita Sky!)*
-- **C. Crisp Daylight Solarpunk / Year-2500 Arcology (*Elysium* / Syd Mead):** Vivid cerulean sky, sculpted sunlit OpenVDB cumulus clouds piercing terraced white-titanium & vertical-garden megastructures, reflective glass transit ribbons. *(Directly aligns with `@the.same.street` / `@near.unreal`'s proven daylight viral DNA!)*
-
-### Decision 2 — Hero Camera Shot (10–12 Seconds @ 24fps)
-- **A. The Rooftop Reveal (Helicopter Rise):** Starts tight behind a gritty Band-1 wet rooftop parapet + steaming HVAC vent + lone 1.75m human silhouette → rises smoothly over the ledge to unveil an endless 20km ocean of cloud-piercing skyscrapers and 40,000 moving traffic streaks (`50mm–85mm`). *(Best scale shock!)*
-- **B. The "Powers of Ten" Pull-Back:** Starts inches from a single glowing rain-streaked apartment window → pulls straight back through a 400-window tower facade → punches out through a cloud deck revealing a colossal megastructure (`35mm–50mm`). *(Insane retention hook!)*
-- **C. Telephoto Canyon Flythrough:** Slow, heavy `85mm–100mm` helicopter glide threading between monumental skyline towers while a foreground craft whips past with real 180° motion blur and Doppler sound. *(Most "IMAX trailer" feel!)*
-
-### Decision 3 — Primary Aspect Ratio & Delivery Target
-- **A. Native `9:16` Vertical Master (`1440×2560`, 24fps):** Composed specifically for monumental vertical height (best discovery on IG Reels, TikTok, YT Shorts).
-- **B. Cinema `2.39:1` Widescreen Master (`3840×1600`, 24fps):** Pure theatrical IMAX/A24 flex (works great for YouTube, X, and occasional `5120×1080` IG pattern-break reels, though harder on YT Shorts).
-- **C. Dual-Camera Open-Gate Workflow:** Build the 3D scene once, lock both a dedicated **9:16 Vertical Cinema Camera** AND a **2.39:1 Widescreen Camera** so one scene yields both vertical viral breakdowns AND a widescreen YouTube flagship cut!
-
-### Decision 4 — Which Breakdown Formats We Target From Shot #1
-- **Clean Cinema Cut** (10s pure soundscape, zero text)
-- **Progressive Layer-Stack Drop** (`Grid → Clay → Greebles → Shaders → Parallax Windows → Clouds → Traffic → Film Grade`)
-- **Live Diagonal VFX Wipe** (animated pass peel across the moving shot)
-- **"How I Faked a 20M-Person City" Craft Mini-Doc** (35–50s dry VO revealing the 4-vert parallax windows, 1-cloud-deck scale trick, and 1-curve traffic rig)
-- **6–8 Slide `4:5` Pass & Node Carousel** (TikTok Photo Mode + IG Carousel)
-
-### Decision 5 — Channel Home
-- **A. Brand-new flagship high-craft studio account** (clean, curated `3:4` A24-style portfolio grid across IG + TikTok + YouTube, zero legacy baggage — safest under Meta's standalone-account rules!).
-- **B. Repurpose the paused `@feral.footwork` slot** (remember Dec 16 Meta anti-hijack rule: never bulk-delete/suddenly rebrand if pivoting an old account — a clean brand-new flagship account is strongly recommended for a long-term high-craft brand!).
+Per both our research and Opus 5.6's independent audit, **keep Shot #1 razor-focused** (save 4K Scope, dual aspect ratios, Gaussian splats, and SeedVR2 upscaling for P2 after Shot #1 ships!):
+- **Look & Time of Day:** **Misty Rain-Slicked Dusk** (hides deep horizon geometry honestly, maximizes dramatic Light Group & cloud-deck causal reveals, one unified exposure in real physical units).
+- **Composition & Format:** **Native `9:16` Vertical (`1440×2560`, 24fps, 180° shutter)** — slow **Rooftop Reveal** rising past **1 hand-directed wet Band-1 rooftop + 1 scanned/filmed human silhouette** → **1 colossal landmark tower** → **1 moving cloud shadow/deck event** across a 10-second narrative arc (*beginning → cloud clears → landmark reveal*).
+- **First 3 Releases Only:** (1) Clean 10s Cinema Shot, (2) Causal Breakdown Wipe (*"Everything past this rooftop is 30 buildings"*, 4.5s final hold), (3) 35–45s Craft Explainer proving the **20M population math + 4-vert parallax windows** honestly!
+- **Channel Home:** Clean brand-new flagship studio account across IG (`3:4` grid) + TikTok + YouTube (never bulk-wipe/suddenly rebrand an existing Meta account).
 
 ---
 
-## 4. Recommended Immediate Next Step (Zero GPU Spend)
+## 3. Immediate Next Step (0.00 CCU)
 
-Reply with your picks on **Decisions 1–5** (or remix them however you want!). Once locked, we will write `shot_01_brief.md` + `shot_manifest.json` together and execute **Gate 1 (Starter Kit + Parallax Window Shader Turntable on L4, ~0.2 CCU)** so you can judge real shader quality with your own eyes before building a single tower.
+Start **Gate 0A + 0B** right in Orca chat:
+1. Lock 1 real photographic / theatrical film reference (Gate 0A).
+2. Generate 3–6 Nano Banana mood-board stills of the same rooftop-reveal composition displayed inline in Orca chat so you pick visually in seconds without rendering Blender demos (Gate 0B).
+3. Render 3 grey-box camera animatics locally on the laptop RTX 3070 (`0 CCU`) before building or buying a single tower (Gate 0C).

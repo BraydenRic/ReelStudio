@@ -34,16 +34,18 @@ Our `88chimes/lab/` workflow (pure Python `bpy` constructing math primitives →
    - Extract real **Shinjuku / Kowloon / Lower Manhattan** building parcels & road splines via headless **`OSMnx 2.x`** so street networks never look like fake CG grids.
    - Use **pure Cycles SVM shader nodes** (analytical ray-box slab math) for **3D parallax interior-mapped skyscraper windows**—avoiding the ~50% global slowdown and `trace()` breakage of shader-wide OSL on OptiX GPU.
    - Leverage **Quixel Megascans on Fab (permanently FREE again since Nov 5, 2026)** + **Poly Haven & ambientCG zero-auth headless APIs** + **JangaFX CC0 OpenVDB clouds/steam**.
-3. **Dual-EXR Rendering That Generates a 7-Stage VFX Breakdown Almost for Free:**
-   - **Stream A (`16-bit Half DWAA`):** Beauty + `DiffDir/Ind/Col`, `GlossDir/Ind/Col`, `TransDir/Ind/Col`, `Emit`, `Env`, `VolumeDir/Ind`, `Mist`, `Denoising Normal/Albedo`.
-   - **Stream B (`32-bit Full ZIP` — mandatory!):** `Cryptomatte` (`Object`/`Material`/`Asset`), `Vector`, `Depth (Z)`. *(Never put Cryptomatte/Z/Vector in 16-bit lossy DWAA—it corrupts 32-bit MurmurHash3 IDs!)*
-   - **4 of 7 breakdown layers** (`DiffCol` albedo, `Shaded No-Atmosphere`, `+City Lights`, `+Volumetrics`) cost **0 extra GPU seconds** straight from Stream A; the other 3 (true **Quad Wireframe** via prototype-level GeoNodes, **Workbench/AO Clay**, **Untextured Light**) cost only **~3–7 minutes total** on G4 (~$0.08–$0.15).
-4. **Modular Declarative `shot_manifest.json` + 4-Panel VLM Visual Critique Loop:**
-   - Never let Claude Opus / Gemini rewrite a monolithic 2,000-line `bmesh` cube script.
-   - Separate **Curated `.blend`/USD Asset Catalog** → **Declarative `shot_manifest.json`** → **Geometry Nodes Assembly** → **4-Panel Diagnostic Contact Sheet** (`Hero Preview`, `Top-Down Layout`, `Mist/Depth`, `100% Foreground Crop`) rendered on **Colab L4 (`2.73 CCU/hr`)** in seconds for iterative visual critique.
-5. **1-Render → 6-Asset High-Craft Viral Flywheel (Zero Corny Marketing Slop):**
-   - In late 2026, **"wireframe proof"** (showing real mesh topology, clay passes, node trees, and clever illusions) is the strongest anti-"AI slop" trust moat on social media.
-   - One painstakingly crafted 10–15s hero shot yields **6 distinct, zero-cringe releases**: (1) Clean Cinema Cut, (2) Beat-Synced Layer-Stack / Diagonal Wipe Breakdown, (3) "Secret Shader/Scale Cheat" Mini-Doc (highest Saves & DM Sends), (4) `V01 → V12` Honest Evolution, (5) `4:5` High-Res Pass & Node Carousel, and (6) YouTube Long-Form Making-Of (`$4–$12+` RPM + B2B sponsorships + `.blend`/shader pack sales).
+3. **Fail-Loud Dual-EXR + Honest Light Groups & Fog-Free Breakdowns (Audited & Live-Tested):**
+   - **Stream A (`16-bit Half DWAA`):** Verified Blender 5.2+ pass names (`Diffuse Direct`, `Emission`, `Volume Direct`, ...) + Cycles **Light Groups** (`sun`, `sky`, `windows`, `signs`, `traffic`) — **fails loudly** if any pass is missing!
+   - **Stream B (`32-bit Full ZIP`):** Lossless `Cryptomatte` (`Object`/`Material`/`Asset`) + `Depth`. *(Realistic budget: ~29 GB @ 1440p, ~49 GB @ 4K Scope for 240 frames).*
+   - **Honest Causal Breakdowns:** Fog/volume-safe prototype **Quad Wireframe** + **Neutral AO Clay** + **True No-Fog Shaded Pass** + denoised **Light Group** layers + **Final Composite** (4.5s climax hold, explicitly tagged BT.709).
+   - **Bulletproof Resume & Teardown:** Binary OpenEXR `chlist` verification + atomic `done/frame_####.done` SHA256 receipts, receipt-only Drive sync, `drive.flush_and_unmount()`, and **Strict Off-Peak GPU Tier Guard** (aborts in 1s if peak hours downgrade G4!).
+4. **Zone-Based Scene Architecture + Laptop RTX 3070 Local Blocking (0 CCU!):**
+   - Never let AI agents rewrite giant `bmesh` cube scripts. Build ONLY what the locked camera sees across 4 zones (0–100m hand-directed rooftop, 12–20 vetted towers on OSM parcels, ~30 LOD instanced sprawl, 8km+ silhouette cards).
+   - Use **this laptop's RTX 3070 (8 GB)** for 0-CCU Gate 0C grey-box camera animatics, and **Colab L4/G4** for full-pass lookdev & overnight Dual-EXR renders.
+   - Default to **Claude Opus 5.6 (`xhigh`)** for heavy Blender architecture & reviews.
+5. **Causal Viral Breakdowns & Radical Honesty (Start With 3 Killer Drops):**
+   - Lead with a surprising concrete truth (*"Everything past this rooftop is 30 buildings"*) and **prove the 20M population math on screen** using 100% real scene-generated telemetry—being transparently honest about what was human-directed vs. automated.
+   - Ship **3 focused pieces first** for Shot #1: (1) Clean 10s Cinema Cut, (2) Causal Layer Breakdown (holding the final composite 4–5s), and (3) "Secret Trick / Population Math" Explainer.
 
 ---
 

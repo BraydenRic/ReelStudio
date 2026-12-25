@@ -37,50 +37,48 @@
 3. **Disable CPU Mixing:** Pass `-- --cycles-device OPTIX` AND disable CPU devices in Python—leaving CPU checked stalls Blackwell on trailing tiles.
 4. **NEVER wrap Blender in `xvfb-run`:** It forces Mesa CPU software rendering (`llvmpipe`), making GPU compositing **50×–100× slower**. Run direct headless NVIDIA EGL/Vulkan with `unset DISPLAY WAYLAND_DISPLAY`.
 
-### Eliminating 24fps Temporal Denoiser Boiling (The #1 Animation Ruin)
-Spatial OIDN evaluates frames independently; low-sample noise changes on tiny city windows cause ugly shimmering/boiling across 240 frames. Fix it with four rules:
-1. **`use_animated_seed = True`** (mandatory for temporal denoisers; fixed seed creates a frozen "dirty screen door" artifact).
-2. **Lock Minimum Sample Floor (`adaptive_min_samples = 48–64`, `adaptive_threshold = 0.015–0.02`, `samples = 256–512`):** Never leave `adaptive_min_samples = 0` on animated cities—Cycles retires sub-pixel window pixels too early and causes twinkling.
-3. **Indirect-Only Clamping:** `sample_clamp_direct = 0.0` (OFF — keeps true HDR luminance for film halation) + `sample_clamp_indirect = 8.0–10.0` (kills glossy/emissive bounce fireflies before they poison denoisers).
-4. **Per-Pass Denoising OR Temporal Post-Denoising:**
-   - **Per-Pass Trick:** Leave **`Emit`** and **`Env`** 100% un-denoised so 2-pixel skyscraper windows stay razor-sharp; run OIDN (`Accurate` prefilter) *only* on `DiffInd`, `GlossInd` (with Albedo+Normal), and `VolumeDir/Ind` (**WITHOUT** Albedo/Normal—surface normals cause halo rings around buildings in fog!).
-   - **Hidden Native Temporal Denoiser (`bpy.ops.cycles.denoise_animation`):** Works headlessly on NVIDIA GPU using raw noisy Multi-Layer EXR (`use_denoising = False`) + `Denoising Data` + `Vector` pass! *(Also compatible with DaVinci Resolve Studio Temporal NR or Neat Video v5/v6).*
+### Eliminating 24fps Temporal Denoiser Boiling (Audited 2026-12-25)
+Spatial OIDN evaluates frames independently; low-sample noise changes on tiny city windows cause ugly shimmering/boiling across 240 frames.
+- **CRITICAL Cycles Fact (Verified Live):** When in-camera **Motion Blur is ON**, Cycles outputs **all zeros for the `Vector` pass**! Therefore, do **NOT** plan around motion-blur-ON + Vector-pass OptiX temporal denoising (`bpy.ops.cycles.denoise_animation`) in the same render.
+- **Proven Cinema Anti-Flicker Stack:**
+  1. Keep in-camera **180° Motion Blur (`shutter = 0.5`)** + **`use_animated_seed = True`** + high minimum sample floor (**`adaptive_min_samples = 48–64`**, `samples = 256–512`, `noise_threshold = 0.015–0.02`).
+  2. **Indirect-Only Clamping:** `sample_clamp_direct = 0.0` (OFF — keeps true HDR peak energy for halation) + `sample_clamp_indirect = 8.0–10.0`.
+  3. **Gate 4 Mandatory 10-Frame 100% Flicker Crop Test:** Before approving Gate 5, render 10 full-resolution (`100%`) frames cropped tightly around the finest distant skyscraper window grid (`--flicker-frames 10`) and visually inspect for boiling/shimmer! Only if real flicker appears do you raise samples or render a separate motion-vector/Resolve temporal NR pass.
+  4. **Denoising Per Layer:** Raw lighting AOVs (`Diffuse Direct`, etc.) are **un-denoised** (measured ~3.6× noisier than denoised Beauty!)—always run OIDN per layer (or per **Light Group**) before wiping between layers so transitions never pop!
 
-### Bulletproof Overnight Colab Checkpoint & Resume
-- **NEVER write EXRs directly to Google Drive FUSE (`/content/drive/MyDrive/`)** — causes severe I/O stalls and truncated frames.
-- Write frames to fast local NVMe (`/content/local_out/`), set `use_overwrite = False` and **`use_placeholder = False`** (single-node Colab trap: `use_placeholder = True` leaves 0-byte stub EXRs on crash that `use_overwrite = False` mistakenly skips on resume!).
-- Run a pre-flight cleaner deleting any `.exr < 500 KB` (or failing header check), and sync completed frames every 60s to GCS (`gsutil -m cp`) or Drive via background `rclone` alongside `colab-offload`'s detached `setsid` auto-teardown watchdog.
+### Bulletproof Overnight Colab Checkpoint, Disk Math & Atomic Resume (Audited 2026-12-25)
+- **Realistic Dual-EXR Disk Budget (Verified Live on Blender 5.2.6):** With all 17+ beauty passes + 10 Cryptomatte/Depth passes properly populated, expect **~29 GB** for 240 frames at `1440×2560` and **~49 GB** at `3840×1600` (4K Scope). Always check Drive & NVMe `df` headroom before launching Gate 5!
+- **Atomic Receipt-Only Sync (Never `--ignore-existing`!):**
+  - Render frame-by-frame to fast local NVMe (`/content/local_out/`).
+  - After EACH frame finishes, validate BOTH EXRs by parsing their **binary OpenEXR `chlist` headers** (confirming all 17+ beauty layers + 10 data layers, non-empty payload, and SHA256!), then atomically write **`done/frame_####.done` LAST**.
+  - Background sync copies **ONLY frames with a `.done` receipt** via temp-file + atomic `os.replace`, copying `.done` last.
+  - On resume, read **ONLY the tiny `done/*.done` receipts** from Drive (never pull 30–50 GB of EXRs back!) and skip only verified frames.
+  - Auto-unassign (`runtime.unassign()`) runs **ONLY AFTER** final sync succeeds, Drive receipt count matches, and **`drive.flush_and_unmount()`** completes (backed by a hard `MAX_RUNTIME_MINUTES` cap).
+- **Mandatory BT.709 Video Tagging:** Raw FFmpeg encodes of PNGs default to untagged BT.601 matrix (visibly shifting reds/oranges on HD players!). ALWAYS pass `-vf scale=out_color_matrix=bt709:out_range=tv,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv`.
 
 ---
 
-## 3. Dual-EXR Architecture & "7-Stage VFX Breakdown Almost for Free"
+## 3. Dual-EXR Architecture, Light Groups & Honest Breakdown Pass Strategy
 
 ### The OpenEXR DWAA vs. ZIP Data-Corruption Trap
-- **`16-bit Half DWAA`** cuts color EXR file sizes by **60–75%** while looking visually lossless on scene-linear lighting passes.
-- **CRITICAL TRAP:** **Never save `Cryptomatte`, `Vector`, or `Depth (Z)` in 16-bit DWAA!** Cryptomatte encodes exact 32-bit **MurmurHash3** float IDs—half-float truncation or lossy DWAA destroys the hashes and completely breaks selection mattes.
+- **`16-bit Half DWAA`** cuts color EXR file sizes by **60–75%** while remaining visually lossless on linear light passes.
+- **CRITICAL TRAP:** Never put `Cryptomatte` or `Depth (Z)` in 16-bit DWAA — it destroys 32-bit MurmurHash3 IDs!
 
-### Dual File-Output Architecture (1 Render Pass → 2 Lean EXR Streams)
-| Stream | Format / Depth / Codec | Passes | ~Size / 240 Frames (4K Scope) |
+### Dual File-Output Architecture (Blender 5.2.6 LTS Verified Pass Names!)
+> **CRITICAL Blender 5.x Fix:** Blender 5.2 names Render Layer outputs **`Diffuse Direct`, `Diffuse Indirect`, `Diffuse Color`, `Glossy Direct`, `Emission`, `Environment`, `Volume Direct`, `Volume Indirect`** — NOT `DiffDir`/`Emit`/`VolumeDir`! Our driver (`colab/cinema_render_driver.py`) asserts every expected pass exists and **fails loudly (`RuntimeError`)** if any socket is missing.
+
+| Stream | Format / Depth / Codec | Passes | Realistic Size / 240 Frames |
 | :--- | :--- | :--- | :--- |
-| **`beauty_####.exr`** | `OPEN_EXR_MULTILAYER` / **16-bit Half** / **`DWAA`** | `Combined`, `DiffDir/Ind/Col`, `GlossDir/Ind/Col`, `TransDir/Ind/Col`, `VolumeDir/Ind`, `Emit`, `Env`, `Mist`, `Denoising Normal/Albedo` | ~4.5–8.5 GB |
-| **`data_####.exr`** | `OPEN_EXR_MULTILAYER` / **32-bit Full** / **`ZIP`** (Lossless) | `CryptoObject00-02`, `CryptoMaterial00-02`, `CryptoAsset00-02` (depth `6`), `Vector`, `Depth (Z)` | ~3.0–5.3 GB |
+| **`beauty_####.exr`** | `OPEN_EXR_MULTILAYER` / **16-bit Half** / **`DWAA`** | `Image`, `Diffuse/Glossy/Transmission (Direct/Indirect/Color)`, `Volume Direct/Indirect`, `Emission`, `Environment`, `Mist`, `Denoising Normal/Albedo` + **Light Groups (`Combined_sun`, `Combined_sky`, `Combined_windows`, `Combined_signs`, `Combined_traffic`)** | ~18–32 GB (`1440p` → `4K`) |
+| **`data_####.exr`** | `OPEN_EXR_MULTILAYER` / **32-bit Full** / **`ZIP`** | `Depth`, `CryptoObject00-02`, `CryptoMaterial00-02`, `CryptoAsset00-02` (depth `6`) | ~11–17 GB (`1440p` → `4K`) |
 
-**Exact Beauty Reconstruction Equation:**
-$$\text{Beauty} = (\text{DiffDir} + \text{DiffInd})\cdot\text{DiffCol} + (\text{GlossDir} + \text{GlossInd})\cdot\text{GlossCol} + (\text{TransDir} + \text{TransInd})\cdot\text{TransCol} + \text{VolumeDir} + \text{VolumeInd} + \text{Emit} + \text{Env}$$
-
-### Auto-Generating a 7-Stage Hollywood VFX Breakdown (~3–7 Min Extra Total on G4!)
-
-Because Stream A already separates albedo, lighting, emissives, and volumes, **4 of the 7 viral breakdown stages cost ZERO extra GPU render time**:
-
-| Breakdown Stage | Extra G4 Time (240f) | Exact Automated Technique (Same `.blend` & Camera) |
-| :--- | :--- | :--- |
-| **1. Clean Quad Wireframe** | **~2–3 min** (16–24 spp Cycles) | **Megacity Trick:** Avoid Freestyle (CPU crash on 40M polys) and `ShaderNodeWireframe` (ugly triangulated diagonals). Attach a GeoNodes modifier (`Mesh to Curve → Curve to Mesh` with 4-sided `Curve Circle`) **ONLY to the ~20–50 master prototype meshes before instancing** → keeps 100% Cycles instancing speed and renders razor-sharp quad wireframes headlessly! |
-| **2. Viewport Solid / Technical Clay** | **~30–60 s** (Workbench EGL) or **~2 min** (Cycles AO) | `BLENDER_WORKBENCH` via headless NVIDIA EGL (`studio` + `show_cavity` + `show_object_outline`), or EGL-free Cycles 16-spp `material_override` with `Ambient Occlusion (15m)` + `Pointiness`. |
-| **3. Untextured Lighting (`Clay + Sun`)** | **0 s (EXR)** or **~3 min (True Clay)** | Free EXR: `DiffDir + DiffInd + 0.15*GlossDir`. Or duplicate View Layer with grey clay override (`Base Color 0.45`, volumes OFF) at 32–48 spp. |
-| **4. Flat Base Albedo (`DiffCol`)** | **0 s (FREE)** | Direct slice of `DiffCol` from `beauty_####.exr`. |
-| **5. Shaded, No Lights / No Fog** | **0 s (FREE)** | Reconstruct Beauty equation **omitting `Emit`, `VolumeDir`, `VolumeInd`**. |
-| **6. City Lights + OpenVDB Volumetrics** | **0 s (FREE)** | Two consecutive wipes directly from EXR: first add `+ Emit` (skyline illuminates!), then add `+ VolumeDir + VolumeInd` (god-rays & cloud decks snap in!). |
-| **7. Final Film-Graded Composite** | **~1 min** (GPU Comp) | Mist aerial perspective + 35mm Halation + Optical Bloom + Lens Optics + AgX/ACES 2.0 + 35mm Scanned Film Grain. |
+### Honest Breakdown Layer Architecture (Audited 2026-12-25)
+**Important Physics Correction:** Subtracting `Volume Direct/Indirect` from a foggy EXR does **NOT** make a clean no-fog image (surfaces remain dimmed by volumetric transmittance!), and subtracting `Emission` does **NOT** turn off light bounced onto nearby walls! To get **clean, museum-grade causal breakdowns** with zero brightness/noise popping:
+1. **Pass 01 — True Quad Wireframe (`~2 min` on G4):** Hide all fog boxes, VDB clouds, gobos & cards; attach our Geometry Nodes quad-wireframe (`Mesh to Curve → Curve to Mesh`) ONLY to base prototype meshes before instancing (zero triangulated diagonals!).
+2. **Pass 02 — Fog-Free Neutral AO Clay (`~2 min` on G4):** Hide all volumes/fog/clouds/gobos (otherwise global `material_override` turns the fog cube into a solid black box!) and swap in clean neutral studio sun + sky fill.
+3. **Pass 03 — True No-Fog Shaded Beauty (`~6–10 min` on G4 at 48–64 spp):** Real render with volumes/clouds hidden so toggling clouds/fog ON shows the authentic scale & transmittance jump!
+4. **Light Group Isolations (FREE inside Stream A EXR!):** Configure Cycles **Light Groups** (`sun`, `sky`, `windows`, `signs`, `traffic`) on the View Layer — then you can cleanly toggle city windows, signage, and traffic ON with *accurate bounced illumination on surrounding walls* (denoise each Light Group cleanly before wiping!).
+5. **Pass 99 — Final Graded Composite (`0 s` extra / `--mode finish`):** Same restrained film-finishing compositor used in Gates 3, 4, and 5, held for **4–5 full seconds** at the end of every breakdown!
 
 ### Blender 5.0+ / 5.2 LTS Verified Python Compositor API Changes (Live-Tested 2026-12-25)
 Verified directly on **Blender 5.2.6 LTS** on Colab GPU:

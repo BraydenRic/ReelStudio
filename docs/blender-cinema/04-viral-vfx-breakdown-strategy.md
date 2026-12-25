@@ -20,10 +20,13 @@ This was validated at the top of mainstream culture in 2025–2026: **Gints Zilb
 | **Corridor Crew (Wren Weichman)** | ~7.2M YT (*Attack on Titan Scale* 29M, *Universe Scale* 26M) | Anchoring colossal numbers in tangible physical comparisons + proprietary R&D tools (*CorridorKey*) turned into narratives. | Owned DTC streaming (`CorridorDigital.com`, ~$49.99/yr) + elite sponsorships. |
 | **Bad Normals / Default Cube / Peter France** | 167K–252K YT each | Demystifying clever procedural shaders/GeoNodes & showing honest, messy iteration before landing movie-caliber finals. | High-retention Patreon `.blend`/node libraries + Superhive tools + YT sponsors. |
 
-### Museum-Grade 3D vs. Corny Marketing Slop
-- **Lead with confidence & spectacle, never begging:** Frame 0 is an undeniable cinema shot — zero *"WAIT UNTIL THE END!! 😱"*, zero pointing fingers, zero *"3 games that feel ILLEGAL!"*.
-- **Prove human authorship within 2.5 seconds:** Wireframes, clay massing, node trees, and clever camera/shader cheats crush AI skepticism and give viewers **social currency** (*"bro look how they faked 20M windows with 4 vertices"*).
-- **A24 / Apple / Vimeo Staff Pick Typography:** Ban CapCut yellow-bounce karaoke captions completely. Use clean sans (`PP Neue Montreal`, `Helvetica Neue`, `Inter`, `DIN`) + small uppercase monospace telemetry (`IBM Plex Mono` / `JetBrains Mono`) tucked calmly in safe margins (`PASS 02 / PARALLAX INTERIOR · 4 VERTS`), entering via clean hard cuts or 6–8f fades.
+### Museum-Grade 3D vs. Corny Marketing Slop (Audited 2026-12-25)
+- **Lead with a specific, surprising claim — NOT generic "wireframe → clay → final" sameness:** Standard pass wipes are everywhere now. Lead with an undeniable concrete truth: *"Everything past this rooftop is 30 buildings"*, or **prove the 20-million-person population calculation right on screen**!
+- **Every HUD number must be 100% real & auto-generated from the scene:** Never slap fake placeholder telemetry (`18.4M INSTANCED`, `40,000 vehicles`, `42 HOURS`). Print real instance counts, polygon counts, and hours logged directly from Blender/manifest metadata.
+- **Make layer reveals *causal*, not a boring render-pass checklist:** Show *"remove this 1 cloud layer and the scale collapses"* / *"remove this 1 human silhouette and it turns into a miniature"* — causal reveals hit 5× harder than `Diffuse → Glossy → Final`.
+- **Be radically honest about AI tooling:** If you used AI coding agents, AI concept moodboards, or AI facade textures, a fake *"100% hand-modeled by a human"* pitch will backfire instantly. Be proudly transparent about what you **directed/built** vs. what was **automated**—audiences respect craft honesty.
+- **Capture process from Day 1 & ship 3 killer drops first (not 6):** Auto-archive a still, manifest snapshot, and 1-line director note at every gate so an honest `V01 → V12` story exists naturally. For Shot #1, ship **3 razor-sharp pieces first**: (1) Clean 10s Cinema Shot, (2) 1 Causal Layer Breakdown (**holding the final composite 4–5 full seconds**), and (3) 1 "Secret Trick / Population Math" Explainer—treat all retention & RPM benchmarks as working hypotheses to validate on real data.
+- **A24 / Apple / Vimeo Staff Pick Typography:** Ban CapCut yellow-bounce karaoke captions completely. Use clean sans (`PP Neue Montreal`, `Helvetica Neue`, `Inter`, `DIN`) + crisp resolution-scaled monospace telemetry (`01 / WIREFRAME` — never duplicated numbering!) tucked cleanly in safe zones.
 
 ---
 
