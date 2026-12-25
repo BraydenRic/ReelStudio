@@ -1,0 +1,114 @@
+{
+  "hook_sec": 1.5,
+  "hook_frame_start": 196,
+  "hook_title": "CITY OF 20 MILLION",
+  "hook_subtitle": "fan-made · 100% real Blender 3D",
+  "transition_frames": 10,
+  "managed_collections": [
+    "01_Rampart_Figure",
+    "02_Canyon_Cliffs",
+    "03_City_Instances",
+    "04_Citadel_Ships",
+    "06_Atmosphere_Volumes_Clouds"
+  ],
+  "always_keep_collections": [
+    "00_Cameras_Lights"
+  ],
+  "stages": [
+    {
+      "dir": "01_wireframe",
+      "title": "PHOTOGRAMMETRY WIREFRAME",
+      "subtitle": "3D laser scans & real Wadi Rum satellite DEM",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
+      "play_start": 1,
+      "play_end": 34,
+      "frame_start": 1,
+      "frame_end": 34,
+      "transition": "wipe",
+      "use_wireframe_shader": true,
+      "samples": 24
+    },
+    {
+      "dir": "02_canyon_scans",
+      "title": "TERRACE & WADI RUM CLIFFS",
+      "subtitle": "scanned masonry, 1,500+ pebbles & real desert geology",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
+      "play_start": 35,
+      "play_end": 62,
+      "frame_start": 25,
+      "frame_end": 62,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 24
+    },
+    {
+      "dir": "03_city",
+      "title": "4,000+ RISING CITY BLOCKS",
+      "subtitle": "instanced brutalist shells + industrial rooftop greeble",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances"],
+      "play_start": 63,
+      "play_end": 124,
+      "frame_start": 53,
+      "frame_end": 124,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 24,
+      "city_build_factor": 66.0
+    },
+    {
+      "dir": "04_citadel",
+      "title": "1.36 KM CITADEL & FLEET",
+      "subtitle": "multi-tiered monolithic fortress & drifting barges",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
+      "play_start": 125,
+      "play_end": 152,
+      "frame_start": 115,
+      "frame_end": 152,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 24
+    },
+    {
+      "dir": "05_materials",
+      "title": "4K EXR MICRO-DISPLACEMENT",
+      "subtitle": "true 3D stone relief, woven burlap & 12° raking sun",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
+      "play_start": 153,
+      "play_end": 182,
+      "frame_start": 143,
+      "frame_end": 182,
+      "transition": "fade",
+      "hide_atmosphere": true,
+      "macro_zoom": {
+        "cx": 0.36,
+        "cy": 0.72,
+        "scale": 2.15
+      },
+      "samples": 64
+    },
+    {
+      "dir": "06_atmosphere",
+      "title": "VOLUMETRIC AIR & SAND",
+      "subtitle": "blowing foreground dust, valley smog & sun shafts",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships", "06_Atmosphere_Volumes_Clouds"],
+      "play_start": 183,
+      "play_end": 212,
+      "frame_start": 173,
+      "frame_end": 212,
+      "transition": "split_wipe",
+      "samples": 64
+    },
+    {
+      "dir": "99_final_grade",
+      "title": "FINAL IMAX FILM GRADE",
+      "subtitle": "AgX contrast, warm halation, grain & 5-stem mix",
+      "use_hero_final": true,
+      "play_start": 213,
+      "play_end": 240,
+      "frame_start": 1,
+      "frame_end": 240,
+      "climax_replay_start": 121,
+      "climax_replay_end": 240
+    }
+  ]
+}

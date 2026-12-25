@@ -1,0 +1,102 @@
+{
+ "ambientcg/Concrete012/Concrete012_4K-JPG_Color.jpg": [
+  0.24808111786842346,
+  0.21503391861915588,
+  0.16227403283119202
+ ],
+ "ambientcg/Ground096B/Ground096B_4K-JPG_Color.jpg": [
+  0.7532516717910767,
+  0.6128171682357788,
+  0.4350752830505371
+ ],
+ "ambientcg/Rock029/Rock029_4K-JPG_Color.jpg": [
+  0.20039410889148712,
+  0.0899137556552887,
+  0.039338354021310806
+ ],
+ "broken_wall/textures/broken_wall_diff_4k.jpg": [
+  0.28011029958724976,
+  0.2434074580669403,
+  0.20710238814353943
+ ],
+ "cliff_side/textures/cliff_side_diff_4k.jpg": [
+  0.21166621148586273,
+  0.0908702164888382,
+  0.03344350680708885
+ ],
+ "coast_sand_02/textures/coast_sand_02_diff_4k.jpg": [
+  0.2210715115070343,
+  0.1693049520254135,
+  0.1056465283036232
+ ],
+ "coastal_cliff_02/textures/coastal_cliff_02_diff_2k.jpg": [
+  0.0876937061548233,
+  0.07863085716962814,
+  0.052520204335451126
+ ],
+ "concrete_road_barrier/textures/concrete_road_barrier_diff_2k.jpg": [
+  0.1812583953142166,
+  0.14127624034881592,
+  0.09838366508483887
+ ],
+ "concrete_road_barrier_02/textures/concrete_road_barrier_02_diff_2k.jpg": [
+  0.41756123304367065,
+  0.32589587569236755,
+  0.23140935599803925
+ ],
+ "concrete_wall_008/textures/concrete_wall_008_diff_4k.jpg": [
+  0.26529887318611145,
+  0.23649290204048157,
+  0.1602332592010498
+ ],
+ "fabric_leather_01/textures/fabric_leather_01_diff_4k.jpg": [
+  0.20886754989624023,
+  0.08959417790174484,
+  0.04515012726187706
+ ],
+ "hessian_380/textures/hessian_380_diff_4k.jpg": [
+  0.4328869581222534,
+  0.2795350253582001,
+  0.1462068110704422
+ ],
+ "mountainside/textures/mountainside_diff_2k.jpg": [
+  0.14765486121177673,
+  0.10494226217269897,
+  0.06236695125699043
+ ],
+ "namaqualand_boulder_02/textures/namaqualand_boulder_02_diff_2k.jpg": [
+  0.1519748568534851,
+  0.08822423964738846,
+  0.04675530269742012
+ ],
+ "namaqualand_boulder_04/textures/namaqualand_boulder_04_diff_2k.jpg": [
+  0.1866280734539032,
+  0.10021432489156723,
+  0.049786560237407684
+ ],
+ "namaqualand_boulders_01/textures/namaqualand_boulders_01_diff_2k.jpg": [
+  0.27199748158454895,
+  0.17218619585037231,
+  0.09358816593885422
+ ],
+ "namaqualand_cliff_01/textures/namaqualand_cliff_01_diff_2k.jpg": [
+  0.12735514342784882,
+  0.09331674128770828,
+  0.06305833160877228
+ ],
+ "namaqualand_cliff_02/textures/namaqualand_cliff_02_diff_2k.jpg": [
+  0.13652099668979645,
+  0.09463595598936081,
+  0.06682635843753815
+ ],
+ "plastered_wall_02/textures/plastered_wall_02_diff_4k.jpg": [
+  0.4937564730644226,
+  0.4405133128166199,
+  0.36903175711631775
+ ],
+ "rough_linen/textures/rough_linen_diff_4k.jpg": [
+  0.28387442231178284,
+  0.4077807366847992,
+  0.6136020421981812
+ ]
+}

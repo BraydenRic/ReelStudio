@@ -367,6 +367,16 @@ def run_in_blender(args: argparse.Namespace) -> None:
         Operates in scene-linear space BEFORE AgX / ACES 2.0 view transform.
         Verified live on Blender 5.2.6 LTS socket API (and compatible with 4.5 LTS).
         """
+        if getattr(args, "finish_module", "") and Path(args.finish_module).is_file():
+            import importlib.util
+            fm_path = Path(args.finish_module).resolve()
+            if str(fm_path.parent) not in sys.path:
+                sys.path.insert(0, str(fm_path.parent))
+            spec = importlib.util.spec_from_file_location("_custom_film_finish", str(fm_path))
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod.film_finish(tree, img_socket)
+
         cur = img_socket
 
         # 1. Optional subtle Mist aerial-perspective lift (disabled if mist_lift == 0)
@@ -658,6 +668,74 @@ def run_in_blender(args: argparse.Namespace) -> None:
         nt.links.new(ao.outputs["AO"], mix.inputs["Factor"])
         nt.links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
         nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+        return mat
+
+    def make_wireframe_clay_material(name="Cinema_Architectural_Wireframe"):
+        """Crisp VFX-reel dark AO clay + distance-aware hairline wireframe (never blows out on 470M micro-tris!)."""
+        mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+        if ver < (5, 0, 0):
+            mat.use_nodes = True
+        if hasattr(mat, "cycles") and hasattr(mat.cycles, "emission_sampling"):
+            mat.cycles.emission_sampling = "NONE"
+        nt = mat.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Roughness"].default_value = 0.62
+        bsdf.inputs["Specular IOR Level"].default_value = 0.35
+
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+        ao.samples = 4
+        ao.inputs["Distance"].default_value = 8.0
+        mix_col = nt.nodes.new("ShaderNodeMix")
+        mix_col.data_type = "RGBA"
+        mix_col.inputs["A"].default_value = (0.025, 0.028, 0.034, 1.0)
+        mix_col.inputs["B"].default_value = (0.24, 0.25, 0.28, 1.0)
+        nt.links.new(ao.outputs["AO"], mix_col.inputs["Factor"])
+        nt.links.new(mix_col.outputs["Result"], bsdf.inputs["Base Color"])
+
+        # Real world-space hairline (0.0006m = 0.6mm) so ultra-dense micro-displaced scans stay crisp dark clay + fine edges,
+        # while macro terrain & Wadi Rum DEM (Z > 180m) glow as clean topographic wireframe!
+        cam_d = nt.nodes.new("ShaderNodeCameraData")
+        far_mask = nt.nodes.new("ShaderNodeMapRange")
+        far_mask.clamp = True
+        far_mask.inputs["From Min"].default_value = 180.0
+        far_mask.inputs["From Max"].default_value = 650.0
+        far_mask.inputs["To Min"].default_value = 0.0
+        far_mask.inputs["To Max"].default_value = 0.45
+        nt.links.new(cam_d.outputs["View Z Depth"], far_mask.inputs["Value"])
+
+        wf_near = nt.nodes.new("ShaderNodeWireframe")
+        wf_near.use_pixel_size = False
+        wf_near.inputs["Size"].default_value = 0.0006
+        near_mul = nt.nodes.new("ShaderNodeMath")
+        near_mul.operation = "MULTIPLY"
+        near_mul.inputs[1].default_value = 0.30
+        nt.links.new(wf_near.outputs["Fac"], near_mul.inputs[0])
+
+        wf_far = nt.nodes.new("ShaderNodeWireframe")
+        wf_far.use_pixel_size = True
+        wf_far.inputs["Size"].default_value = 0.50
+        far_mul = nt.nodes.new("ShaderNodeMath")
+        far_mul.operation = "MULTIPLY"
+        nt.links.new(wf_far.outputs["Fac"], far_mul.inputs[0])
+        nt.links.new(far_mask.outputs["Result"], far_mul.inputs[1])
+
+        wf_comb = nt.nodes.new("ShaderNodeMath")
+        wf_comb.operation = "MAXIMUM"
+        wf_comb.use_clamp = True
+        nt.links.new(near_mul.outputs[0], wf_comb.inputs[0])
+        nt.links.new(far_mul.outputs[0], wf_comb.inputs[1])
+
+        em = nt.nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value = (0.95, 0.68, 0.34, 1.0)
+        em.inputs["Strength"].default_value = 1.35
+
+        msh = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(wf_comb.outputs[0], msh.inputs["Fac"])
+        nt.links.new(bsdf.outputs["BSDF"], msh.inputs[1])
+        nt.links.new(em.outputs["Emission"], msh.inputs[2])
+        nt.links.new(msh.outputs["Shader"], out.inputs["Surface"])
         return mat
 
     def make_quad_wire_gn_group(wire_radius: float = 0.018):
@@ -1312,10 +1390,16 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 hide_atmo = bool(st.get("hide_atmosphere", False))
                 use_clay = bool(st.get("use_clay", False))
                 use_wire = bool(st.get("use_wireframe", False))
-                saved_env = save_and_hide_atmosphere_and_lights(add_neutral_rig=use_clay or use_wire) if (hide_atmo or use_clay or use_wire) else None
+                use_wire_shader = bool(st.get("use_wireframe_shader", False))
+                saved_env = save_and_hide_atmosphere_and_lights(add_neutral_rig=use_clay or use_wire or use_wire_shader) if (hide_atmo or use_clay or use_wire or use_wire_shader) else None
                 wire_mods = attach_quad_wire_modifiers(wire_radius=args.wire_radius) if use_wire else []
                 try:
-                    vl.material_override = make_clay_material() if use_clay else None
+                    if use_wire_shader:
+                        vl.material_override = make_wireframe_clay_material()
+                    elif use_clay:
+                        vl.material_override = make_clay_material()
+                    else:
+                        vl.material_override = None
                     scene.cycles.samples = int(st.get("samples", 32))
                     scene.cycles.adaptive_min_samples = min(12, scene.cycles.samples)
                     rendered = 0
@@ -1502,12 +1586,34 @@ def assemble_world_build_video(args: argparse.Namespace) -> None:
             })
 
             n_seg = f1 - f0 + 1
+            mzoom = st.get("macro_zoom")
             for k, fnum in enumerate(range(f0, f1 + 1)):
                 curr_arr = np.array(Image.open(frame_path(st["dir"], fnum)).convert("RGB"))
-                hud_alpha = 1.0
+                # Optional kinetic macro detail zoom-in (shows off scanned micro-detail & EXR displacement!)
+                if isinstance(mzoom, dict) and n_seg >= 18:
+                    u = k / float(max(1, n_seg - 1))
+                    if u < 0.25:
+                        zt = cubic_ease_in_out(u / 0.25)
+                    elif u < 0.72:
+                        zt = 1.0
+                    else:
+                        zt = 1.0 - cubic_ease_in_out((u - 0.72) / 0.28)
+                    z_scl = 1.0 + (float(mzoom.get("scale", 2.2)) - 1.0) * zt
+                    if z_scl > 1.005:
+                        cx_f = float(mzoom.get("cx", 0.35))
+                        cy_f = float(mzoom.get("cy", 0.65))
+                        cw, ch = int(round(w / z_scl)), int(round(h / z_scl))
+                        x_c = int(round(cx_f * w))
+                        y_c = int(round(cy_f * h))
+                        x1 = max(0, min(w - cw, x_c - cw // 2))
+                        y1 = max(0, min(h - ch, y_c - ch // 2))
+                        crop_im = Image.fromarray(curr_arr[y1 : y1 + ch, x1 : x1 + cw]).resize((w, h), Image.Resampling.LANCZOS)
+                        curr_arr = np.array(crop_im)
+
+                hud_alpha = min(1.0, (k + 1) / 5.0)
                 active_tag, active_title, active_sub = step_tag, title, subtitle
 
-                # On final climax stage, cleanly fade HUD out after 1.2s so the shot breathes pure!
+                # On final climax stage, cleanly fade HUD out after 1.1s so the shot breathes pure!
                 if is_last:
                     fade_start = int(args.fps * 1.1)
                     fade_dur = int(args.fps * 0.5)
@@ -1522,17 +1628,22 @@ def assemble_world_build_video(args: argparse.Namespace) -> None:
                     if next_p.is_file():
                         next_arr = np.array(Image.open(next_p).convert("RGB"))
                         t_mode = st.get("transition", "wipe")
-                        if t_mode == "wipe":
+                        if t_mode in ("wipe", "split_wipe"):
                             mask = (diag <= t_norm).astype(np.float32)[..., None]
                             curr_arr = (next_arr * mask + curr_arr * (1.0 - mask)).astype(np.uint8)
-                            edge = np.abs(diag - t_norm) < (2.2 / max(w, h))
-                            curr_arr[edge] = (244, 224, 190)
+                            bw = 3.2 if t_mode == "split_wipe" else 2.2
+                            edge = np.abs(diag - t_norm) < (bw / max(w, h))
+                            if t_mode == "split_wipe":
+                                halo = np.exp(-((diag - t_norm) / (12.0 / max(w, h))) ** 2)[..., None]
+                                curr_arr = np.clip(curr_arr.astype(np.float32) + halo * np.array([62.0, 44.0, 20.0]), 0, 255).astype(np.uint8)
+                            curr_arr[edge] = (248, 212, 148) if t_mode == "split_wipe" else (244, 224, 190)
                         else:
                             curr_arr = (next_arr.astype(np.float32) * t_norm + curr_arr.astype(np.float32) * (1.0 - t_norm)).astype(np.uint8)
                         if t_norm > 0.5:
                             active_tag = f"LAYER {si + 2:02d} / {total_stages:02d}"
                             active_title = next_st["title"]
                             active_sub = next_st.get("subtitle", "")
+                            hud_alpha = 1.0
 
                 write_frame(curr_arr, (active_tag, active_title, active_sub, hud_alpha))
 
@@ -1774,6 +1885,7 @@ def main() -> None:
     p.add_argument("--color-transform", default="AgX", choices=["AgX", "ACES"])
     p.add_argument("--agx-look", default="AgX - Medium High Contrast")
     # Shared restrained film finishing params
+    p.add_argument("--finish-module", default="", help="Optional scene-specific Python module defining film_finish(tree, img_socket)")
     p.add_argument("--mist-lift", type=float, default=0.0)
     p.add_argument("--mist-color", default="0.04,0.065,0.11", help="RGB linear tint for Mist aerial-perspective lift")
     p.add_argument("--bloom-strength", type=float, default=0.12)

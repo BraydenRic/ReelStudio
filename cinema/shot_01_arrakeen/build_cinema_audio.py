@@ -199,10 +199,11 @@ def build_worldbuild_audio(cues_json: Path, out_wav: Path) -> dict:
         arr[i0:i1] = np.linspace(start_v, target, i1 - i0)
         arr[i1:] = target
 
-    # Tactile damped sub-lock thump for each layer change
+    # Tactile damped sub-lock thump + kinetic scatter ticks + split-wipe air whoosh
     pulses = np.zeros((n, 2), dtype=np.float64)
+    rng_fx = np.random.default_rng(4242)
 
-    def add_lock_pulse(t_s: float, amp: float = 0.22, f_start: float = 95.0, f_end: float = 42.0, dur_s: float = 0.16) -> None:
+    def add_lock_pulse(t_s: float, amp: float = 0.24, f_start: float = 105.0, f_end: float = 38.0, dur_s: float = 0.22) -> None:
         i0 = max(0, min(n - 1, int(round(t_s * SR))))
         plen = min(int(round(dur_s * SR)), n - i0)
         if plen <= 10:
@@ -210,11 +211,29 @@ def build_worldbuild_audio(cues_json: Path, out_wav: Path) -> dict:
         pt = np.linspace(0.0, dur_s, plen, endpoint=False)
         freq = np.linspace(f_start, f_end, plen)
         phase = 2.0 * np.pi * np.cumsum(freq) / SR
-        sig = np.sin(phase) * np.exp(-pt * 24.0) * amp
-        pulses[i0 : i0 + plen, 0] += sig
-        pulses[i0 : i0 + plen, 1] += sig
+        sig = np.sin(phase) * np.exp(-pt * 18.0) * amp
+        # Crisp metallic click transient (first 18ms)
+        click = butter_band(rng_fx.standard_normal(plen), 1800, 5200) * np.exp(-pt * 140.0) * (amp * 0.45)
+        pulses[i0 : i0 + plen, 0] += sig + click
+        pulses[i0 : i0 + plen, 1] += sig + click
 
-    # Hook starts at full cinema intensity, then drops cleanly at Layer 01!
+    def add_whoosh(t_s: float, dur_s: float = 0.42, amp: float = 0.16) -> None:
+        i0 = max(0, min(n - 1, int(round((t_s - dur_s * 0.65) * SR))))
+        plen = min(int(round(dur_s * SR)), n - i0)
+        if plen <= 32:
+            return
+        env = np.sin(np.pi * np.linspace(0.0, 1.0, plen)) ** 1.6
+        wl = butter_band(rng_fx.standard_normal(plen), 220, 2400) * env * amp
+        wr = butter_band(rng_fx.standard_normal(plen), 240, 2600) * env * amp
+        pulses[i0 : i0 + plen, 0] += wl
+        pulses[i0 : i0 + plen, 1] += wr
+
+    def add_city_scatter_ticks(t_s: float, dur_s: float = 1.65, count: int = 18, amp: float = 0.08) -> None:
+        for k in range(count):
+            tk = t_s + (k / float(max(1, count))) * dur_s
+            add_lock_pulse(tk, amp=amp * (0.55 + 0.45 * (k / count)), f_start=180.0 + k * 6.0, f_end=68.0, dur_s=0.055)
+
+    # Hook starts at full cinema intensity, then bass-drops cleanly into Layer 01 Wireframe!
     for cue in cues:
         ev = cue.get("event", "")
         t_s = float(cue.get("ms", 0)) / 1000.0
@@ -226,35 +245,44 @@ def build_worldbuild_audio(cues_json: Path, out_wav: Path) -> dict:
             g_ship[:] = 0.85
             g_brass[:] = 0.85
         elif ev == "layer_lock":
-            add_lock_pulse(t_s, amp=0.20)
             if si == 1:
-                set_ramp(g_wind, t_s, 0.45, 0.08)
-                set_ramp(g_grit, t_s, 0.80, 0.08)
-                set_ramp(g_sub, t_s, 0.08, 0.08)
+                add_lock_pulse(t_s, amp=0.36, f_start=120.0, f_end=34.0, dur_s=0.35)
+                set_ramp(g_wind, t_s, 0.38, 0.08)
+                set_ramp(g_grit, t_s, 0.72, 0.08)
+                set_ramp(g_sub, t_s, 0.12, 0.08)
                 set_ramp(g_ship, t_s, 0.0, 0.08)
                 set_ramp(g_brass, t_s, 0.0, 0.08)
             elif si == 2:
-                set_ramp(g_wind, t_s, 0.65, 0.22)
-                set_ramp(g_sub, t_s, 0.25, 0.25)
+                add_lock_pulse(t_s, amp=0.22)
+                set_ramp(g_wind, t_s, 0.62, 0.20)
+                set_ramp(g_sub, t_s, 0.28, 0.22)
             elif si == 3:
-                set_ramp(g_sub, t_s, 0.48, 0.25)
+                add_lock_pulse(t_s, amp=0.25)
+                add_city_scatter_ticks(t_s + 0.12, dur_s=1.8, count=18, amp=0.09)
+                set_ramp(g_sub, t_s, 0.50, 0.25)
                 set_ramp(g_wind, t_s, 0.78, 0.25)
             elif si == 4:
-                set_ramp(g_sub, t_s, 0.72, 0.25)
-                set_ramp(g_ship, t_s, 0.75, 0.30)
+                add_lock_pulse(t_s, amp=0.28, f_start=110.0, f_end=36.0, dur_s=0.28)
+                set_ramp(g_sub, t_s, 0.75, 0.22)
+                set_ramp(g_ship, t_s, 0.78, 0.28)
             elif si == 5:
-                set_ramp(g_grit, t_s, 0.95, 0.20)
-                set_ramp(g_sub, t_s, 0.82, 0.25)
+                add_whoosh(t_s, dur_s=0.38, amp=0.14)
+                add_lock_pulse(t_s, amp=0.24)
+                set_ramp(g_grit, t_s, 0.95, 0.18)
+                set_ramp(g_sub, t_s, 0.84, 0.22)
             elif si >= 6:
-                set_ramp(g_wind, t_s, 1.0, 0.25)
-                set_ramp(g_brass, t_s, 0.55, 0.35)
+                add_whoosh(t_s, dur_s=0.45, amp=0.18)
+                add_lock_pulse(t_s, amp=0.26)
+                set_ramp(g_wind, t_s, 1.0, 0.22)
+                set_ramp(g_brass, t_s, 0.62, 0.30)
         elif ev == "final_reveal_drop":
-            add_lock_pulse(t_s, amp=0.34, f_start=110.0, f_end=38.0, dur_s=0.32)
-            set_ramp(g_wind, t_s, 1.0, 0.18)
-            set_ramp(g_grit, t_s, 0.75, 0.18)
-            set_ramp(g_sub, t_s, 1.0, 0.18)
-            set_ramp(g_ship, t_s, 1.0, 0.22)
-            set_ramp(g_brass, t_s, 1.0, 0.30)
+            add_whoosh(t_s, dur_s=0.48, amp=0.20)
+            add_lock_pulse(t_s, amp=0.40, f_start=125.0, f_end=34.0, dur_s=0.38)
+            set_ramp(g_wind, t_s, 1.0, 0.16)
+            set_ramp(g_grit, t_s, 0.80, 0.16)
+            set_ramp(g_sub, t_s, 1.0, 0.16)
+            set_ramp(g_ship, t_s, 1.0, 0.20)
+            set_ramp(g_brass, t_s, 1.0, 0.26)
 
     mix = (
         stems["desert_wind"] * g_wind[:, None]
