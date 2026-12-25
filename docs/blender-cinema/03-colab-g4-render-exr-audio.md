@@ -132,3 +132,11 @@ Sound is **50% of whether a 10-second city shot gives chills**. Never drop one m
 - **[Boom Library](https://www.boomlibrary.com/) (96 kHz / 24-bit WAV):** Survives extreme pitch-down/Doppler stretching with zero aliasing.
 - **LICENSE TRAP — `MMAudio` (`large_44k_v2`):** Weights are **`CC BY-NC 4.0` (non-commercial only)**. Great for personal R&D timing scratch tracks (6–8 GB VRAM), but replace with CC0/commercial stems before monetized release.
 - **Mastering Rule:** Always run **two-pass linear EBU R128 FFmpeg `loudnorm`** (`I=-14:TP=-1.5:LRA=11:linear=true`) at `48 kHz` — never single-pass `loudnorm`, which pumps dynamic range between quiet wind and loud flybys!
+
+---
+
+## Verified Shot 01 Production Benchmarks (Colab L4 OptiX, Blender 5.2.6 LTS)
+- **GPU Capacity Fallback:** When G4/A100/H100 return transient HTTP 400 capacity errors, **NVIDIA L4 (22.5 GB Ada OptiX, `2.73 CCU/hr`)** renders the full `1440×2560` scene cleanly with only `~3.5 GB` peak VRAM (zero PCIe spill).
+- **Verified Volumetric Tuning (A/B tested):** `--samples 128 --min-samples 40 --noise-threshold 0.028 --volume-bounces 1 --volume-step-rate 2.5 --volume-max-steps 96 --max-bounces 5` cut L4 Dual-EXR time from `183s/frame` → **`~89s/frame`** (`2.6/255` diff vs `vb=2`; do **not** use `vb=0`, which visibly darkens OpenVDB clouds).
+- **End-to-End Cost (`Shot 01` — 240 Dual-EXRs + Finish + 6 Progressive Layers + 2 Mastered MP4s):** **`21.93 CCU` total** (~8h L4 wall time across 240× 21-layer beauty + 10-layer data EXRs, 240 finished BT.709 frames, 262 progressive layer frames, and Drive sync).
+- **World-Build Temp PNG Speedup:** Always pass `compress_level=1` to `PIL.Image.save()` when writing intermediate `1440×2560` breakdown PNGs for FFmpeg — default zlib level 6 takes ~1.5s/frame (~10 min for 396 frames on Colab CPU), whereas lossless `compress_level=1` is ~6× faster with zero visual difference.

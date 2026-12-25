@@ -1462,7 +1462,7 @@ def assemble_world_build_video(args: argparse.Namespace) -> None:
             im = Image.fromarray(arr)
             if hud is not None:
                 im = draw_minimal_hud(im, *hud)
-            im.save(tmp_dir / f"f_{out_idx:05d}.png")
+            im.save(tmp_dir / f"f_{out_idx:05d}.png", compress_level=1)
 
         # 1. Optional Final-First Hook (e.g. 1.5s of finished shot -> quick crisp dip snap to Layer 01!)
         hook_sec = float(plan.get("hook_sec", args.hook_sec))
