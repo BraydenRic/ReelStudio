@@ -370,6 +370,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
 
         # 1. Optional subtle Mist aerial-perspective lift (disabled if mist_lift == 0)
         if mist_socket is not None and args.mist_lift > 0.0:
+            mc = tuple(float(x) for x in args.mist_color.split(","))
+            mist_rgba = (mc[0], mc[1], mc[2], 1.0)
             if ver >= (5, 0, 0):
                 mix_mist = tree.nodes.new("ShaderNodeMix")
                 mix_mist.data_type = "RGBA"
@@ -384,14 +386,14 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 out_rgba = next(s for s in mix_mist.outputs if s.name == "Result" and s.type == "RGBA")
                 tree.links.new(mul.outputs[0], fac_in)
                 tree.links.new(cur, a_in)
-                b_in.default_value = (0.04, 0.065, 0.11, 1.0)
+                b_in.default_value = mist_rgba
                 cur = out_rgba
             else:
                 mix_mist = tree.nodes.new("CompositorNodeMixRGB")
                 mix_mist.blend_type = "ADD"
                 mix_mist.inputs[0].default_value = args.mist_lift
                 tree.links.new(cur, mix_mist.inputs[1])
-                mix_mist.inputs[2].default_value = (0.04, 0.065, 0.11, 1.0)
+                mix_mist.inputs[2].default_value = mist_rgba
                 cur = mix_mist.outputs[0]
 
         # 2. Restrained optical Bloom / Fog Glow (soft knee, never overcooked)
@@ -1179,7 +1181,7 @@ def run_in_blender(args: argparse.Namespace) -> None:
         _, sink_in = ensure_comp_sink(tree)
 
         scene.render.image_settings.file_format = "PNG"
-        scene.render.image_settings.color_depth = "8"
+        scene.render.image_settings.color_depth = "16"
 
         first_num = None
         for exr_p in exr_files:
@@ -1214,16 +1216,117 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 bpy.data.images.remove(bl_img)
 
         master_mp4 = out_dir / "master_bt709_24fps.mp4"
+        grain_vf = (
+            "scale=out_color_matrix=bt709:out_range=tv,"
+            "noise=alls=2:allf=t+u,"
+            "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
+        )
         subprocess.run([
             "ffmpeg", "-y", "-framerate", str(args.fps),
             "-start_number", str(first_num or 1),
             "-i", str(graded_dir / "f_%04d.png"),
-            *FFMPEG_BT709_FLAGS,
-            "-c:v", "libx264", "-crf", "14", "-preset", "slow",
+            "-vf", grain_vf,
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+            "-c:v", "libx264", "-crf", "13", "-preset", "slow",
             "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             str(master_mp4),
         ], check=True)
         print(f"[cinema_render_driver] Finished BT.709 Master MP4: {master_mp4}")
+
+    elif mode == "progressive_layers":
+        """
+        Render frame-sliced progressive world-building stages for the viral 'How This Scene Was Built' video.
+        Reads `--stage-plan <json>` describing each layer's enabled collections, clay/atmosphere flags,
+        sample count, and exact `[frame_start, frame_end]` slice (resumes cleanly on existing PNGs).
+        """
+        if not args.stage_plan or not Path(args.stage_plan).is_file():
+            raise RuntimeError("--mode progressive_layers requires an existing --stage-plan JSON file!")
+        plan = json.loads(Path(args.stage_plan).read_text())
+        stages = plan.get("stages", [])
+        if not stages:
+            raise RuntimeError("Stage plan contains zero stages.")
+
+        vl = scene.view_layers[0]
+        orig_override = vl.material_override
+        orig_samples = scene.cycles.samples
+        orig_min = scene.cycles.adaptive_min_samples
+        orig_col_states = {c.name: c.hide_render for c in bpy.data.collections}
+
+        # Wire compositor (clean pass-through or shared film comp per stage)
+        configure_denoiser(True)
+        enable_full_aov_passes()
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.image_settings.color_depth = "8"
+
+        try:
+            for st in stages:
+                if st.get("use_hero_final"):
+                    continue  # Final stage reuses already-rendered `passes/99_final_grade`!
+                sdir = out_dir / "passes" / st["dir"]
+                sdir.mkdir(parents=True, exist_ok=True)
+                f0 = int(st.get("frame_start", args.start_frame))
+                f1 = int(st.get("frame_end", args.end_frame))
+                enabled_cols = set(st.get("collections", []))
+                always_keep = set(plan.get("always_keep_collections", ["00_Cameras_Lights"]))
+
+                # Toggle top-level managed collections strictly per stage
+                managed = set(plan.get("managed_collections", []))
+                for cname in managed:
+                    col = bpy.data.collections.get(cname)
+                    if col is not None:
+                        col.hide_render = (cname not in enabled_cols and cname not in always_keep)
+
+                # Optional city build-in custom property animation hook
+                if "city_build_factor" in st:
+                    scene["city_build_override"] = float(st["city_build_factor"])
+                elif "city_build_override" in scene:
+                    scene["city_build_override"] = -1000.0
+                scene.update_tag()
+
+                # Wire clean compositor (optional film comp for late stages)
+                tree = get_comp_tree()
+                tree.nodes.clear()
+                rl_s = tree.nodes.new("CompositorNodeRLayers")
+                _, sink_s = ensure_comp_sink(tree)
+                if st.get("use_film_comp", False):
+                    fin = build_film_finish_chain(tree, rl_s.outputs["Image"], rl_s.outputs.get("Mist"))
+                    tree.links.new(fin, sink_s)
+                else:
+                    tree.links.new(rl_s.outputs["Image"], sink_s)
+
+                hide_atmo = bool(st.get("hide_atmosphere", False))
+                use_clay = bool(st.get("use_clay", False))
+                use_wire = bool(st.get("use_wireframe", False))
+                saved_env = save_and_hide_atmosphere_and_lights(add_neutral_rig=use_clay or use_wire) if (hide_atmo or use_clay or use_wire) else None
+                wire_mods = attach_quad_wire_modifiers(wire_radius=args.wire_radius) if use_wire else []
+                try:
+                    vl.material_override = make_clay_material() if use_clay else None
+                    scene.cycles.samples = int(st.get("samples", 32))
+                    scene.cycles.adaptive_min_samples = min(12, scene.cycles.samples)
+                    rendered = 0
+                    for f in range(f0, f1 + 1):
+                        out_p = sdir / f"f_{f:04d}.png"
+                        if out_p.is_file() and out_p.stat().st_size > 2048:
+                            continue
+                        scene.frame_set(f)
+                        scene.render.filepath = str(out_p)
+                        bpy.ops.render.render(write_still=True)
+                        rendered += 1
+                    print(f"[progressive_layers] Stage '{st['dir']}' ({f0}..{f1}) complete! rendered={rendered}")
+                finally:
+                    if wire_mods:
+                        remove_quad_wire_modifiers(wire_mods)
+                    vl.material_override = orig_override
+                    if saved_env is not None:
+                        restore_atmosphere_and_lights(saved_env)
+        finally:
+            for cname, prev_hide in orig_col_states.items():
+                col = bpy.data.collections.get(cname)
+                if col is not None:
+                    col.hide_render = prev_hide
+            vl.material_override = orig_override
+            scene.cycles.samples = orig_samples
+            scene.cycles.adaptive_min_samples = orig_min
 
     else:
         raise ValueError(f"Unknown mode: {mode}")
@@ -1245,7 +1348,232 @@ def clean_stage_label(dirname: str) -> str:
     return stripped or dirname.upper()
 
 
+def assemble_world_build_video(args: argparse.Namespace) -> None:
+    """
+    Assemble the viral progressive 'How This Scene Was Built' reel from frame-sliced layer passes:
+      - Optional 1.5s Final-Shot Hook (opens with finished photoreal beauty -> clean snap back to Layer 01!)
+      - Progressive animated build-up across all stages in `--stage-plan`, with crisp directional wipe
+        or smooth crossfade transitions + clean minimalist monospace step counter, title & subtitle
+      - Uninterrupted 4.5s+ Final Graded Climax Hold (HUD fades cleanly out)
+      - Exports exact beat-aligned SFX cue JSON + explicitly tagged BT.709 H.264 MP4!
+    """
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    if not args.stage_plan or not Path(args.stage_plan).is_file():
+        raise RuntimeError("--style world_build requires --stage-plan <json>")
+    plan = json.loads(Path(args.stage_plan).read_text())
+    stages = plan.get("stages", [])
+    passes_root = Path(args.passes_dir)
+    if len(stages) < 2:
+        raise RuntimeError("Need >= 2 stages in stage_plan")
+
+    def frame_path(stage_dir: str, fnum: int) -> Path:
+        p = passes_root / stage_dir / f"f_{fnum:04d}.png"
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing expected stage frame: {p}")
+        return p
+
+    # Identify final stage dir (for hook + climax)
+    final_stage = stages[-1]
+    final_dir = final_stage["dir"]
+    sample_f = int(final_stage.get("frame_end", 240))
+    if not (passes_root / final_dir / f"f_{sample_f:04d}.png").is_file():
+        avail = sorted((passes_root / final_dir).glob("f_*.png"))
+        if not avail:
+            raise RuntimeError(f"No final frames in {passes_root / final_dir}")
+        sample_img = np.array(Image.open(avail[0]).convert("RGB"))
+    else:
+        sample_img = np.array(Image.open(frame_path(final_dir, sample_f)).convert("RGB"))
+    h, w = sample_img.shape[:2]
+
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    horiz = xx / max(w - 1, 1)
+    diag = horiz * 0.85 + (yy / max(h - 1, 1)) * 0.15
+
+    title_sz = max(24, int(min(w, h) * 0.025))
+    sub_sz = max(17, int(min(w, h) * 0.017))
+    badge_sz = max(16, int(min(w, h) * 0.0155))
+    f_title = find_monospace_font(title_sz)
+    f_sub = find_monospace_font(sub_sz)
+    f_badge = find_monospace_font(badge_sz)
+
+    def draw_minimal_hud(im: Image.Image, step_tag: str, title: str, subtitle: str, alpha: float = 1.0) -> Image.Image:
+        if args.no_hud or alpha <= 0.02:
+            return im
+        overlay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(overlay)
+        x0 = int(w * 0.065)
+        y0 = int(h * 0.085)
+        pad_x = max(14, int(w * 0.016))
+        pad_y = max(10, int(h * 0.008))
+
+        tb = d.textbbox((0, 0), title, font=f_title)
+        sb = d.textbbox((0, 0), subtitle, font=f_sub) if subtitle else (0, 0, 0, 0)
+        bb = d.textbbox((0, 0), step_tag, font=f_badge)
+
+        box_w = max(tb[2] - tb[0], sb[2] - sb[0], bb[2] - bb[0]) + pad_x * 2 + 12
+        box_h = (bb[3] - bb[1]) + (tb[3] - tb[1]) + ((sb[3] - sb[1]) + 8 if subtitle else 0) + pad_y * 2 + 10
+
+        bg_a = int(155 * alpha)
+        accent_a = int(235 * alpha)
+        txt_a = int(245 * alpha)
+        sub_a = int(195 * alpha)
+
+        # Clean translucent dark architectural slab + thin warm Dune-amber left bar
+        d.rounded_rectangle((x0, y0, x0 + box_w, y0 + box_h), radius=10, fill=(10, 10, 12, bg_a))
+        d.rectangle((x0, y0 + 8, x0 + 5, y0 + box_h - 8), fill=(224, 168, 92, accent_a))
+
+        cy = y0 + pad_y
+        d.text((x0 + pad_x + 6, cy), step_tag, fill=(224, 168, 92, accent_a), font=f_badge)
+        cy += (bb[3] - bb[1]) + 6
+        d.text((x0 + pad_x + 6, cy), title, fill=(246, 245, 242, txt_a), font=f_title)
+        if subtitle:
+            cy += (tb[3] - tb[1]) + 7
+            d.text((x0 + pad_x + 6, cy), subtitle, fill=(205, 202, 196, sub_a), font=f_sub)
+
+        return Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
+
+    timeline_entries: list[dict[str, Any]] = []
+    sfx_cues: list[dict[str, Any]] = []
+    out_idx = 0
+
+    with tempfile.TemporaryDirectory(prefix="cinema_worldbuild_") as tmp_str:
+        tmp_dir = Path(tmp_str)
+
+        def write_frame(arr: np.ndarray, hud: tuple[str, str, str, float] | None = None) -> None:
+            nonlocal out_idx
+            out_idx += 1
+            im = Image.fromarray(arr)
+            if hud is not None:
+                im = draw_minimal_hud(im, *hud)
+            im.save(tmp_dir / f"f_{out_idx:05d}.png")
+
+        # 1. Optional Final-First Hook (e.g. 1.5s of finished shot -> quick crisp dip snap to Layer 01!)
+        hook_sec = float(plan.get("hook_sec", args.hook_sec))
+        if hook_sec > 0.0:
+            hook_f0 = int(plan.get("hook_frame_start", 160))
+            hook_n = max(12, int(round(hook_sec * args.fps)))
+            hook_title = plan.get("hook_title", "ARRAKEEN · BUILT IN BLENDER")
+            hook_sub = plan.get("hook_subtitle", "7 layers from empty desert to final film grade")
+            sfx_cues.append({"out_frame": 1, "ms": 0, "event": "hook_start", "stage": "HOOK"})
+            for i in range(hook_n):
+                fnum = min(240, hook_f0 + i)
+                arr = np.array(Image.open(frame_path(final_dir, fnum)).convert("RGB"))
+                # Subtle 4-frame dip on the last frames before snapping to Layer 01
+                if i >= hook_n - 4:
+                    fade = max(0.08, (hook_n - 1 - i) / 4.0)
+                    arr = (arr.astype(np.float32) * fade).astype(np.uint8)
+                write_frame(arr, ("FINAL SHOT", hook_title, hook_sub, 1.0 if i < hook_n - 4 else 0.0))
+
+        # 2. Progressive World-Build Timeline across all stages
+        total_stages = len(stages)
+        trans_len = int(plan.get("transition_frames", 10))
+        for si, st in enumerate(stages):
+            f0 = int(st["play_start"])
+            f1 = int(st["play_end"])
+            step_tag = f"LAYER {si + 1:02d} / {total_stages:02d}"
+            title = st["title"]
+            subtitle = st.get("subtitle", "")
+            is_last = (si == total_stages - 1)
+            next_st = stages[si + 1] if not is_last else None
+
+            sfx_cues.append({
+                "out_frame": out_idx + 1,
+                "ms": int((out_idx / float(args.fps)) * 1000),
+                "event": "final_reveal_drop" if is_last else "layer_lock",
+                "stage_index": si + 1,
+                "stage": title,
+            })
+
+            n_seg = f1 - f0 + 1
+            for k, fnum in enumerate(range(f0, f1 + 1)):
+                curr_arr = np.array(Image.open(frame_path(st["dir"], fnum)).convert("RGB"))
+                hud_alpha = 1.0
+                active_tag, active_title, active_sub = step_tag, title, subtitle
+
+                # On final climax stage, cleanly fade HUD out after 1.2s so the shot breathes pure!
+                if is_last:
+                    fade_start = int(args.fps * 1.1)
+                    fade_dur = int(args.fps * 0.5)
+                    if k >= fade_start:
+                        hud_alpha = max(0.0, 1.0 - (k - fade_start) / float(max(1, fade_dur)))
+
+                # Smooth transition into next stage over the final `trans_len` frames of this slice
+                if next_st is not None and k >= n_seg - trans_len:
+                    t_idx = k - (n_seg - trans_len)
+                    t_norm = cubic_ease_in_out((t_idx + 1) / float(trans_len + 1))
+                    next_p = passes_root / next_st["dir"] / f"f_{fnum:04d}.png"
+                    if next_p.is_file():
+                        next_arr = np.array(Image.open(next_p).convert("RGB"))
+                        t_mode = st.get("transition", "wipe")
+                        if t_mode == "wipe":
+                            mask = (diag <= t_norm).astype(np.float32)[..., None]
+                            curr_arr = (next_arr * mask + curr_arr * (1.0 - mask)).astype(np.uint8)
+                            edge = np.abs(diag - t_norm) < (2.2 / max(w, h))
+                            curr_arr[edge] = (244, 224, 190)
+                        else:
+                            curr_arr = (next_arr.astype(np.float32) * t_norm + curr_arr.astype(np.float32) * (1.0 - t_norm)).astype(np.uint8)
+                        if t_norm > 0.5:
+                            active_tag = f"LAYER {si + 2:02d} / {total_stages:02d}"
+                            active_title = next_st["title"]
+                            active_sub = next_st.get("subtitle", "")
+
+                write_frame(curr_arr, (active_tag, active_title, active_sub, hud_alpha))
+
+            timeline_entries.append({"stage": title, "dir": st["dir"], "play_start": f0, "play_end": f1})
+
+            # Optional clean climax replay after reaching frame 240 so viewers get a full uninterrupted 5s+ payoff!
+            if is_last and st.get("climax_replay_start") and st.get("climax_replay_end"):
+                cr0, cr1 = int(st["climax_replay_start"]), int(st["climax_replay_end"])
+                sfx_cues.append({
+                    "out_frame": out_idx + 1,
+                    "ms": int((out_idx / float(args.fps)) * 1000),
+                    "event": "climax_replay_start",
+                    "stage": "FINAL UNINTERRUPTED CLIMAX",
+                })
+                for rk, rf in enumerate(range(cr0, cr1 + 1)):
+                    rarr = np.array(Image.open(frame_path(st["dir"], rf)).convert("RGB"))
+                    # Brief 4-frame dip-from-dark beat transition into the uninterrupted climax
+                    if rk < 4:
+                        fade = (rk + 1) / 4.0
+                        rarr = (rarr.astype(np.float32) * fade).astype(np.uint8)
+                    write_frame(rarr, None)
+                timeline_entries.append({"stage": "CLIMAX_REPLAY", "dir": st["dir"], "play_start": cr0, "play_end": cr1})
+
+        out_mp4 = Path(args.out_mp4)
+        out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        cue_json = out_mp4.with_suffix(".cues.json")
+        atomic_write_json(cue_json, {
+            "fps": args.fps,
+            "style": "world_build",
+            "total_frames": out_idx,
+            "duration_sec": round(out_idx / float(args.fps), 3),
+            "timeline": timeline_entries,
+            "cues": sfx_cues,
+        })
+
+        ff_cmd = [
+            "ffmpeg", "-y", "-framerate", str(args.fps),
+            "-i", str(tmp_dir / "f_%05d.png"),
+        ]
+        if args.audio_wav and Path(args.audio_wav).is_file():
+            ff_cmd += ["-i", args.audio_wav, "-c:a", "aac", "-b:a", "320k", "-shortest"]
+        ff_cmd += [
+            *FFMPEG_BT709_FLAGS,
+            "-c:v", "libx264", "-crf", "14", "-preset", "slow",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            str(out_mp4),
+        ]
+        subprocess.run(ff_cmd, check=True)
+
+    print(f"[cinema_render_driver] Exported BT.709 world-build reel ({out_idx}f): {out_mp4} + SFX cues: {cue_json}")
+
+
 def assemble_breakdown_video(args: argparse.Namespace) -> None:
+    if args.style == "world_build":
+        assemble_world_build_video(args)
+        return
     """
     Combine synchronized 24fps pass PNG folders (matching strictly by frame number!):
       - Includes Final Graded Shot (`99_final_grade`) with dedicated climax hold (`--final-hold-sec`).
@@ -1404,9 +1732,10 @@ def main() -> None:
     p.add_argument("--assemble-breakdown", action="store_true")
     p.add_argument("--mode", default="gate3_lookdev_contact_sheet", choices=[
         "gate1_turntable", "gate2_clay_keyframes", "gate3_lookdev_contact_sheet",
-        "gate4_playblast", "gate5_overnight_hero_exr", "finish",
+        "gate4_playblast", "gate5_overnight_hero_exr", "progressive_layers", "finish",
     ])
     p.add_argument("--out-dir", default="/content/local_out/shot_01")
+    p.add_argument("--stage-plan", default="", help="JSON spec for progressive world-build stages")
     p.add_argument("--exr-dir", default="", help="Override EXR beauty dir for `--mode finish`")
     p.add_argument("--resume-done-dir", default="", help="Remote/Drive `done/` folder for verified resume")
     p.add_argument("--approval-lock", default="", help="Gate 5 SHA256 approval lock JSON")
@@ -1428,6 +1757,7 @@ def main() -> None:
     p.add_argument("--agx-look", default="AgX - Medium High Contrast")
     # Shared restrained film finishing params
     p.add_argument("--mist-lift", type=float, default=0.0)
+    p.add_argument("--mist-color", default="0.04,0.065,0.11", help="RGB linear tint for Mist aerial-perspective lift")
     p.add_argument("--bloom-strength", type=float, default=0.12)
     p.add_argument("--halation-strength", type=float, default=0.08)
     p.add_argument("--lens-dist", type=float, default=-0.004)
@@ -1448,7 +1778,8 @@ def main() -> None:
     p.add_argument("--passes-dir", default="")
     p.add_argument("--out-mp4", default="")
     p.add_argument("--audio-wav", default="")
-    p.add_argument("--style", default="diagonal_wipe", choices=["diagonal_wipe", "layer_stack"])
+    p.add_argument("--style", default="diagonal_wipe", choices=["diagonal_wipe", "layer_stack", "world_build"])
+    p.add_argument("--hook-sec", type=float, default=1.5)
     p.add_argument("--final-hold-sec", type=float, default=4.5)
     p.add_argument("--no-hud", action="store_true")
 

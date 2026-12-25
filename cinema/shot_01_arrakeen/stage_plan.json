@@ -1,0 +1,109 @@
+{
+  "hook_sec": 1.5,
+  "hook_frame_start": 196,
+  "hook_title": "CITY OF 20 MILLION",
+  "hook_subtitle": "fan-made · built in Blender",
+  "transition_frames": 10,
+  "managed_collections": [
+    "01_Rampart_Figure",
+    "02_Canyon_Cliffs",
+    "03_City_Instances",
+    "04_Citadel_Ships",
+    "06_Atmosphere_Volumes_Clouds"
+  ],
+  "always_keep_collections": [
+    "00_Cameras_Lights"
+  ],
+  "stages": [
+    {
+      "dir": "01_rampart",
+      "title": "THE RAMPART",
+      "subtitle": "one figure, one wall, wind-packed sand",
+      "collections": ["01_Rampart_Figure"],
+      "play_start": 1,
+      "play_end": 34,
+      "frame_start": 1,
+      "frame_end": 34,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 32
+    },
+    {
+      "dir": "02_canyon",
+      "title": "THE CANYON",
+      "subtitle": "four eroded sandstone buttes, re-used",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
+      "play_start": 35,
+      "play_end": 62,
+      "frame_start": 25,
+      "frame_end": 62,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 32
+    },
+    {
+      "dir": "03_city",
+      "title": "THE CITY",
+      "subtitle": "10 sculpted prototypes, 4,000+ rising blocks",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances"],
+      "play_start": 63,
+      "play_end": 124,
+      "frame_start": 53,
+      "frame_end": 124,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 32,
+      "city_build_factor": 66.0
+    },
+    {
+      "dir": "04_citadel",
+      "title": "THE CITADEL",
+      "subtitle": "1,360 m monolithic fortress & drifting ships",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
+      "play_start": 125,
+      "play_end": 152,
+      "frame_start": 115,
+      "frame_end": 152,
+      "transition": "wipe",
+      "use_clay": true,
+      "samples": 32
+    },
+    {
+      "dir": "05_materials",
+      "title": "STONE, SAND, CLOTH",
+      "subtitle": "scanned CC0 4K surfaces, one desert sun",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
+      "play_start": 153,
+      "play_end": 182,
+      "frame_start": 143,
+      "frame_end": 182,
+      "transition": "fade",
+      "hide_atmosphere": true,
+      "samples": 96
+    },
+    {
+      "dir": "06_atmosphere",
+      "title": "AIR",
+      "subtitle": "volume clouds, desert haze & moving shadow",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships", "06_Atmosphere_Volumes_Clouds"],
+      "play_start": 183,
+      "play_end": 212,
+      "frame_start": 173,
+      "frame_end": 212,
+      "transition": "wipe",
+      "samples": 128
+    },
+    {
+      "dir": "99_final_grade",
+      "title": "FINAL GRADE",
+      "subtitle": "bloom, halation, film grain & 5-stem mix",
+      "use_hero_final": true,
+      "play_start": 213,
+      "play_end": 240,
+      "frame_start": 1,
+      "frame_end": 240,
+      "climax_replay_start": 121,
+      "climax_replay_end": 240
+    }
+  ]
+}
