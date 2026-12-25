@@ -26,7 +26,7 @@
       "frame_end": 34,
       "transition": "wipe",
       "use_clay": true,
-      "samples": 32
+      "samples": 24
     },
     {
       "dir": "02_canyon",
@@ -39,7 +39,7 @@
       "frame_end": 62,
       "transition": "wipe",
       "use_clay": true,
-      "samples": 32
+      "samples": 24
     },
     {
       "dir": "03_city",
@@ -52,7 +52,7 @@
       "frame_end": 124,
       "transition": "wipe",
       "use_clay": true,
-      "samples": 32,
+      "samples": 24,
       "city_build_factor": 66.0
     },
     {
@@ -66,7 +66,7 @@
       "frame_end": 152,
       "transition": "wipe",
       "use_clay": true,
-      "samples": 32
+      "samples": 24
     },
     {
       "dir": "05_materials",
@@ -79,7 +79,7 @@
       "frame_end": 182,
       "transition": "fade",
       "hide_atmosphere": true,
-      "samples": 96
+      "samples": 64
     },
     {
       "dir": "06_atmosphere",
@@ -91,7 +91,7 @@
       "frame_start": 173,
       "frame_end": 212,
       "transition": "wipe",
-      "samples": 128
+      "samples": 64
     },
     {
       "dir": "99_final_grade",

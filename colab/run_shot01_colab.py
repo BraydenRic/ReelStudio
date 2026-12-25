@@ -129,14 +129,20 @@ def main() -> None:
     ap.add_argument("--repo-dir", default="/content/ReelStudio")
     ap.add_argument("--work-dir", default="/content/local_out/shot_01_arrakeen")
     ap.add_argument("--drive-studio", default="/content/drive/MyDrive/ReelStudioCinema")
-    ap.add_argument("--samples", type=int, default=256)
-    ap.add_argument("--min-samples", type=int, default=48)
+    ap.add_argument("--samples", type=int, default=128)
+    ap.add_argument("--min-samples", type=int, default=40)
+    ap.add_argument("--noise-threshold", type=float, default=0.028)
+    ap.add_argument("--volume-bounces", type=int, default=1)
+    ap.add_argument("--volume-step-rate", type=float, default=2.5)
+    ap.add_argument("--volume-max-steps", type=int, default=96)
+    ap.add_argument("--max-bounces", type=int, default=5)
     ap.add_argument("--res", default="1440x2560_vertical")
     ap.add_argument("--start-frame", type=int, default=1)
     ap.add_argument("--end-frame", type=int, default=240)
     ap.add_argument("--allow-fallback-gpu", action="store_true", help="Allow A100/L4 (>=20GB) if G4 unavailable")
     ap.add_argument("--skip-exr-drive-sync", action="store_true", help="Sync only deliverables+done receipts if Drive space is tight")
     ap.add_argument("--calibrate-only", action="store_true")
+    ap.add_argument("--skip-calibration", action="store_true")
     args = ap.parse_args()
 
     gpu_name, vram_gb, drv_ver = detect_gpu()
@@ -194,35 +200,45 @@ def main() -> None:
     if not (fig_cache / "Fig_Cowl.pc2").is_file():
         run([str(bl_bin), "-b", "--python-exit-code", "1", "--python", str(shot_dir / "hero/figure.py"), "--", str(fig_cache)], env=env)
 
-    # 3. Build hero .blend natively on Colab so every absolute path is valid
+    # 3. Build hero .blend natively on Colab if not already built
     blend_path = work_dir / "shot_01_arrakeen_hero.blend"
-    run([
-        str(bl_bin), "-b", "--python-exit-code", "1",
-        "--python", str(shot_dir / "hero/build_hero_arrakeen.py"), "--",
-        "--camera", "cam_a3_hold_figure", "--sandres", "0.02", "--out", str(blend_path),
-    ], env=env)
-
-    # 4. 3-Frame Speed Calibration (f=1, 120, 240)
-    t_cal = time.time()
-    cal_dir = work_dir / "calibration"
-    for f in (1, 120, 240):
+    if not blend_path.is_file():
         run([
-            str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
-            "--mode", "gate5_overnight_hero_exr", "--res", args.res,
-            "--start-frame", str(f), "--end-frame", str(f),
-            "--samples", str(args.samples), "--min-samples", str(args.min_samples),
-            "--volume-bounces", "2", "--mist-lift", "0.0", "--out-dir", str(cal_dir),
+            str(bl_bin), "-b", "--python-exit-code", "1",
+            "--python", str(shot_dir / "hero/build_hero_arrakeen.py"), "--",
+            "--camera", "cam_a3_hold_figure", "--sandres", "0.02", "--out", str(blend_path),
         ], env=env)
-    sec_per_frame = (time.time() - t_cal) / 3.0
-    print(f"\n[CALIBRATION] Measured {sec_per_frame:.1f}s/frame at {args.res} @ {args.samples} spp on {gpu_name}", flush=True)
-    if args.calibrate_only:
-        return
+    else:
+        print(f"[setup] Reusing existing hero blend: {blend_path}")
 
-    # Smart sample scaling if slower than 42s/frame so 240f + layers finish well under 3.5h
+    opt_flags = [
+        "--noise-threshold", str(args.noise_threshold),
+        "--volume-bounces", str(args.volume_bounces),
+        "--volume-step-rate", str(args.volume_step_rate),
+        "--volume-max-steps", str(args.volume_max_steps),
+        "--max-bounces", str(args.max_bounces),
+    ]
+
+    # 4. Optional 3-Frame Speed Calibration (f=1, 120, 240)
     hero_samples = args.samples
-    if sec_per_frame > 42.0 and hero_samples > 160:
-        hero_samples = 160
-        print(f"[CALIBRATION] Adjusting hero samples {args.samples} -> {hero_samples} to finish cleanly overnight.")
+    if not args.skip_calibration:
+        t_cal = time.time()
+        cal_dir = work_dir / "calibration"
+        for f in (1, 120, 240):
+            run([
+                str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
+                "--mode", "gate5_overnight_hero_exr", "--res", args.res,
+                "--start-frame", str(f), "--end-frame", str(f),
+                "--samples", str(args.samples), "--min-samples", str(args.min_samples),
+                *opt_flags, "--mist-lift", "0.0", "--out-dir", str(cal_dir),
+            ], env=env)
+        sec_per_frame = (time.time() - t_cal) / 3.0
+        print(f"\n[CALIBRATION] Measured {sec_per_frame:.1f}s/frame at {args.res} @ {args.samples} spp on {gpu_name}", flush=True)
+        if args.calibrate_only:
+            return
+        if sec_per_frame > 42.0 and hero_samples > 160:
+            hero_samples = 160
+            print(f"[CALIBRATION] Adjusting hero samples {args.samples} -> {hero_samples} to finish cleanly overnight.")
 
     # Seed calibration frames into main output if sample count matches!
     drive_shot_out = (drive_studio / "renders/shot_01_arrakeen") if drive_ok else None
@@ -259,7 +275,7 @@ def main() -> None:
             "--mode", "gate5_overnight_hero_exr", "--res", args.res,
             "--start-frame", str(args.start_frame), "--end-frame", str(args.end_frame),
             "--samples", str(hero_samples), "--min-samples", str(args.min_samples),
-            "--volume-bounces", "2", "--mist-lift", "0.0", "--out-dir", str(work_dir),
+            *opt_flags, "--mist-lift", "0.0", "--out-dir", str(work_dir),
             *resume_arg,
         ], env=env)
     finally:
@@ -285,7 +301,7 @@ def main() -> None:
     run([
         str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
         "--mode", "progressive_layers", "--res", args.res,
-        "--stage-plan", str(stage_plan), "--volume-bounces", "2", "--mist-lift", "0.0",
+        "--stage-plan", str(stage_plan), *opt_flags, "--mist-lift", "0.0",
         "--out-dir", str(work_dir),
     ], env=env)
 

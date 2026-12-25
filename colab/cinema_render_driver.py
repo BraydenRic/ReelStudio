@@ -312,20 +312,21 @@ def run_in_blender(args: argparse.Namespace) -> None:
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
     scene.cycles.blur_glossy = 0.75
-    scene.cycles.max_bounces = 8
-    scene.cycles.diffuse_bounces = 3
-    scene.cycles.glossy_bounces = 4
-    scene.cycles.transmission_bounces = 6
+    scene.cycles.max_bounces = args.max_bounces
+    scene.cycles.diffuse_bounces = min(3, args.max_bounces)
+    scene.cycles.glossy_bounces = min(4 if args.max_bounces > 5 else 2, args.max_bounces)
+    scene.cycles.transmission_bounces = min(6 if args.max_bounces > 5 else 1, args.max_bounces)
     scene.cycles.volume_bounces = args.volume_bounces
-    scene.cycles.transparent_max_bounces = 12
+    scene.cycles.transparent_max_bounces = 8 if args.max_bounces <= 5 else 12
     scene.cycles.pixel_filter_type = "BLACKMAN_HARRIS"
     scene.cycles.filter_width = 1.5
 
     if hasattr(scene.cycles, "volume_biased"):
         scene.cycles.volume_biased = args.force_biased_volumes
-    if (not hasattr(scene.cycles, "volume_biased")) or args.force_biased_volumes:
-        scene.cycles.volume_step_rate = 1.5
-        scene.cycles.volume_max_steps = 512
+    if hasattr(scene.cycles, "volume_step_rate"):
+        scene.cycles.volume_step_rate = args.volume_step_rate
+    if hasattr(scene.cycles, "volume_max_steps"):
+        scene.cycles.volume_max_steps = args.volume_max_steps
 
     # Color management
     if args.color_transform == "ACES":
@@ -1763,6 +1764,9 @@ def main() -> None:
     p.add_argument("--min-samples", type=int, default=48)
     p.add_argument("--noise-threshold", type=float, default=0.02)
     p.add_argument("--volume-bounces", type=int, default=2)
+    p.add_argument("--volume-step-rate", type=float, default=1.5)
+    p.add_argument("--volume-max-steps", type=int, default=512)
+    p.add_argument("--max-bounces", type=int, default=8)
     p.add_argument("--mist-start", type=float, default=50.0)
     p.add_argument("--mist-depth", type=float, default=3500.0)
     p.add_argument("--topdown-ortho-m", type=float, default=2000.0)
