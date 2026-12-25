@@ -7,7 +7,7 @@ user asked for this to happen often (2026-12-06). Put dates on decisions.
 
 | Part | Read first |
 |---|---|
-| **High-Craft Blender Cinema & Viral VFX Breakdowns (2026 research, Blender 5.2 LTS/5.3 Cycles OptiX, 20M-city architecture, G4 Dual-EXR, 6-Gate Director Plan)** | **`docs/blender-cinema/README.md`**, **`docs/blender-cinema/05-director-production-plan.md`** |
+| **High-Craft Blender Cinema & Viral VFX Breakdowns (2026 research, Blender 5.2 LTS/5.3 Cycles OptiX, 20M-city architecture, G4 Dual-EXR, 6-Gate Director Plan, Reusable Colab Studio)** | **`docs/blender-cinema/README.md`**, **`docs/blender-cinema/05-director-production-plan.md`**, **`colab/blender_cinema_studio.ipynb`** |
 | **Shared Zero-Waste Colab GPU Offloader (`colab-offload`, L4/G4/A100, `--shards`, `--attach`, benchmarks & faults)** | **`docs/colab-offload.md`** |
 | **Overnight V2 Perfection Recipes (Glass ASMR, Rainy Lofts, 2D Cartoon Storm, GPU Blender 60fps)** | **`docs/overnight-v2-recipes.md`** |
 | **Locked Beat-Cut Timings (`main V2`, `Memory Reboot`, `Subwoofer Lullaby`, `Snowfall`)** | **`docs/dreamcore-beat-templates.json`**, **`docs/retrofuturism-recipe.md`** |
