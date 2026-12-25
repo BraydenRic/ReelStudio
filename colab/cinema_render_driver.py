@@ -973,11 +973,17 @@ def run_in_blender(args: argparse.Namespace) -> None:
             scene.render.use_border = False
             scene.render.use_crop_to_border = False
             fl_mp4 = out_dir / "gate4_flicker_test_100pct.mp4"
+            fl_vf = (
+                "crop=trunc(iw/2)*2:trunc(ih/2)*2,"
+                "scale=out_color_matrix=bt709:out_range=tv,"
+                "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
+            )
             subprocess.run([
                 "ffmpeg", "-y", "-framerate", str(args.fps),
                 "-start_number", str(args.hero_frame),
                 "-i", str(fl_dir / "f_%04d.png"),
-                *FFMPEG_BT709_FLAGS,
+                "-vf", fl_vf,
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
                 "-c:v", "libx264", "-crf", "12", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                 str(fl_mp4),
             ], check=True)
