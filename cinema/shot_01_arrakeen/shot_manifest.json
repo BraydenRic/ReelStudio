@@ -35,13 +35,13 @@
   "cameras": [
     {
       "id": "cam_a_crane_rise",
-      "label": "A · Crane Rise Over Terrace (38mm)",
-      "lens_mm": 38.0,
-      "loc_start": [-3.2, -10.0, 163.0],
-      "loc_end": [-0.8, -8.2, 167.2],
-      "target_start": [40.0, 900.0, 145.0],
-      "target_end": [140.0, 3200.0, 440.0],
-      "hook": "Closest to D1: rises smoothly above the sand-drifted terrace keeping the lone figure anchored below as the canyon city & cloud-sliced Citadel unveil."
+      "label": "A · Open-Sky Crane Rise Over Terrace (34mm)",
+      "lens_mm": 34.0,
+      "loc_start": [-2.8, -10.8, 164.6],
+      "loc_end": [-0.5, -5.8, 171.8],
+      "target_start": [35.0, 950.0, 210.0],
+      "target_end": [145.0, 3200.0, 500.0],
+      "hook": "Matches D1 open-sky vista: lowers & widens canyon cliffs below the horizon and clears foreground towers so the crane rise reveals the entire sunlit desert canyon carpet and colossal Citadel."
     },
     {
       "id": "cam_b_telephoto_glide",

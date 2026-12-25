@@ -191,19 +191,27 @@ def build_arrakeen_greybox(manifest: dict) -> None:
 
     rng = random.Random(2026)
 
-    # Framing jagged red-sandstone canyon cliffs tightly framing left & right edges like D1!
+    # Lower, wider stepped red-sandstone canyon cliffs framing ONLY the lower-mid city canyon
+    # (stays below terrace horizon like D1 — leaves the entire upper sky 100% open!)
     for side in (-1, 1):
         for ci in range(18):
-            cy = 55.0 + ci * 130.0 + rng.uniform(-18, 18)
-            cx = side * (115.0 + ci * 32.0 + rng.uniform(-18, 24))
-            ch = rng.uniform(195.0, 340.0) + (45.0 if ci < 5 else 0.0)
-            cw = rng.uniform(140.0, 240.0)
-            cd = rng.uniform(130.0, 220.0)
+            cy = 135.0 + ci * 135.0 + rng.uniform(-16, 16)
+            cx = side * (185.0 + ci * 38.0 + rng.uniform(-16, 20))
+            ch = rng.uniform(110.0, 152.0) + (12.0 if ci < 4 else 0.0)
+            cw = rng.uniform(165.0, 260.0)
+            cd = rng.uniform(140.0, 230.0)
             cliff = create_tapered_monolith(
-                f"Canyon_Cliff_{'L' if side < 0 else 'R'}_{ci}", cw, cd, ch, rng.uniform(0.45, 0.68),
+                f"Canyon_Cliff_{'L' if side < 0 else 'R'}_{ci}", cw, cd, ch, rng.uniform(0.62, 0.78),
                 (cx, cy, -5.0), m_canyon_rock,
             )
-            cliff.rotation_euler = (0.0, 0.0, rng.uniform(-0.4, 0.4))
+            cliff.rotation_euler = (0.0, 0.0, rng.uniform(-0.35, 0.35))
+            # Stepped upper rock shelf for natural stratified canyon mesa silhouette
+            if ci < 10:
+                shelf = create_tapered_monolith(
+                    f"Canyon_Shelf_{'L' if side < 0 else 'R'}_{ci}", cw * 0.72, cd * 0.68, ch * 0.32, 0.74,
+                    (cx + side * 38.0, cy + 12.0, ch - 18.0), m_canyon_rock,
+                )
+                shelf.rotation_euler = (0.0, 0.0, rng.uniform(-0.25, 0.25))
 
     proto_col = bpy.data.collections.new("City_Prototypes")
     scene.collection.children.link(proto_col)
@@ -227,26 +235,39 @@ def build_arrakeen_greybox(manifest: dict) -> None:
     city_col = bpy.data.collections.new("Arrakeen_City_Instances")
     scene.collection.children.link(city_col)
     count = 0
-    for row in range(62):
-        y = 55.0 + row * 42.0
-        half_w = min(125.0 + row * 28.0, 1750.0)
-        n_in_row = max(10, int(half_w / 24.0))
+    for row in range(66):
+        y = 48.0 + row * 40.0
+        half_w = min(155.0 + row * 31.0, 1850.0)
+        n_in_row = max(14, int(half_w / 21.0))
         for col in range(n_in_row):
             x = rng.uniform(-half_w, half_w)
-            if abs(x - math.sin(y * 0.003) * 40.0) < 20.0 and y < 1300.0:
+            if abs(x - math.sin(y * 0.003) * 40.0) < 16.0 and y < 1200.0:
                 continue
             r = rng.random()
-            if r < 0.11:
-                src, sz = protos[3], rng.uniform(0.85, 1.55)
-            elif r < 0.24:
-                src, sz = protos[5], rng.uniform(0.75, 1.35)
+            # Keep foreground canyon a dense, low-slung horizontal sandstone carpet like D1;
+            # introduce occasional sculpted mid-ground accent pylons only past y > 360m.
+            if y < 360.0:
+                src = rng.choice([protos[0], protos[2], protos[4]])
+                sz = rng.uniform(0.52, 0.96)
+            elif y < 1250.0:
+                if r < 0.045:
+                    src, sz = protos[3], rng.uniform(0.75, 1.15)
+                elif r < 0.14:
+                    src, sz = protos[5], rng.uniform(0.65, 1.05)
+                else:
+                    src, sz = rng.choice([protos[0], protos[1], protos[2], protos[4]]), rng.uniform(0.60, 1.18)
             else:
-                src, sz = rng.choice([protos[0], protos[1], protos[2], protos[4]]), rng.uniform(0.65, 1.45)
+                if r < 0.07:
+                    src, sz = protos[3], rng.uniform(0.80, 1.30)
+                elif r < 0.18:
+                    src, sz = protos[5], rng.uniform(0.70, 1.20)
+                else:
+                    src, sz = rng.choice([protos[0], protos[1], protos[2], protos[4]]), rng.uniform(0.65, 1.35)
 
             inst = bpy.data.objects.new(f"Bld_{count:04d}", src.data)
             base_z = max(0.0, (y - 950.0) * 0.030)
             inst.location = (x, y + rng.uniform(-14, 14), base_z)
-            inst.scale = (rng.uniform(0.72, 1.32), rng.uniform(0.72, 1.32), sz)
+            inst.scale = (rng.uniform(0.75, 1.35), rng.uniform(0.75, 1.35), sz)
             inst.rotation_euler = (0.0, 0.0, rng.choice([0.0, math.pi * 0.5, math.pi, -math.pi * 0.5]) + rng.uniform(-0.08, 0.08))
             city_col.objects.link(inst)
             count += 1
@@ -456,6 +477,7 @@ def main() -> None:
     p.add_argument("--out-dir", required=True)
     p.add_argument("--samples", type=int, default=6)
     p.add_argument("--stills-only", action="store_true")
+    p.add_argument("--camera", default="", help="Optional single camera id to render")
     args = p.parse_args(argv)
 
     manifest = json.loads(Path(args.manifest).read_text())
@@ -476,9 +498,13 @@ def main() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_out))
     print(f"[build_animatics] Saved grey-box scene: {blend_out}")
 
+    active_cams = [c for c in cams if not args.camera or c[0]["id"] == args.camera]
+    if not active_cams:
+        raise RuntimeError(f"Unknown --camera id: {args.camera}")
+
     scene = bpy.context.scene
     if args.stills_only:
-        for cam_spec, cam in cams:
+        for cam_spec, cam in active_cams:
             scene.camera = cam
             sdir = out_dir / "stills"
             sdir.mkdir(parents=True, exist_ok=True)
@@ -493,7 +519,7 @@ def main() -> None:
     synthesize_dune_scratch_audio(scratch_wav, duration=manifest["format"]["frame_end"] / float(fps))
 
     results = []
-    for cam_spec, cam in cams:
+    for cam_spec, cam in active_cams:
         cid = cam_spec["id"]
         scene.camera = cam
         fdir = out_dir / cid / "frames"
@@ -519,8 +545,18 @@ def main() -> None:
         print(f"[build_animatics] Rendered BT.709 animatic: {mp4_path}")
         results.append({"id": cid, "label": cam_spec["label"], "hook": cam_spec["hook"], "mp4": str(mp4_path)})
 
-    (out_dir / "animatics_index.json").write_text(json.dumps(results, indent=2) + "\n")
-    print("[build_animatics] ALL 3 GATE 0C ANIMATICS COMPLETE!")
+    idx_path = out_dir / "animatics_index.json"
+    existing = {}
+    if idx_path.exists():
+        try:
+            existing = {r["id"]: r for r in json.loads(idx_path.read_text())}
+        except Exception:
+            existing = {}
+    for r in results:
+        existing[r["id"]] = r
+    ordered = [existing[c["id"]] for c in manifest["cameras"] if c["id"] in existing]
+    idx_path.write_text(json.dumps(ordered, indent=2) + "\n")
+    print(f"[build_animatics] Rendered {len(results)} animatic(s) cleanly!")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 [
   {
     "id": "cam_a_crane_rise",
-    "label": "A \u00b7 Crane Rise Over Terrace (38mm)",
-    "hook": "Closest to D1: rises smoothly above the sand-drifted terrace keeping the lone figure anchored below as the canyon city & cloud-sliced Citadel unveil.",
-    "mp4": "cinema/shot_01_arrakeen/gate0c_animatics/cam_a_crane_rise.mp4"
+    "label": "A \u00b7 Open-Sky Crane Rise Over Terrace (34mm)",
+    "hook": "Matches D1 open-sky vista: lowers & widens canyon cliffs below the horizon and clears foreground towers so the crane rise reveals the entire sunlit desert canyon carpet and colossal Citadel.",
+    "mp4": "/home/lm1/BibleVerseDaily/cinema/shot_01_arrakeen/gate0c_animatics/cam_a_crane_rise.mp4"
   },
   {
     "id": "cam_b_telephoto_glide",
