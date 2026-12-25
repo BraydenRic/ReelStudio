@@ -1,0 +1,70 @@
+# High-Craft Blender Cinema & Viral VFX Breakdown Studio (`docs/blender-cinema/`)
+
+**Created:** 2026-12-25  
+**Scope:** Film-production-grade 10-second+ Blender megacity & environment shorts + automated layer-by-layer VFX breakdown / "How It Was Made" viral content, engineered specifically for a **laptop + Google Colab L4/G4 (96 GB RTX PRO 6000 Blackwell) + AI Technical Director (Claude Opus / Gemini)** workflow.
+
+---
+
+## Executive Verdict: Is Our Old `88chimes` Blender Workflow Optimal?
+
+**No — not for photoreal film-grade environments.**
+
+Our `88chimes/lab/` workflow (pure Python `bpy` constructing math primitives → single-pass 40 spp 60fps Cycles on Blender 4.5.5) is great for clean minimalist geometric loops, **but hits a hard plastic ceiling for a 20-million-person photoreal city**:
+- Raw `bmesh` geometry + procedural noise always reads as "programmer art," even if written by Opus.
+- 60fps looks like a video game; film photorealism lives at **24fps with a 180° shutter (`0.5`)** — which also cuts frame count by **2.5×** (`240 frames` for 10 seconds instead of `600`).
+- Rendering a single flat PNG bakes fog, bloom, and grading together, forcing multi-hour re-renders for every lighting tweak and producing zero free VFX breakdown passes.
+
+### Engine Shootout Summary (Laptop + Ephemeral Colab G4 96 GB + AI Agents)
+- **Winner: Blender 5.2 LTS (or 5.3) Cycles OptiX + Targeted Hybrid Stack.**
+  - **Why it beats Unreal Engine 5.7/5.8 here:** UE5's Linux binary is 43–115 GB unpacked + massive Derived Data Caches + binary `.uasset`/`.umap` blobs that AI coding agents cannot cleanly edit/diff, and its real-time viewport advantage vanishes on a headless cloud VM.
+  - **Why it beats Houdini Indie ($299/yr) here:** Node-locked `sesirolmd` licensing fights ephemeral Colab VMs that rotate hardware fingerprints. Use Houdini/EmberGen *only* offline to bake hero OpenVDB clouds/pyro if ever needed.
+  - **Where AI Hybrids WIN vs. FAIL:**
+    - **WIN:** 2D AI facade trim sheets / cyberpunk billboard atlases / overcast projection photos + `TRELLIS.2` (MIT) background megastructures & rooftop greebles + optional `SeedVR2-7B` 4K upscale on heavy volumetric shots + Blender 5.3 native **3D Gaussian Splatting** background plates.
+    - **FAIL:** Full-frame AI diffusion relighting / ControlNet video-to-video (`IC-Light`, `DiffusionRenderer`) **boils and crawls** on sub-pixel skyscraper windows and breaks architectural straight lines across camera parallax. Never use diffusion relighting on moving megacity hero shots.
+
+---
+
+## The 5 "Optimal → Even More Optimal" Upgrades Discovered
+
+1. **Upgrade Colab Blender from `4.5.5 LTS` → `5.2 LTS` (July 2026, supported to July 2028) or `5.3` (Nov 2026):**
+   - **5.0:** Native **ACES 1.3 & 2.0**, **Unbiased Null-Scattering OpenVDB/NanoVDB volumes** (zero blocky intersection seams between clouds and city smog), **Multiple-Scattering Nishita Sky** (photographic golden-hour/blue-hour ambient bounce), Metallic Thin-Film Iridescence.
+   - **5.2 LTS:** **Cycles Texture Cache** (dynamic mipmap tile streaming = **up to 90%+ VRAM reduction**), Principled BSDF **Thin Wall** mode, GeoNodes `Mesh Bevel` & `Lists`.
+   - **5.3 (optional):** Native **3D Gaussian Splatting** path-tracing in Cycles + Glass Dispersion.
+2. **Real-World City Skeleton + Pure-GPU Parallax Interior Mapping (Zero OSL Tax):**
+   - Extract real **Shinjuku / Kowloon / Lower Manhattan** building parcels & road splines via headless **`OSMnx 2.x`** so street networks never look like fake CG grids.
+   - Use **pure Cycles SVM shader nodes** (analytical ray-box slab math) for **3D parallax interior-mapped skyscraper windows**—avoiding the ~50% global slowdown and `trace()` breakage of shader-wide OSL on OptiX GPU.
+   - Leverage **Quixel Megascans on Fab (permanently FREE again since Nov 5, 2026)** + **Poly Haven & ambientCG zero-auth headless APIs** + **JangaFX CC0 OpenVDB clouds/steam**.
+3. **Dual-EXR Rendering That Generates a 7-Stage VFX Breakdown Almost for Free:**
+   - **Stream A (`16-bit Half DWAA`):** Beauty + `DiffDir/Ind/Col`, `GlossDir/Ind/Col`, `TransDir/Ind/Col`, `Emit`, `Env`, `VolumeDir/Ind`, `Mist`, `Denoising Normal/Albedo`.
+   - **Stream B (`32-bit Full ZIP` — mandatory!):** `Cryptomatte` (`Object`/`Material`/`Asset`), `Vector`, `Depth (Z)`. *(Never put Cryptomatte/Z/Vector in 16-bit lossy DWAA—it corrupts 32-bit MurmurHash3 IDs!)*
+   - **4 of 7 breakdown layers** (`DiffCol` albedo, `Shaded No-Atmosphere`, `+City Lights`, `+Volumetrics`) cost **0 extra GPU seconds** straight from Stream A; the other 3 (true **Quad Wireframe** via prototype-level GeoNodes, **Workbench/AO Clay**, **Untextured Light**) cost only **~3–7 minutes total** on G4 (~$0.08–$0.15).
+4. **Modular Declarative `shot_manifest.json` + 4-Panel VLM Visual Critique Loop:**
+   - Never let Claude Opus / Gemini rewrite a monolithic 2,000-line `bmesh` cube script.
+   - Separate **Curated `.blend`/USD Asset Catalog** → **Declarative `shot_manifest.json`** → **Geometry Nodes Assembly** → **4-Panel Diagnostic Contact Sheet** (`Hero Preview`, `Top-Down Layout`, `Mist/Depth`, `100% Foreground Crop`) rendered on **Colab L4 (`2.73 CCU/hr`)** in seconds for iterative visual critique.
+5. **1-Render → 6-Asset High-Craft Viral Flywheel (Zero Corny Marketing Slop):**
+   - In late 2026, **"wireframe proof"** (showing real mesh topology, clay passes, node trees, and clever illusions) is the strongest anti-"AI slop" trust moat on social media.
+   - One painstakingly crafted 10–15s hero shot yields **6 distinct, zero-cringe releases**: (1) Clean Cinema Cut, (2) Beat-Synced Layer-Stack / Diagonal Wipe Breakdown, (3) "Secret Shader/Scale Cheat" Mini-Doc (highest Saves & DM Sends), (4) `V01 → V12` Honest Evolution, (5) `4:5` High-Res Pass & Node Carousel, and (6) YouTube Long-Form Making-Of (`$4–$12+` RPM + B2B sponsorships + `.blend`/shader pack sales).
+
+---
+
+## Document Index (Read in Order)
+
+| File | What It Covers |
+| :--- | :--- |
+| **[01-photoreal-engine-shootout.md](01-photoreal-engine-shootout.md)** | Blender 4.5 LTS → 5.3 Cycles OptiX deep dive, the 4-Depth-Band "20M-Person City" architecture, Ian Hubert / Max Hay / William Landgren / *Blade Runner 2049* & *Dune* scale cues, Top 10 CGI tells & fixes, and the brutal Cycles vs. UE5 vs. Houdini vs. AI-Hybrid shootout. |
+| **[02-assets-shaders-ai3d.md](02-assets-shaders-ai3d.md)** | Verified 2025–2026 asset libraries & commercial licenses (Fab FREE Megascans, KitBash3D, Poly Haven/ambientCG headless APIs, BigMediumSmall, Ian Hubert Patreon), `OSMnx 2.x` real city skeleton script, OpenVDB clouds, pure-GPU Parallax Interior Mapping & Wet Asphalt/Weathering shaders, `TRELLIS.2` vs. Hunyuan3D/Rodin/Tripo, and the 5-layer Human + AI Agent workflow. |
+| **[03-colab-g4-render-exr-audio.md](03-colab-g4-render-exr-audio.md)** | Colab G4 (96 GB RTX PRO 6000 Blackwell) vs. L4 (24 GB) speed/cost math for 240-frame renders, anti-flicker temporal denoising, bulletproof checkpoint/resume, Dual-EXR Python setup, free 7-stage VFX breakdown capture, headless Blender GPU Compositor film recipes (35mm halation, bloom, mist, AgX/ACES 2.0, Kodak 5219 grain), and 5-stem `-14 LUFS` sound design. |
+| **[04-viral-vfx-breakdown-strategy.md](04-viral-vfx-breakdown-strategy.md)** | Real creator case studies (Ian Hubert, Polyfjord, Max Hay, William Landgren, Pwnisher, Rui Huang, Corridor Crew, *Flow*, *Backrooms*), 6 second-by-second viral breakdown & layer-reveal formats, the 1-Render → 6-Asset flywheel, IG Trial Reels / `3:4` grid & aspect ratio rules, A24/Apple typography & audio restraint, and 6-tier monetization economics. |
+| **[05-director-production-plan.md](05-director-production-plan.md)** | **Start here before running ANY GPU job.** Our mandatory 6-Gate Human-in-the-Loop Director Approval Pipeline (zero blind overnight renders), exact CCU cost per gate, licensing safety checklist, and the creative brief decision menu for Shot #1 (*20-Million-Person Futuristic Megacity*). |
+
+---
+
+## License & Commercial Safety Red Flags (Quick Reference)
+Before downloading or enabling any tool in a commercial project, check these verified landmines from our research pass:
+- **SAFE (Commercial / CC0 / MIT):** Blender (GPL), **Fab Quixel Megascans** (permanently Free since Nov 5, 2026, cross-engine Fab Standard), **Poly Haven** (CC0), **ambientCG** (CC0), **JangaFX Free VDBs** (CC0), **Microsoft TRELLIS.2** (MIT), **FLUX.1 [schnell] / FLUX.2 Klein** (Apache 2.0), **Depth Anything V2 / Marigold** (Apache 2.0/MIT), **Freesound CC0**, **ElevenLabs SFX v2/v3** (paid commercial), **KitBash3D perpetual** (incl. free *Mission to Minerva*).
+- **TRAPS / AVOID FOR COMMERCIAL RELEASES:**
+  - **Tencent Hunyuan3D 2.0/2.1:** License **explicitly excludes EU, UK, and South Korea** + 1M MAU cap.
+  - **Ubisoft CHORD:** Research / **non-commercial only**.
+  - **MMAudio (`large_44k_v2`):** Weights are **`CC BY-NC 4.0` (non-commercial only)** — scratch/R&D tracks only.
+  - **Disney Cloud VDB Dataset:** **`CC BY-SA 3.0`** (ShareAlike copyleft — use JangaFX CC0 or Pixel Lab commercial packs instead).
+  - **FLUX.1 [dev]:** Non-commercial license — use `FLUX.1 [schnell]` / `FLUX.2 Klein` / `FLUX.2 Pro` or Nano Banana instead.
