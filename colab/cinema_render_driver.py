@@ -107,9 +107,15 @@ def run_in_blender(args: argparse.Namespace) -> None:
         # Fallback to CUDA if OptiX is unavailable
         prefs.compute_device_type = "CUDA"
         prefs.get_devices()
+        cuda_found = False
         for dev in prefs.devices:
-            dev.use = dev.type == "CUDA"
-    scene.cycles.device = "GPU"
+            use_it = dev.type == "CUDA"
+            dev.use = use_it
+            if use_it:
+                cuda_found = True
+        scene.cycles.device = "GPU" if cuda_found else "CPU"
+    else:
+        scene.cycles.device = "GPU"
 
     # 2. Resolution, 24fps Film Cadence & 180-deg Motion Blur
     scene.render.resolution_x = width
