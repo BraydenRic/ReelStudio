@@ -143,6 +143,7 @@ def main() -> None:
     ap.add_argument("--skip-exr-drive-sync", action="store_true", help="Sync only deliverables+done receipts if Drive space is tight")
     ap.add_argument("--calibrate-only", action="store_true")
     ap.add_argument("--skip-calibration", action="store_true")
+    ap.add_argument("--worker-slice", action="store_true", help="Render hero frame slice + progressive layers & sync to Drive without final assembly")
     args = ap.parse_args()
 
     gpu_name, vram_gb, drv_ver = detect_gpu()
@@ -290,11 +291,12 @@ def main() -> None:
     print(f"[VERIFY] All {len(done_files)}/{expected_n} Dual-EXR frames verified!", flush=True)
 
     # 6. Dedicated EXR -> 16-bit PNG -> Anti-Banding Grain + BT.709 Finishing (`--mode finish`)
-    run([
-        str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
-        "--mode", "finish", "--res", args.res, "--mist-lift", "0.0",
-        "--out-dir", str(work_dir), "--exr-dir", str(work_dir / "exr/beauty"),
-    ], env=env)
+    if not args.worker_slice:
+        run([
+            str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
+            "--mode", "finish", "--res", args.res, "--mist-lift", "0.0",
+            "--out-dir", str(work_dir), "--exr-dir", str(work_dir / "exr/beauty"),
+        ], env=env)
 
     # 7. Progressive 6-Stage Animated World-Build Slices (`--mode progressive_layers`)
     stage_plan = shot_dir / "stage_plan.json"
@@ -304,6 +306,21 @@ def main() -> None:
         "--stage-plan", str(stage_plan), *opt_flags, "--mist-lift", "0.0",
         "--out-dir", str(work_dir),
     ], env=env)
+
+    if args.worker_slice:
+        if drive_shot_out:
+            print("[WORKER-SLICE] Syncing verified EXRs, .done receipts & 6 progressive layer passes to Drive...", flush=True)
+            for dfile in done_files:
+                fnum = dfile.stem.split("_")[-1]
+                sync_file_atomic(work_dir / f"exr/beauty/beauty_{fnum}.exr", drive_shot_out / f"exr/beauty/beauty_{fnum}.exr")
+                sync_file_atomic(work_dir / f"exr/data/data_{fnum}.exr", drive_shot_out / f"exr/data/data_{fnum}.exr")
+                sync_file_atomic(dfile, drive_shot_out / "done" / dfile.name)
+            for psub in sorted((work_dir / "passes").iterdir()):
+                if psub.is_dir() and psub.name != "99_final_grade":
+                    for png in sorted(psub.glob("*.png")):
+                        sync_file_atomic(png, drive_shot_out / "passes" / psub.name / png.name)
+        print("[WORKER-SLICE] ALL SLICE EXRS + PROGRESSIVE LAYERS SYNCED TO DRIVE!", flush=True)
+        return
 
     # 8. Build Cinema Sound + Assemble BOTH Final Deliverables
     deliv = work_dir / "final_deliverables"
