@@ -168,9 +168,8 @@ def main() -> None:
         manifest["textures"][aid] = fetch_polyhaven_texture(aid, res)
     for aid, attr in AMBIENTCG_MATERIALS:
         manifest["textures"][aid] = fetch_ambientcg_material(aid, attr)
-    if not args.minimal:
-        for aid, res in POLYHAVEN_HDRIS:
-            manifest["hdris"][aid] = fetch_polyhaven_hdri(aid, res)
+    for aid, res in POLYHAVEN_HDRIS:
+        manifest["hdris"][aid] = fetch_polyhaven_hdri(aid, res)
     manifest["vdbs"] = fetch_jangafx_cloud_vdbs()
     out_m = ASSETS_DIR / "asset_manifest.json"
     out_m.write_text(json.dumps(manifest, indent=2) + "\n")
