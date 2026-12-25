@@ -1180,6 +1180,13 @@ def run_in_blender(args: argparse.Namespace) -> None:
         graded_dir = out_dir / "passes" / "99_final_grade"
         graded_dir.mkdir(parents=True, exist_ok=True)
 
+        # Strip 3D scene geometry & world (preserving view_settings AgX/exposure!) so compositor-only
+        # EXR finishing runs in ~0.4s/frame with ZERO redundant 3D Cycles raytracing!
+        for _obj in list(bpy.data.objects):
+            bpy.data.objects.remove(_obj, do_unlink=True)
+        scene.world = None
+        scene.cycles.samples = 1
+
         # Build headless EXR-loading compositor graph using the EXACT shared film finishing chain!
         tree = get_comp_tree()
         tree.nodes.clear()
