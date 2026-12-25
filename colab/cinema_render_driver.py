@@ -227,14 +227,45 @@ def run_in_blender(args: argparse.Namespace) -> None:
             scene.world.mist_settings.depth = args.mist_depth
             scene.world.mist_settings.falloff = "QUADRATIC"
 
+    def configure_output_file_node(tree, name: str, out_folder: Path, file_prefix: str, file_format: str, depth: str, codec: str | None, passes: list[str], rl_node):
+        """Version-safe File Output node setup for Blender 5.0+ (directory/file_name/file_output_items) and 4.5 LTS."""
+        out_folder.mkdir(parents=True, exist_ok=True)
+        node = tree.nodes.new("CompositorNodeOutputFile")
+        node.name = name
+        node.format.file_format = file_format
+        node.format.color_depth = depth
+        if codec:
+            node.format.exr_codec = codec
+
+        if hasattr(node, "file_output_items"):  # Blender 5.0+ (verified live on 5.2.6 LTS)
+            node.directory = str(out_folder)
+            node.file_name = file_prefix
+            node.file_output_items.clear()
+            for pname in passes:
+                if pname in rl_node.outputs:
+                    src = rl_node.outputs[pname]
+                    stype = "RGBA"
+                    if src.type == "VALUE":
+                        stype = "FLOAT"
+                    elif src.type == "VECTOR":
+                        stype = "VECTOR"
+                    node.file_output_items.new(stype, pname)
+                    tree.links.new(src, node.inputs[pname])
+        else:  # Blender 4.5 LTS fallback
+            node.base_path = str(out_folder / file_prefix)
+            node.file_slots.clear()
+            for pname in passes:
+                if pname in rl_node.outputs:
+                    node.file_slots.new(pname)
+                    tree.links.new(rl_node.outputs[pname], node.inputs[pname])
+        return node
+
     def wire_dual_exr_outputs(exr_root: Path):
         """
         Stream A (16-bit Half DWAA): Beauty + lighting/volume/albedo/mist/denoising passes.
         Stream B (32-bit Full ZIP):  Lossless Cryptomatte (MurmurHash3), Vector, Z-Depth.
         """
         exr_root.mkdir(parents=True, exist_ok=True)
-        (exr_root / "beauty").mkdir(exist_ok=True)
-        (exr_root / "data").mkdir(exist_ok=True)
 
         tree = get_comp_tree()
         tree.nodes.clear()
@@ -250,20 +281,6 @@ def run_in_blender(args: argparse.Namespace) -> None:
             sink = tree.nodes.new("CompositorNodeComposite")
             tree.links.new(rl.outputs["Image"], sink.inputs["Image"])
 
-        def add_exr_node(name: str, base_path: str, depth: str, codec: str, passes: list[str]):
-            node = tree.nodes.new("CompositorNodeOutputFile")
-            node.name = name
-            node.base_path = base_path
-            node.format.file_format = "OPEN_EXR_MULTILAYER"
-            node.format.color_depth = depth
-            node.format.exr_codec = codec
-            node.file_slots.clear()
-            for pname in passes:
-                if pname in rl.outputs:
-                    node.file_slots.new(pname)
-                    tree.links.new(rl.outputs[pname], node.inputs[pname])
-            return node
-
         beauty_passes = [
             "Image", "DiffDir", "DiffInd", "DiffCol",
             "GlossDir", "GlossInd", "GlossCol",
@@ -277,8 +294,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
             "CryptoMaterial00", "CryptoMaterial01", "CryptoMaterial02",
             "CryptoAsset00", "CryptoAsset01", "CryptoAsset02",
         ]
-        add_exr_node("EXR_Beauty_DWAA16", str(exr_root / "beauty" / "beauty_"), "16", "DWAA", beauty_passes)
-        add_exr_node("EXR_Data_ZIP32", str(exr_root / "data" / "data_"), "32", "ZIP", data_passes)
+        configure_output_file_node(tree, "EXR_Beauty_DWAA16", exr_root / "beauty", "beauty_", "OPEN_EXR_MULTILAYER", "16", "DWAA", beauty_passes, rl)
+        configure_output_file_node(tree, "EXR_Data_ZIP32", exr_root / "data", "data_", "OPEN_EXR_MULTILAYER", "32", "ZIP", data_passes, rl)
 
     def make_clay_material(name="Cinema_Technical_Clay", use_ao=True):
         mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
@@ -370,13 +387,10 @@ def run_in_blender(args: argparse.Namespace) -> None:
             sink = tree.nodes.new("CompositorNodeComposite")
             tree.links.new(rl.outputs["Image"], sink.inputs["Image"])
 
-        mist_out = tree.nodes.new("CompositorNodeOutputFile")
-        mist_out.base_path = str(out_dir / "mist_tmp")
-        mist_out.format.file_format = "PNG"
-        mist_out.file_slots.clear()
-        mist_out.file_slots.new("mist_")
-        if "Mist" in rl.outputs:
-            tree.links.new(rl.outputs["Mist"], mist_out.inputs[0])
+        configure_output_file_node(
+            tree, "Mist_PNG_Out", out_dir / "mist_tmp", "mist_",
+            "PNG", "8", None, ["Mist"], rl
+        )
 
         scene.render.filepath = str(hero_png)
         bpy.ops.render.render(write_still=True)

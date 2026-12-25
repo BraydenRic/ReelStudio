@@ -82,8 +82,13 @@ Because Stream A already separates albedo, lighting, emissives, and volumes, **4
 | **6. City Lights + OpenVDB Volumetrics** | **0 s (FREE)** | Two consecutive wipes directly from EXR: first add `+ Emit` (skyline illuminates!), then add `+ VolumeDir + VolumeInd` (god-rays & cloud decks snap in!). |
 | **7. Final Film-Graded Composite** | **~1 min** (GPU Comp) | Mist aerial perspective + 35mm Halation + Optical Bloom + Lens Optics + AgX/ACES 2.0 + 35mm Scanned Film Grain. |
 
-### Blender 5.0+ Python Compositor API Migration Note
-In **Blender 5.0+**, `scene.use_nodes` and `scene.node_tree` were removed (`scene.compositing_node_group` + `NodeGroupOutput` with an explicit `Image` interface socket replaced them), and EEVEE reverted from `'BLENDER_EEVEE_NEXT'` back to `'BLENDER_EEVEE'`. Always branch on `bpy.app.version >= (5, 0, 0)` in pipeline scripts.
+### Blender 5.0+ / 5.2 LTS Verified Python Compositor API Changes (Live-Tested 2026-12-25)
+Verified directly on **Blender 5.2.6 LTS** on Colab GPU:
+- `scene.use_nodes` and `scene.node_tree` were removed → use `scene.compositing_node_group` (`CompositorNodeTree`) + `NodeGroupOutput` with an explicit `Image` interface socket.
+- `CompositorNodeOutputFile` removed `base_path` and `file_slots` → use **`node.directory`**, **`node.file_name`**, and **`node.file_output_items.new(socket_type, name)`** (`'RGBA'`, `'FLOAT'`, `'VECTOR'`).
+- Always pass **`--python-exit-code 1`** to headless `blender -b` invocations (without it, Blender exits `0` even when a Python script raises an uncaught exception!).
+- EEVEE reverted from `'BLENDER_EEVEE_NEXT'` back to `'BLENDER_EEVEE'`.
+- `download.blender.org` directory listings return Cloudflare HTTP 403 to headless scrapers → pull official release tarballs from **UC Berkeley (`mirrors.ocf.berkeley.edu`)**, **Clarkson (`mirror.clarkson.edu`)**, or **NLUUG (`ftp.nluug.nl`)**.
 
 ---
 
