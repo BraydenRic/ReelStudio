@@ -234,14 +234,60 @@ def _details(slabs, B, seed=5):
             if r.random() < .12 or not flat_area(S, side, uu, z, 10, 6): continue
             p, t, up, nn = S.frame(side, uu, z); B.add(p + nn * 2.2, t, up, nn, (11.2, 2.2, 6.4), STONE)
             if r.random() < .5: B.add(p + nn * 3.6 + up * 2.4, t, up, nn, (r.uniform(2, 7), 3.0, 3.0), STONE if r.random() < .7 else DARK)
+    def intake_bank(S, side, u, z, w, h):
+        """Recessed pressurized air-intake / cooling louver bay with cheek walls & dark horizontal slats."""
+        if not flat_area(S, side, u, z, w + 6, h + 6): return
+        p, t, up, nn = S.frame(side, u, z)
+        # Cheek walls + top/bottom lintels catching crisp 12.5 deg raking shadows
+        for k in (-1, 1):
+            B.add(p + t * k * (w / 2 + 1.8) + nn * 3.0, t, up, nn, (3.6, h + 4.0, 9.5), STONE)
+        B.add(p + up * (h / 2 + 1.8) + nn * 3.4, t, up, nn, (w + 7.2, 3.6, 10.5), STONE)
+        B.add(p - up * (h / 2 + 1.6) + nn * 2.4, t, up, nn, (w + 7.2, 3.2, 8.2), STONE)
+        B.add(p + nn * .4, t, up, nn, (w, h, 2.0), DARK)
+        ns = max(4, int(h / 4.2))
+        for j in range(ns):
+            zz = (j + .5) / ns * h - h / 2
+            B.add(p + up * zz + nn * 2.8, t, up, nn, (w - 1.2, 1.3, 6.2), STONE if j % 2 == 0 else DARK)
+        if r.random() < .42:
+            B.add(p - up * (h * .35) + nn * 1.8, t, up, nn, (w * .45, 1.1, 1.4), LIT)
+    def lift_spine(S, side, u, z, h):
+        """Tall exterior structural elevator truss / conduit spine climbing the battered mid-flank."""
+        if not flat_area(S, side, u, z, 14, h): return
+        zs = np.linspace(z - h / 2, z + h / 2, max(4, int(h / 16)))
+        P = S.surface(side, 0 * zs + u, zs)
+        _, t, up, nn = S.frame(side, u, z)
+        for a, b in zip(P[:-1], P[1:]):
+            d = b - a; L = np.linalg.norm(d); mid = (a + b) / 2
+            for k in (-1, 1):
+                B.add(mid + t * k * 3.8 + nn * 2.4, t, d / L, nn, (2.2, L + .5, 7.2), STONE)
+            B.add(mid + nn * 1.4, t, d / L, nn, (5.2, L + .4, 3.4), DARK)
+            B.add(mid + nn * 4.4, t, up, nn, (10.5, 1.8, 3.2), STONE)
+        # Warm lit service cab + intermediate landing balcony
+        cidx = r.randint(1, len(P) - 2)
+        B.add(P[cidx] + nn * 4.2, t, up, nn, (4.8, 6.2, 4.6), DARK)
+        B.add(P[cidx] + nn * 6.5, t, up, nn, (3.2, 1.6, 1.0), LIT)
+    def sensor_balcony(S, side, u, z, w):
+        """Cantilevered radar/communications deck & vertical antenna masts breaking flat mid-flanks."""
+        if not flat_area(S, side, u, z, w + 4, 24): return
+        p, t, up, nn = S.frame(side, u, z)
+        d = w * .52
+        B.add(p + nn * (d / 2), t, up, nn, (w, 2.4, d + 3.0), STONE)
+        for k in (-1, 1):
+            B.add(p + t * k * (w * .38) + nn * (d * .35) - up * 5.2, t, up, nn, (2.2, 10.0, d * .7), STONE)
+            B.add(p + t * k * (w * .32) + nn * (d * .75) + up * 9.0, t, up, nn, (1.2, 16.0, 1.2), DARK)
+        B.add(p + nn * (d * .42) + up * 4.2, t, up, nn, (w * .45, 6.2, d * .55), STONE)
+        B.add(p + nn * (d * .72) + up * 4.6, t, up, nn, (w * .30, 1.3, 1.2), LIT)
     for S, side, clusters in slabs:
         L = S.length(side)
         for _ in range(clusters):
-            u, z = r.uniform(.08, .92) * L, S.H * r.betavariate(1.1, 1.5) * .95; k = r.random()
-            if k < .46: windows(S, side, u, z, r.randint(4, 13), r.choice((1, 1, 1, 2)))
-            elif k < .60: pad(S, side, u, z, r.uniform(20, 38)); windows(S, side, u + r.uniform(-35, 35), z + r.uniform(16, 26), r.randint(3, 7), 1)
-            elif k < .68: fins(S, side, u, z, r.randint(2, 4), r.uniform(28, 95))
-            else: ledge(S, side, u, z, r.uniform(45, 150)); windows(S, side, u, z + 7, r.randint(4, 9), 1)
+            u, z = r.uniform(.07, .93) * L, S.H * r.betavariate(1.22, 1.18) * .94; k = r.random()
+            if k < .28: windows(S, side, u, z, r.randint(5, 16), r.choice((1, 1, 2, 2)))
+            elif k < .44: intake_bank(S, side, u, z, r.uniform(18, 36), r.uniform(16, 32))
+            elif k < .58: pad(S, side, u, z, r.uniform(22, 42)); windows(S, side, u + r.uniform(-35, 35), z + r.uniform(16, 26), r.randint(4, 8), 1)
+            elif k < .70: lift_spine(S, side, u, z, r.uniform(85, 210))
+            elif k < .80: fins(S, side, u, z, r.randint(3, 6), r.uniform(36, 115))
+            elif k < .89: sensor_balcony(S, side, u, z, r.uniform(16, 28))
+            else: ledge(S, side, u, z, r.uniform(55, 175)); windows(S, side, u, z + 7, r.randint(5, 11), 1)
 
 def citadel(col, quality='local'):
     cell = QUALITY[quality]['cit_cell']
@@ -283,8 +329,8 @@ def citadel(col, quality='local'):
         v, f, m, a = T.build(cell); VV.append(v); FF.append(f + off); MM.append(m); off += len(v)
         for k, q in a.items(): AT.setdefault(k, []).append(q)
     root = _mesh('Citadel', np.concatenate(VV), np.concatenate(FF), mats, col, np.concatenate(MM), {k: np.concatenate(v) for k, v in AT.items()}, smooth_deg=32)
-    # -- greeble
-    B = Boxes(); _details([(core, FRONT, 8), (slab_n, LEFT, 8), (slab_n, FRONT, 7), (slab_f, LEFT, 7), (prow, FRONT, 11), (should, FRONT, 6), (foot_n, LEFT, 4), (foot_n, FRONT, 4), (foot_f, LEFT, 4), (foot_p, FRONT, 5), (foot_r, FRONT, 4)], B)
+    # -- greeble (V3: 3x denser kilometer-scale intake louvers, lift spines, balconies, pads & windows across mid-height flanks)
+    B = Boxes(); _details([(core, FRONT, 26), (slab_n, LEFT, 22), (slab_n, FRONT, 20), (slab_f, LEFT, 18), (prow, FRONT, 30), (should, FRONT, 18), (foot_n, LEFT, 10), (foot_n, FRONT, 10), (foot_f, LEFT, 10), (foot_p, FRONT, 14), (foot_r, FRONT, 10)], B)
     r = random.Random(77)
     for z in (330, 452, 640, 706, 905, 1120):                                   # bridges and service mains inside the great flute between the sunlit slabs
         x = -332 - 163 + .215 * (z - 246) + r.uniform(18, 34); B.add((x, 17, z), (0, 1, 0), (0, 0, 1), (-1, 0, 0), (74, r.uniform(5, 9), r.uniform(9, 15)), STONE); B.add((x - 5, 17, z + 7), (0, 1, 0), (0, 0, 1), (-1, 0, 0), (74, 1.2, 1.2), DARK)
@@ -373,15 +419,51 @@ def _blade_mesh(L, mats):
 def _drift(f, seed, amp):
     r = np.random.default_rng(seed); ph = r.uniform(0, 6.283, 3); t = np.asarray(f, float) / 24; return amp * sum(w * np.sin(2 * np.pi * q * t + p) for q, w, p in zip((.09, .17, .37), (1, .6, .25), ph)) / 1.85
 
-SHIPS = [((-520, 1650, 560), (-160, 1740, 590), 'hauler', 64), ((480, 1450, 460), (180, 1540, 480), 'thopter', 27), ((-260, 2150, 740), (90, 2220, 760), 'hauler', 96), ((-320, 1200, 390), (-80, 1280, 410), 'thopter', 23), ((280, 1980, 920), (520, 2060, 945), 'hauler', 78), ((-650, 2350, 680), (-340, 2400, 700), 'thopter', 30)]
+# V3 Living Sky Traffic: includes a colossal 132m Hero Imperial Drop-Ship descending smoothly into the main glowing Citadel hangar
+# PLUS two closer banking flapping ornithopters sweeping across the sunlit megacity canyon!
+SHIPS = [
+    # High-altitude heavy Imperial freighters & patrol craft
+    ((-520, 1650, 560), (-160, 1740, 590), 'hauler', 64, 'cruise'),
+    ((480, 1450, 460), (180, 1540, 480), 'thopter', 27, 'cruise'),
+    ((-260, 2150, 790), (110, 2240, 815), 'hauler', 92, 'cruise'),
+    ((-320, 1200, 390), (-80, 1280, 410), 'thopter', 23, 'cruise'),
+    ((280, 1980, 945), (530, 2060, 965), 'hauler', 78, 'cruise'),
+    ((-650, 2350, 680), (-340, 2400, 700), 'thopter', 30, 'cruise'),
+    # HERO DESCENDING IMPERIAL DROP-SHIP banking gracefully down toward the Citadel's glowing main hangar bay!
+    ((-380, 2060, 710), (265, 2720, 405), 'hauler', 132, 'approach'),
+    # TWO CLOSER MIDGROUND FLAPPING ORNITHOPTERS sweeping dynamically over the sunlit canyon city
+    ((-235, 810, 238), (185, 920, 274), 'thopter', 22, 'bank'),
+    ((230, 1050, 295), (-145, 1160, 326), 'thopter', 19, 'bank'),
+    # Distant high escort banking near the right Citadel shoulder
+    ((640, 2420, 820), (310, 2540, 760), 'thopter', 28, 'cruise'),
+]
 
 def ships(col):
     M = _ship_mats(); out = []; F_ = list(range(-3, 245, 4))
-    for i, (p0, p1, kind, L) in enumerate(SHIPS):
+    for i, (p0, p1, kind, L, mode) in enumerate(SHIPS):
         V, F, B = (_hauler if kind == 'hauler' else _thopter)(L, 60 + i); n = len(V); V = np.concatenate([V, np.array(B.V)]); F = np.concatenate([F, np.array(B.F) + n]); mi = np.concatenate([np.zeros(len(F) - len(B.M), int), np.array(B.M)])
         o = _mesh(f'Ship_{i}', V, F, M, col, mi, smooth_deg=30); o.rotation_mode = 'XYZ'; p0, p1 = np.array(p0, float), np.array(p1, float); yaw = math.atan2(p1[1] - p0[1], p1[0] - p0[0]); heavy = kind == 'hauler'; f = np.array(F_, float); t = (f - 1) / 239
-        P = p0 + (p1 - p0) * t[:, None]; P[:, 2] += _drift(f, 80 + i, .35 if heavy else 1.5); P[:, 1] += _drift(f, 90 + i, .4 if heavy else 1.2)
-        bank, nose, yw = _drift(f, 100 + i, math.radians(.9 if heavy else 4.5)), _drift(f, 110 + i, math.radians(.4 if heavy else 2.0)), _drift(f, 120 + i, math.radians(.4 if heavy else 1.6))
+        if mode == 'approach':
+            # Decelerating smooth descent arc toward the glowing hangar lip with realistic landing flare
+            tc = np.clip(t, 0.0, 1.0)
+            e = tc * (1.35 - 0.35 * tc)
+            P = p0 + (p1 - p0) * e[:, None]
+            P[:, 2] += 42.0 * np.sin(np.pi * tc)  # gentle gliding descent arc
+            bank = np.radians(-6.5) * np.sin(np.pi * tc) + _drift(f, 100 + i, math.radians(.6))
+            nose = np.radians(-4.0 + 7.5 * (tc ** 1.4)) + _drift(f, 110 + i, math.radians(.3))
+            yw = _drift(f, 120 + i, math.radians(.4))
+        elif mode == 'bank':
+            # Sweeping canyon patrol curve with organic banking roll
+            tc = np.clip(t, 0.0, 1.0)
+            P = p0 + (p1 - p0) * t[:, None]
+            P[:, 1] += 45.0 * np.sin(np.pi * tc)
+            P[:, 2] += 14.0 * np.sin(2.0 * np.pi * tc) + _drift(f, 80 + i, 1.8)
+            bank = np.radians(14.0 if p1[0] > p0[0] else -14.0) * np.sin(np.pi * tc) + _drift(f, 100 + i, math.radians(3.5))
+            nose = _drift(f, 110 + i, math.radians(2.2))
+            yw = np.radians(8.0 * np.cos(np.pi * tc)) + _drift(f, 120 + i, math.radians(1.6))
+        else:
+            P = p0 + (p1 - p0) * t[:, None]; P[:, 2] += _drift(f, 80 + i, .35 if heavy else 1.5); P[:, 1] += _drift(f, 90 + i, .4 if heavy else 1.2)
+            bank, nose, yw = _drift(f, 100 + i, math.radians(.9 if heavy else 4.5)), _drift(f, 110 + i, math.radians(.4 if heavy else 2.0)), _drift(f, 120 + i, math.radians(.4 if heavy else 1.6))
         for k, fr in enumerate(F_): o.location = P[k]; o.rotation_euler = (bank[k], math.radians(1.0 if heavy else 4.0) + nose[k], yaw + yw[k]); o.keyframe_insert('location', frame=fr); o.keyframe_insert('rotation_euler', frame=fr)
         _linear(o); out.append(o)
         if not heavy:                                                          # four wing pairs beating a couple of frames per cycle; the 180-degree shutter turns them into a shimmer

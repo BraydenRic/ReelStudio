@@ -92,11 +92,32 @@ def sheet(name, col, path, mat, shape, center, size, rotz, tilt, drift):
     a = Vector(center) - o.rotation_euler.to_matrix() @ Vector([size[i] / 2 for i in range(3)]); o.location = a - Vector(drift) / 2; o.keyframe_insert('location', frame=1); o.location = a + Vector(drift) / 2; o.keyframe_insert('location', frame=240); linear(o); return mark(o)
 
 def strata(col):
-    """Wind-sheared decks at separate altitudes. Thin enough that single scattering lights them for real; no emission cheat."""
-    shp = (300, 110, 34); A, B, C_ = [author_wisps(f'wisps2_{k}', shp, seed=sd, cover=cv, stretch=st) for k, sd, cv, st in (('a', 3, .56, (2.4, 6.5, 4.2)), ('b', 8, .54, (3.2, 7.5, 5.0)), ('c', 15, .66, (1.7, 5.2, 3.4)))]
-    front, veil, deck = cloud_mat('V_Stratus', .0105, .60), cloud_mat('V_Veil', .0042, .64), cloud_mat('V_HighDeck', .0030, .58)
-    for n, f, m, c, sz, rz, t, d in [('Strata_Wrap_0', A, front, (-150, 2420, 760), (2300, 620, 230), .04, (.03, -.02), (54, 0, 0)), ('Strata_Wrap_1', B, veil, (520, 2360, 930), (1900, 520, 210), -.05, (-.03, .03), (62, 0, 0)), ('Strata_Low', B, veil, (-420, 2560, 560), (2100, 560, 190), .07, (.02, .02), (44, 0, 0)),
-                                     ('Strata_Left', C_, deck, (-1900, 5200, 1180), (5200, 1700, 520), .03, (0, .015), (70, 0, 0)), ('Strata_Right', A, deck, (2500, 5600, 1050), (4600, 1500, 460), 0, (0, -.02), (70, 0, 0)), ('Strata_High', C_, deck, (400, 9000, 2550), (12500, 3800, 800), .10, (0, 0), (110, 0, 0))]: sheet(n, col, f, m, shp, c, sz, rz, t, d)
+    """V3 Hero Multi-Layer Cloudscape: real JangaFX OpenVDB cumulus-stratus banks wrapping 3D around & behind the Citadel
+    (zero straight horizontal mist ribbon!) plus one crisp high-altitude cirrus deck for upper-sky depth."""
+    shp = (300, 110, 34)
+    high_c = author_wisps('wisps2_c', shp, seed=15, cover=.66, stretch=(1.7, 5.2, 3.4))
+    h = math.radians(90)
+    # Multi-scattered sunlit JangaFX VDB clouds wrapping asymmetrically around left shoulder, rear right flank & distant horizon
+    m_hero_sun = cloud_mat('V_CloudHeroSun', .058, .66, (1.0, .965, .91), erode=.026)
+    m_wrap_soft = cloud_mat('V_CloudWrapSoft', .034, .70, (1.0, .955, .89), erode=.042)
+    m_rear_bank = cloud_mat('V_CloudRearBank', .052, .64, (1.0, .97, .92), erode=.024)
+    m_deck = cloud_mat('V_HighDeck', .0034, .58, (1.0, .98, .94))
+
+    for nm, idx, mat, cen, sz, rz, dr in [
+        # Sunlit billowing cloud mass hugging the Citadel's left shoulder & spilling behind it
+        ('Cloud_Shoulder_L', 3, m_hero_sun, (-540, 2780, 900), (1720, 880, 440), h - .18, (58, 0, 2)),
+        # Translucent broken tendrils sweeping asymmetrically across lower-mid left flank (organic, never a flat bar)
+        ('Cloud_Wrap_Front', 9, m_wrap_soft, (-130, 2470, 695), (1460, 620, 250), h + .14, (66, 0, 1)),
+        # Towering sunlit cumulus-stratus behind the Citadel's dark shaded right flank (dramatic light/dark figure-ground)
+        ('Cloud_Rear_R', 5, m_rear_bank, (980, 3960, 1080), (2480, 1240, 580), h + .22, (74, 0, 3)),
+        # Distant horizon banks rolling over the Wadi Rum mountain ridge
+        ('Cloud_Rear_L', 1, m_rear_bank, (-1920, 5150, 1190), (3550, 1580, 680), h - .12, (82, 0, 2)),
+        ('Cloud_Valley_R', 2, m_wrap_soft, (2260, 5700, 970), (3250, 1480, 540), h + .08, (78, 0, 2)),
+        # Secondary high sunlit wisp cresting above left-rear sky
+        ('Cloud_Upper_L', 7, m_wrap_soft, (-1180, 4650, 1520), (2600, 1100, 420), h - .06, (88, 0, 2)),
+    ]:
+        sheared_cloud(nm, col, idx, mat, cen, sz, rz, dr)
+    sheet('Strata_High', col, high_c, m_deck, shp, (400, 9200, 2600), (13000, 3900, 780), .10, (0, 0), (110, 0, 0))
 
 def smog(col):
     """Haze_CitadelBase and street dust: sheets that pool in the bowl and hide the bottom 350-450 m of the Citadel unevenly."""
@@ -116,8 +137,79 @@ def blowing_sand(col, amount=.80, wind=3.6):
     return _box('Haze_BlowingSand', col, m, (.8, -2.2, TERRACE_Z + .62), (19, 11.4, 1.36))
 
 def cloud_shadow(col, ray, reach=9000.0):
-    """The shot's lighting event: broken cloud shadow sliding off the Citadel. Sun-facing card, shadow rays only, so it also carves shafts into the haze."""
+    """The shot's lighting event: dramatic broken cloud shadow sweeping visibly across the megacity and Citadel flanks."""
     size = 9000; me = bpy.data.meshes.new('Cloud_Gobo'); a = size / 2; me.from_pydata([(-a, -a, 0), (a, -a, 0), (a, a, 0), (-a, a, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('Cloud_Gobo', me); col.objects.link(o); o.rotation_euler = ray.to_track_quat('-Z', 'Y').to_euler(); o.location = Vector((200, 2000, 300)) - ray * reach
-    m = bpy.data.materials.new('M_CloudGobo'); nt = m.node_tree; nt.nodes.clear(); g = G(nt); out = g.n('ShaderNodeOutputMaterial'); tr = g.n('ShaderNodeBsdfTransparent'); mp = g.n('ShaderNodeMapping'); nt.links.new(g.n('ShaderNodeTexCoord').outputs['Object'], mp.inputs['Vector']); mp.inputs['Scale'].default_value = (.00052, .0021, 1)
-    _frame_driver(mp.inputs['Location'], '3.35+frame*0.00075', 0); _frame_driver(mp.inputs['Location'], '1.20-frame*0.00035', 1); n = g.noise(mp.outputs[0], 1.0, 4, .55, .3); t = g.ramp(n, .40, .58, .34, 1.0); cc = g.n('ShaderNodeCombineColor'); [g.set(cc.inputs[i], t) for i in range(3)]; nt.links.new(cc.outputs[0], tr.inputs['Color']); nt.links.new(tr.outputs[0], out.inputs['Surface']); me.materials.append(m)
+    m = bpy.data.materials.new('M_CloudGobo'); nt = m.node_tree; nt.nodes.clear(); g = G(nt); out = g.n('ShaderNodeOutputMaterial'); tr = g.n('ShaderNodeBsdfTransparent'); mp = g.n('ShaderNodeMapping'); nt.links.new(g.n('ShaderNodeTexCoord').outputs['Object'], mp.inputs['Vector']); mp.inputs['Scale'].default_value = (.00062, .0023, 1)
+    _frame_driver(mp.inputs['Location'], '3.25+frame*0.00145', 0); _frame_driver(mp.inputs['Location'], '1.20-frame*0.00055', 1); n = g.noise(mp.outputs[0], 1.0, 4, .56, .35); t = g.ramp(n, .38, .56, .22, 1.0); cc = g.n('ShaderNodeCombineColor'); [g.set(cc.inputs[i], t) for i in range(3)]; nt.links.new(cc.outputs[0], tr.inputs['Color']); nt.links.new(tr.outputs[0], out.inputs['Surface']); me.materials.append(m)
     o.visible_camera = o.visible_diffuse = o.visible_glossy = o.visible_transmission = o.visible_volume_scatter = False; return mark(o)
+
+
+def sand_motes(col, count=2200, seed=91):
+    """Backlit wind-driven quartz sand sparks skimming across the terrace parapet; 180-deg shutter turns them into real dust streaks."""
+    rng = np.random.default_rng(seed)
+    pts = np.stack([
+        rng.uniform(-5.8, 5.8, count),
+        rng.uniform(-5.4, 2.8, count),
+        TERRACE_Z + 0.05 + (rng.random(count) ** 1.8) * 1.65,
+    ], axis=1)
+    spd = rng.uniform(4.8, 7.6, count).astype(np.float32)
+    rad = rng.uniform(0.0016, 0.0038, count).astype(np.float32)
+    phs = rng.uniform(0.0, 6.283, count).astype(np.float32)
+
+    me = bpy.data.meshes.new('Sand_Motes')
+    me.from_pydata(pts.tolist(), [], [])
+    for aname, vals in (('mote_spd', spd), ('mote_rad', rad), ('mote_phs', phs)):
+        at = me.attributes.new(aname, 'FLOAT', 'POINT')
+        at.data.foreach_set('value', vals)
+    ob = bpy.data.objects.new('Sand_Motes', me)
+    col.objects.link(ob)
+
+    mat = bpy.data.materials.new('M_SandMote')
+    b = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value = (.64, .48, .31, 1.0)
+    b.inputs['Roughness'].default_value = .58
+    b.inputs['Specular IOR Level'].default_value = .55
+    b.inputs['Subsurface Weight'].default_value = .25
+
+    # Low-poly grain mesh prototype (tetrahedron — invisible individually, crisp sparkling streak under motion blur)
+    gme = bpy.data.meshes.new('Sand_Mote_Grain')
+    gme.from_pydata([(0, 0, 1), (.94, 0, -.33), (-.47, .82, -.33), (-.47, -.82, -.33)], [], [(0, 1, 2), (0, 2, 3), (0, 3, 1), (1, 3, 2)])
+    gme.materials.append(mat)
+    gob = bpy.data.objects.new('Sand_Mote_Grain', gme)
+    col.objects.link(gob)
+    gob.location = (0, 0, TERRACE_Z - 50)
+    gob.hide_render = True
+    mark(gob)
+
+    ng = bpy.data.node_groups.new('GN_SandMotes', 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    g = G(ng); L = ng.links.new
+    gi, go = g.n('NodeGroupInput'), g.n('NodeGroupOutput')
+    def nat(nm):
+        x = g.n('GeometryNodeInputNamedAttribute', data_type='FLOAT')
+        x.inputs['Name'].default_value = nm
+        return x.outputs['Attribute']
+    tm = g.n('GeometryNodeInputSceneTime').outputs['Seconds']
+    pos = g.n('GeometryNodeInputPosition').outputs[0]
+    px, py, pz = g.xyz(pos)
+    # Seamless wrap across [-5.8, +5.8] wind corridor along +X + subtle downwind gust wave in Z/Y
+    span = 11.6
+    x_adv = g.add(g.sub(px, -5.8), g.mul(tm, nat('mote_spd')))
+    x_wrap = g.add(g.math('MODULO', x_adv, span), -5.8)
+    z_wave = g.mul(g.math('SINE', g.add(g.mul(tm, 3.2), nat('mote_phs'))), 0.045)
+    y_wave = g.mul(g.math('COSINE', g.add(g.mul(tm, 2.1), nat('mote_phs'))), 0.035)
+    sp = g.n('GeometryNodeSetPosition')
+    L(gi.outputs[0], sp.inputs['Geometry'])
+    L(g.vec(x_wrap, g.add(py, y_wave), g.add(pz, z_wave)), sp.inputs['Position'])
+
+    oi = g.n('GeometryNodeObjectInfo'); oi.inputs['Object'].default_value = gob
+    iop = g.n('GeometryNodeInstanceOnPoints')
+    L(sp.outputs[0], iop.inputs['Points'])
+    L(oi.outputs['Geometry'], iop.inputs['Instance'])
+    L(g.vec(nat('mote_rad'), nat('mote_rad'), nat('mote_rad')), iop.inputs['Scale'])
+    L(iop.outputs[0], go.inputs[0])
+
+    md = ob.modifiers.new('SandStream', 'NODES'); md.node_group = ng
+    ob.visible_shadow = False  # Tiny grains shouldn't speckle shadow maps
+    return mark(ob)

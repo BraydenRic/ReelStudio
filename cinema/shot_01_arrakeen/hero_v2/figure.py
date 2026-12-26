@@ -207,9 +207,17 @@ def _boot(col, xy, deg, knee):
     v, f = _fuse('boot', [_capsule((0, -.055, .050), (0, -.020, .056), .040, .046), _capsule((0, -.02, .058), (0, .105, .046), .046, .046), _capsule((-.012, .10, .042), (-.004, .172, .036), .040, .033), _capsule((.014, .10, .040), (.010, .160, .036), .036, .030), _capsule((0, -.030, .07), (0, -.022, .16), .049, .054), _capsule((0, -.022, .16), top, .054, .073)], col, .0075, 5, .020)
     y = np.linspace(-.105, .222, 22); wd = np.interp(y, [-.105, -.06, .02, .10, .16, .222], [.046, .048, .043, .054, .052, .046]); n = 26; th = np.linspace(0, 2 * np.pi, n, endpoint=False); S = []
     for z, q in ((0, .97), (.010, 1.0), (.026, 1.0), (.030, .94)): S.append(np.stack([np.interp(np.sin(th) * .152 + .056, y, wd) * np.sign(np.cos(th)) * np.abs(np.cos(th)) ** .55 * q, np.sin(th) * .152 * q + .056, np.full(n, z)], 1))
-    sole = (np.concatenate(S), _grid(4, n, wrap=True)); wraps = []
-    for z in (.135, .205, .275): c = np.array([top[0], top[1]]) * (z - .16) / .175 if z > .16 else np.array([0, -.022]); r = np.interp(z, [.12, .16, .335], [.058, .060, .078]); t = np.linspace(0, 2 * np.pi, 28, endpoint=False); ring = [np.stack([c[0] + np.cos(t) * (r + o), c[1] + (np.sin(t) * (r + o)) - (.022 if z > .16 else 0) * (1 - (z - .16) / .175 if z > .16 else 0), z + h + .010 * np.sin(t + z * 40)], 1) for o, h in ((-.006, -.013), (.004, -.012), (.004, .012), (-.006, .013))]; wraps.append((np.concatenate(ring), _grid(4, 28, wrap=True)))
-    return (_place_pts(v, xy, deg), f), [(_place_pts(a, xy, deg), b) for a, b in [sole] + wraps]
+    sole = (np.concatenate(S), _grid(4, n, wrap=True))
+    # Continuous helical cloth puttee winding organically up the shin (kills V2's 3 stacked rubber rings!)
+    nt = 132; t = np.linspace(0, 5.5 * 2 * np.pi, nt); u = np.linspace(0, 1, nt); zz = 0.112 + u * 0.205
+    cx = np.where(zz > .16, top[0] * (zz - .16) / .175, 0.0)
+    cy = np.where(zz > .16, top[1] * (zz - .16) / .175 - .022 * (1 - (zz - .16) / .175), -.022)
+    rad = np.interp(zz, [.112, .16, .335], [.055, .058, .076]) + .0025 * np.sin(t * 2.3 + u * 9.0)
+    strip = []
+    for o, h in ((-.003, -.016), (.0038, -.014), (.0042, .014), (-.003, .016)):
+        strip.append(np.stack([cx + np.cos(t) * (rad + o), cy + np.sin(t) * (rad + o), zz + h + .0035 * np.sin(t * 1.7)], 1))
+    puttee = (np.concatenate(strip), _grid(4, nt, wrap=False))
+    return (_place_pts(v, xy, deg), f), [(_place_pts(a, xy, deg), b) for a, b in (sole, puttee)]
 def _hand(col, wr, el, side):
     """Relaxed glove: palm, four curled fingers, thumb. Two pixels per finger at hero distance, but it kills the stump."""
     wr, el = np.array(wr), np.array(el); d = wr - el; d /= np.linalg.norm(d); d = d * .6 + np.array([0, -.05, -.62]); d /= np.linalg.norm(d); x = np.cross(d, [side, 0, 0]); x /= np.linalg.norm(x); nrm = np.cross(d, x); p = [_capsule(wr - d * .02, wr + d * .055, .030, .034)]
@@ -263,7 +271,7 @@ def _gear(bvh, col, M):
         sh, el, wr = J['sh' + sd], J['el' + sd], J['wr' + sd]; e, w = np.array(el), np.array(wr); G['linen'].append(_tube([sh, el, e + (w - e) * .62], [.058, .057, .055, .056, .053, .043], 36, 110, .0080, (34, 2.0), 31 + q))
         G['strap'].append(_tube([e + (w - e) * .52, e + (w - e) * .98], [.043, .046, .042, .038, .039], 28, 26, .0018, (90, 3), 5)); G['strap'] += [_tube([e + (w - e) * (k - .025), e + (w - e) * (k + .025)], [.0475, .0475], 24, 3) for k in (.62, .84)]; G['leather'].append(_hand(col, wr, el, q))
         hp, kn, an = np.array(J['hip' + sd]), np.array(J['knee' + sd]), np.array(J['ank' + sd]); t = kn + (an - kn) * .52; G['trouser'].append(_tube([hp, (hp + kn) / 2, kn, t], [.082, .084, .083, .079, .076, .079, .087, .092, .080, .066], 44, 170, .0100, (24, 1.9), 51 + q))
-        boot, rest = _boot(col, *FOOT[sd], kn); G['boot'].append(boot); G['sole'].append(rest[0]); G['strap'] += rest[1:]
+        boot, rest = _boot(col, *FOOT[sd], kn); G['boot'].append(boot); G['sole'].append(rest[0]); G['wrap'] += rest[1:]
     return G
 
 def place(out_dir=FIG_CACHE, col=None, loc=FIG_LOC, rot=FIG_ROT, quality='local'):
@@ -273,8 +281,10 @@ def place(out_dir=FIG_CACHE, col=None, loc=FIG_LOC, rot=FIG_ROT, quality='local'
         for x in ('.npz', '.pc2'):
             if not os.path.isfile(f'{out_dir}/{n}{x}'): raise FileNotFoundError(f'{out_dir}/{n}{x} missing: run  blender -b --factory-startup -P figure.py -- --bake')
     root = bpy.data.objects.new('Hero_Figure', None); col.objects.link(root); root.location = loc; root.rotation_euler = (0, 0, rot); parts = []
-    for i, f in enumerate(range(-11, 262, 13)):                            # standing people sway: +-0.2 deg about the soles, about a pixel at the hood
-        root.rotation_euler = (math.radians(.16 * math.sin(i * 1.31 + .4)), math.radians(.20 * math.sin(i * .93 + 2.0)), rot); root.keyframe_insert('rotation_euler', frame=f)
+    for i, f in enumerate(range(-11, 262, 13)):                            # natural breathing sway + subtle 3.5-deg gaze turn tracking the descending drop-ship
+        prog = max(0.0, min(1.0, (f - 1) / 239.0))
+        turn = math.radians(-3.5 * (prog * prog * (3.0 - 2.0 * prog)))
+        root.rotation_euler = (math.radians(.22 * math.sin(i * 1.31 + .4)), math.radians(.26 * math.sin(i * .93 + 2.0)), rot + turn); root.keyframe_insert('rotation_euler', frame=f)
     cloak = _fabric('Fig_Hessian_Cloak', 'hessian_380', (.058, .038, .025), .42, bleach=.0, translucent=.13, dust_reach=.26); hood = _fabric('Fig_Hessian_Hood', 'hessian_380', (.084, .056, .036), .38, bleach=.30, translucent=.10, dust_reach=.16); tunic = _fabric('Fig_Linen_Tunic', 'rough_linen', (.170, .120, .077), .50, sheen=.5, translucent=.16, slub=.18)
     sash = _fabric('Fig_Linen_Sash', 'rough_linen', (.050, .030, .020), .30, sheen=.35, translucent=.04, dust_reach=.06)
     M = dict(leather=_leather('Fig_Leather_Pack', (.070, .046, .031)), strap=_leather('Fig_Leather_Strap', (.095, .054, .032), .35, dust=.38), metal=_leather('Fig_Metal', (.085, .070, .052), .4, (.38, .65), .62, .7), rubber=_leather('Fig_Rubber', (.040, .034, .029), .3, (.5, .8), .40), boot=_leather('Fig_Leather_Boot', (.080, .052, .034), .45, dust=.80), sole=_leather('Fig_Sole', (.045, .036, .028), .4, dust=.85),

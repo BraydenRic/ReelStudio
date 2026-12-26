@@ -34,7 +34,7 @@ def main():
     for i, o in enumerate(P): o.location = (i * 90, -4000, -900)                                       # originals stay renderable for the wireframe pass but far outside every lens
     cliffs.walls(C[LAYERS[2]], a.quality); cliffs.basin(C[LAYERS[2]], mineral('Basin_Ground', 'coast_sand_02', (.37, .262, .165), 26, coords='world', hue=.3, detail=('Ground096B', 190, .5), macro=(.004, .3), bump=.2)); cliffs.horizon(C[LAYERS[2]], a.quality); step('canyon')
     citadel.citadel(C[LAYERS[5]], a.quality); citadel.ships(C[LAYERS[5]]); step('citadel')
-    if not a.no_vol: A = C[LAYERS[7]]; atmos.height_fog(A); atmos.strata(A); atmos.smog(A); atmos.blowing_sand(A); atmos.cloud_shadow(A, ray); step('air')
+    if not a.no_vol: A = C[LAYERS[7]]; atmos.height_fog(A); atmos.strata(A); atmos.smog(A); atmos.blowing_sand(A); atmos.sand_motes(A); atmos.cloud_shadow(A, ray); step('air')
     for n in ('LG_Sun', 'LG_Sky', 'LG_Interiors', 'LG_Air'): s.view_layers[0].lightgroups.add(name=n)
     sun.lightgroup = 'LG_Sun'; s.world.lightgroup = 'LG_Sky'
     for k in (3, 4, 5):

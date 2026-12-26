@@ -78,33 +78,51 @@ def synth_5stems(duration: float, seed: int = 2026) -> dict[str, np.ndarray]:
     g_r = butter_band(rng.standard_normal(n), 1900, 6500) * grit_env * flutter_r
     stem3 = np.stack([g_l, g_r], axis=1) * 0.11
 
-    # Stem 4: Distant Heavy Imperial Ship Air-Displacement Rumble (75-240 Hz, pans L->R slowly)
-    ship_env = np.sin(np.pi * np.clip((prog - 0.12) / 0.88, 0.0, 1.0)) ** 1.2
-    pan = np.clip(0.35 + 0.38 * prog, 0.2, 0.8)
-    rumble_raw = butter_band(rng.standard_normal(n), 65, 220) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.2 * t))
-    rumble_tone = 0.35 * np.sin(2 * np.pi * 87.3 * t + 0.3 * np.sin(2 * np.pi * 0.4 * t))
+    # Stem 4: Heavy Descending Drop-Ship Turbine Swell + Midground Ornithopter Wing-Buzz Doppler (65-520 Hz)
+    ship_env = np.sin(np.pi * np.clip((prog - 0.10) / 0.90, 0.0, 1.0)) ** 1.15
+    pan = np.clip(0.32 + 0.42 * prog, 0.18, 0.82)
+    rumble_raw = butter_band(rng.standard_normal(n), 58, 230) * (0.72 + 0.28 * np.sin(2 * np.pi * 4.8 * t))
+    # Pitch gently descends as the 132m Imperial drop-ship flares toward the Citadel hangar
+    f_turb = 92.0 - 11.0 * prog
+    turb_phase = 2 * np.pi * np.cumsum(f_turb) / SR
+    rumble_tone = 0.42 * np.sin(turb_phase + 0.25 * np.sin(2 * np.pi * 0.42 * t))
+    # Subtle dragonfly ornithopter wing-shimmer pass (t=28%..62%, panning L->R across the canyon)
+    thop_env = np.exp(-0.5 * ((prog - 0.45) / 0.13) ** 2)
+    thop_mod = 0.5 + 0.5 * np.sin(2 * np.pi * 24.5 * t)
+    thop_sig = butter_band(rng.standard_normal(n), 180, 560) * thop_mod * thop_env * 0.45
+    thop_pan = np.clip(0.20 + 0.65 * np.clip((prog - 0.25) / 0.42, 0.0, 1.0), 0.15, 0.85)
     ship_mono = (rumble_raw * 2.4 + rumble_tone) * ship_env
-    stem4 = np.stack([ship_mono * (1.0 - pan), ship_mono * pan], axis=1) * 0.24
+    stem4 = np.stack([
+        ship_mono * (1.0 - pan) + thop_sig * (1.0 - thop_pan),
+        ship_mono * pan + thop_sig * thop_pan,
+    ], axis=1) * 0.25
 
-    # Stem 5: Restrained Dune Brass-Formant Swell (130-460 Hz, peaks as cloud shadow clears Citadel)
-    swell_env = np.exp(-0.5 * ((prog - 0.72) / 0.28) ** 2) * np.clip(prog / 0.25, 0.0, 1.0)
-    b1 = 130.81  # C3
-    b2 = 174.61  # F3 (open monumental fifth/fourth above F1)
-    b3 = 261.63  # C4
+    # Stem 5: Theatrical Dune Brass-Formant Choir Swell w/ Canyon Reverb Delay Taps (110-540 Hz)
+    swell_env = np.exp(-0.5 * ((prog - 0.72) / 0.28) ** 2) * np.clip(prog / 0.22, 0.0, 1.0)
+    b1, b2, b3, b4 = 130.81, 174.61, 261.63, 349.23  # C3, F3, C4, F4 (open monumental fifth/octave)
+    vib = 1.0 + 0.0022 * np.sin(2 * np.pi * 0.35 * t)
     brass_l = (
-        0.55 * np.tanh(1.6 * np.sin(2 * np.pi * b1 * t))
-        + 0.38 * np.tanh(1.5 * np.sin(2 * np.pi * b2 * t + 0.2))
-        + 0.18 * np.sin(2 * np.pi * b3 * t + 0.6)
+        0.54 * np.tanh(1.85 * np.sin(2 * np.pi * b1 * vib * t))
+        + 0.36 * np.tanh(1.65 * np.sin(2 * np.pi * b2 * t + 0.2))
+        + 0.20 * np.tanh(1.35 * np.sin(2 * np.pi * b3 * t + 0.6))
+        + 0.09 * np.sin(2 * np.pi * b4 * t + 1.1)
     )
     brass_r = (
-        0.55 * np.tanh(1.6 * np.sin(2 * np.pi * (b1 * 1.003) * t + 0.5))
-        + 0.38 * np.tanh(1.5 * np.sin(2 * np.pi * (b2 * 0.997) * t + 0.9))
-        + 0.18 * np.sin(2 * np.pi * (b3 * 1.002) * t + 1.2)
+        0.54 * np.tanh(1.85 * np.sin(2 * np.pi * (b1 * 1.0032) * vib * t + 0.5))
+        + 0.36 * np.tanh(1.65 * np.sin(2 * np.pi * (b2 * 0.9968) * t + 0.9))
+        + 0.20 * np.tanh(1.35 * np.sin(2 * np.pi * (b3 * 1.0024) * t + 1.2))
+        + 0.09 * np.sin(2 * np.pi * (b4 * 0.998) * t + 1.7)
     )
-    stem5 = np.stack([
-        butter_band(brass_l, 110, 460) * swell_env,
-        butter_band(brass_r, 110, 460) * swell_env,
-    ], axis=1) * 0.16
+    bl = butter_band(brass_l, 105, 520) * swell_env
+    br = butter_band(brass_r, 105, 520) * swell_env
+    # Wide canyon echo taps (180ms & 340ms cross-feed for epic theatrical space)
+    d1, d2 = int(0.18 * SR), int(0.34 * SR)
+    if n > d2 + 10:
+        bl_wet = bl.copy(); br_wet = br.copy()
+        bl_wet[d1:] += 0.24 * br[:-d1]; br_wet[d1:] += 0.24 * bl[:-d1]
+        bl_wet[d2:] += 0.14 * bl[:-d2]; br_wet[d2:] += 0.14 * br[:-d2]
+        bl, br = bl_wet, br_wet
+    stem5 = np.stack([bl, br], axis=1) * 0.17
 
     return {
         "sub_bass": stem1,
@@ -276,13 +294,18 @@ def build_worldbuild_audio(cues_json: Path, out_wav: Path) -> dict:
                 set_ramp(g_wind, t_s, 1.0, 0.22)
                 set_ramp(g_brass, t_s, 0.62, 0.30)
         elif ev == "final_reveal_drop":
-            add_whoosh(t_s, dur_s=0.48, amp=0.20)
-            add_lock_pulse(t_s, amp=0.40, f_start=125.0, f_end=34.0, dur_s=0.38)
-            set_ramp(g_wind, t_s, 1.0, 0.16)
-            set_ramp(g_grit, t_s, 0.80, 0.16)
-            set_ramp(g_sub, t_s, 1.0, 0.16)
-            set_ramp(g_ship, t_s, 1.0, 0.20)
-            set_ramp(g_brass, t_s, 1.0, 0.26)
+            # Theatrical 140ms silence vacuum immediately before the final climax drop!
+            vac_i0 = max(0, int(round((t_s - 0.14) * SR)))
+            vac_i1 = max(vac_i0 + 1, min(n, int(round(t_s * SR))))
+            for arr in (g_wind, g_grit, g_sub, g_ship, g_brass):
+                arr[vac_i0:vac_i1] *= np.linspace(0.35, 0.04, vac_i1 - vac_i0)
+            add_whoosh(t_s, dur_s=0.42, amp=0.22)
+            add_lock_pulse(t_s, amp=0.44, f_start=128.0, f_end=32.0, dur_s=0.42)
+            set_ramp(g_wind, t_s, 1.0, 0.14)
+            set_ramp(g_grit, t_s, 0.80, 0.14)
+            set_ramp(g_sub, t_s, 1.0, 0.14)
+            set_ramp(g_ship, t_s, 1.0, 0.18)
+            set_ramp(g_brass, t_s, 1.0, 0.22)
 
     mix = (
         stems["desert_wind"] * g_wind[:, None]

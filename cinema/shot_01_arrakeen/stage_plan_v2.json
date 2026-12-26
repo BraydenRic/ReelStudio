@@ -2,7 +2,7 @@
   "hook_sec": 1.5,
   "hook_frame_start": 196,
   "hook_title": "CITY OF 20 MILLION",
-  "hook_subtitle": "fan-made · 100% real Blender 3D",
+  "hook_subtitle": "476M polygons · 100% real Blender 3D",
   "transition_frames": 10,
   "managed_collections": [
     "01_Rampart_Figure",
@@ -26,12 +26,13 @@
       "frame_end": 34,
       "transition": "wipe",
       "use_wireframe_shader": true,
+      "poly_range": [2.4, 15.2],
       "samples": 24
     },
     {
       "dir": "02_canyon_scans",
       "title": "TERRACE & WADI RUM CLIFFS",
-      "subtitle": "scanned masonry, 1,500+ pebbles & real desert geology",
+      "subtitle": "scanned masonry, 2,000+ pebbles & real desert geology",
       "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
       "play_start": 35,
       "play_end": 62,
@@ -39,6 +40,7 @@
       "frame_end": 62,
       "transition": "wipe",
       "use_clay": true,
+      "poly_range": [15.2, 15.2],
       "samples": 24
     },
     {
@@ -52,13 +54,14 @@
       "frame_end": 124,
       "transition": "wipe",
       "use_clay": true,
+      "poly_range": [15.2, 472.5],
       "samples": 24,
       "city_build_factor": 66.0
     },
     {
       "dir": "04_citadel",
       "title": "1.36 KM CITADEL & FLEET",
-      "subtitle": "multi-tiered monolithic fortress & drifting barges",
+      "subtitle": "multi-tiered fortress, descending drop-ship & thopters",
       "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
       "play_start": 125,
       "play_end": 152,
@@ -66,6 +69,7 @@
       "frame_end": 152,
       "transition": "wipe",
       "use_clay": true,
+      "poly_range": [472.5, 476.2],
       "samples": 24
     },
     {
@@ -79,6 +83,7 @@
       "frame_end": 182,
       "transition": "fade",
       "hide_atmosphere": true,
+      "poly_range": [476.2, 476.2],
       "macro_zoom": {
         "cx": 0.36,
         "cy": 0.72,
@@ -88,14 +93,15 @@
     },
     {
       "dir": "06_atmosphere",
-      "title": "VOLUMETRIC AIR & SAND",
-      "subtitle": "blowing foreground dust, valley smog & sun shafts",
+      "title": "VOLUMETRIC CLOUDS & SAND",
+      "subtitle": "OpenVDB cloud banks, blowing sand sparks & sun shafts",
       "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships", "06_Atmosphere_Volumes_Clouds"],
       "play_start": 183,
       "play_end": 212,
       "frame_start": 173,
       "frame_end": 212,
       "transition": "split_wipe",
+      "poly_range": [476.2, 476.2],
       "samples": 64
     },
     {
@@ -103,6 +109,7 @@
       "title": "FINAL IMAX FILM GRADE",
       "subtitle": "AgX contrast, warm halation, grain & 5-stem mix",
       "use_hero_final": true,
+      "poly_range": [476.2, 476.2],
       "play_start": 213,
       "play_end": 240,
       "frame_start": 1,

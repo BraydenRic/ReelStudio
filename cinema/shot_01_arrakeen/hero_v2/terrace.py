@@ -63,10 +63,10 @@ def sand_h(x, y):
     F = floor_h(x, y); pts = np.array([f[:2] for f in footprints()]); d = np.full(x.shape, 9.0)
     for (ax, ay), (bx, by) in zip(pts[:-1], pts[1:]): q = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); d = np.minimum(d, np.hypot(x - ax - q * (bx - ax), y - ay - q * (by - ay)))
     h = np.maximum(h, F - .012 + .070 * np.exp(-((d + .16 * fbm(P, 1.3, 3, 41)) / .46) ** 2))                                               # a drift lies along the line the figure walked, deep enough to hold a trail; prints on bare paving look like dropped soles
-    deep = smooth(.004, .060, h - F); bank = smooth(.035, .13, h - F)                                                                      # ripples need depth of loose sand: on a thin film they read as corduroy
+    deep = smooth(.004, .060, h - F); bank = smooth(.012, .085, h - F)                                                                      # ripples & fine grit stay crisp even in foreground shadow
     # aeolian ripples: ~10 cm, asymmetric, forking; crests stand across the wind and fade in and out
     lam = .092 * (1 + .16 * fbm(P, .45, 2, 35)); ph = (x + .16 * y + .30 * fbm(P, .62, 3, 31) + .070 * fbm(P, 2.4, 3, 32) + .018 * fbm(P, 7.0, 2, 36)) / lam * 2 * np.pi
-    rip = (np.sin(ph) + .30 * np.sin(2 * ph + 1.0)) * .0030 * smooth(-.25, .55, fbm(P, .50, 3, 33)) * (.25 + 1.0 * smooth(-.35, .5, fbm(P, 1.6, 3, 34))) + .0045 * fbm(P, 3.2, 4, 37); h += rip * bank
+    rip = (np.sin(ph) + .30 * np.sin(2 * ph + 1.0)) * .0038 * smooth(-.25, .55, fbm(P, .50, 3, 33)) * (.30 + 1.0 * smooth(-.35, .5, fbm(P, 1.6, 3, 34))) + .0058 * fbm(P, 3.6, 4, 37); h += rip * bank
     dent = np.zeros_like(h); rim = np.zeros_like(h)
     for fx, fy, fa, side in footprints():
         c, s = math.cos(fa), math.sin(fa); dx, dy = x - fx, y - fy; a = dx * c + dy * s; b = -dx * s + dy * c; wid = .050 * (1 - .28 * np.exp(-((a + .02) / .045) ** 2)) + .008 * (a > 0); e = (a / .145) ** 2 + (b / wid) ** 2; dent = np.maximum(dent, smooth(1.35, .55, e) * (1 - .25 * smooth(-.02, .04, a) * smooth(.10, .03, a))); rim = np.maximum(rim, np.exp(-((e - 1.7) / .55) ** 2))
@@ -175,7 +175,14 @@ def build(col, quality='local'):
     q = QUALITY[quality]; rng = random.Random(5); T = TERRACE_Z
     M_par = concrete_mat('Terrace_Parapet'); M_blk = concrete_mat("Terrace_Blocks", 2.2, (.290, .250, .203), .62, .7)
     M_floor = mineral('Terrace_Paving', 'Concrete012', (.345, .275, .200), 2.9, hue=.35, contrast=1.15, detail=('coast_sand_02', 1.7, .45), macro=(.7, .34), stain=(.55, .9, (.52, .42, .33)), ao=(.10, .85), nor=.9, bump=.010, tweak=_attr_dust('film'))
-    M_sand = mineral('Terrace_Sand', 'coast_sand_02', SAND, 1.35, coords='world', hue=.30, contrast=.8, macro=(.8, .16), ao=(.05, .35), bump=.0075, rough=(.90, 1.0), cavity_tint=(.66, .54, .42), spec=.12)
+    def _sand_grit(g, c, rg, x):
+        # Fine 5-12mm quartz & pebble grain contrast so shadowed foreground sand at f=1 never looks smooth!
+        gr = g.noise(x['pos'], 48.0, 7, .74)
+        c = g.mix(1.0, c, g.mix(g.ramp(gr, .28, .72), (.78, .75, .71, 1), (1.22, 1.18, 1.12, 1)), 'MULTIPLY')
+        v = g.n('ShaderNodeTexVoronoi', feature='F1'); g.nt.links.new(x['pos'], v.inputs['Vector']); v.inputs['Scale'].default_value = 140.0
+        sparkle = g.ramp(v.outputs['Distance'], .08, .22, 1.0, 0.0)
+        return c, g.mixf(g.mul(sparkle, .35), rg, .42)
+    M_sand = mineral('Terrace_Sand', 'coast_sand_02', SAND, 1.25, coords='world', hue=.32, contrast=.92, detail=('Ground096B', .38, .34), macro=(.75, .20), ao=(.06, .45), bump=.016, disp=(.013, .5), rough=(.88, .99), cavity_tint=(.58, .46, .35), spec=.16, tweak=_sand_grit)
     # ---- parapet: mortar core first, so an open joint shows recessed mortar instead of a black slit
     mb = MB(); hu = 15.0
     cx, cy = W(0, 0); core = cast_block('Parapet_Core', (2 * hu, WALL_T - .34, WALL_H - .16), [M_blk], col, (cx, cy, T + (WALL_H - .16) / 2 - .02), PAR_A, .06, 0, seed=50)
@@ -193,7 +200,7 @@ def build(col, quality='local'):
     c = q['floor_cell'] * .7; xs, ys = np.arange(-8.0, 8.5, c), np.arange(-8.2, 4.6, c); X, Y = np.meshgrid(xs, ys, indexing='ij'); fx, fy = X.ravel(), Y.ravel(); F = np.empty(fx.size); Sd = np.empty(fx.size); D = np.empty(fx.size)
     for a in range(0, fx.size, 200000): sl = slice(a, a + 200000); F[sl] = floor_h(fx[sl], fy[sl]); Sd[sl], D[sl] = sand_h(fx[sl], fy[sl])      # chunked: vectorised fbm over 1M points would peak past the RAM budget
     vis = in_view(fx, fy) & (local(fx, fy)[1] < .3); film = smooth(-.050, .004, Sd - F) * (1 - .8 * D * (Sd - F < .02))
-    _field('Paving', M_floor, col, X, Y, F, vis & (Sd - F < .03), dict(film=film)); _field('Sand', M_sand, col, X, Y, Sd, vis & (Sd - F > -.012), {})
+    _field('Paving', M_floor, col, X, Y, F, vis & (Sd - F < .03), dict(film=film)); sand_ob = _field('Sand', M_sand, col, X, Y, Sd, vis & (Sd - F > -.012), {}); dice(sand_ob, q)
     top = _sampler(xs, ys, np.maximum(F, Sd).reshape(X.shape)); dep = _sampler(xs, ys, (Sd - F).reshape(X.shape))
     far = MB(); far.quad((-40, -40, T - 1.35), (40, -40, T - 1.35), (40, 3.4, T - 1.35), (-40, 3.4, T - 1.35)); far.quad((-40, -40, T - .06), (-7.9, -40, T - .06), (-7.9, 4.5, T - .06), (-40, 4.5, T - .06)); far.quad((5.5, -5, T - .10), (40, -5, T - .10), (40, -2, T - .10), (5.5, -2, T - .10)); far.build('Terrace_Apron', [M_sand], col)     # bounce card outside the frame
     mass = MB(); a = 13.0
@@ -239,13 +246,24 @@ def relay(col, top):
     """A dead perimeter relay by the pier: human-scale, half buried, slowly being sandblasted. Gives the eye millimetre detail beside a kilometre."""
     T = TERRACE_Z; M_cable = flat('Relay_Cable', (.028, .023, .019), .75); M_rag = mineral('Relay_Rag', 'hessian_380', (.20, .115, .062), .45, hue=.2, macro=(3.0, .35), bump=.002, nor=1.0)
     x, y = W(2.12, -WALL_T / 2 - .33); z = T + float(top(np.array(x), np.array(y)))
+    M_iron = flat('Relay_RustIron', (.095, .072, .054), .78, metallic=.55)
+    M_led = flat('Relay_StatusLED', (.08, .03, .01), .4, emit=(1.0, .42, .06), strength=7.5)
     for key, dx, dy, rz, s in (('utility_box_01', 0, 0, math.pi + PAR_A + .06, .88),):
-        me = next(iter(assets.scan(key).values())); assets.weathered(me, sat=.16, tint=(.86, .72, .55), dark=.62, dust=.30); assets.put('Relay_Box', me, col, (x + dx, y + dy, z - .16), (.03, -.045, rz), s)
+        me = next(iter(assets.scan(key).values())); assets.weathered(me, sat=.12, tint=(.84, .68, .50), dark=.46, dust=.68); assets.put('Relay_Box', me, col, (x + dx, y + dy, z - .22), (.04, -.055, rz), s)
+    # Armored sun-hood, concrete mounting plinth & weathered shroud so Relay_Box reads as an Arrakeen telemetry station, not a plain steel cabinet
+    cast_block('Relay_Plinth', (.78, .66, .42), [concrete_mat('Relay_Plinth_Conc', 1.6, (.28, .24, .19), .7, .8)], col, (x, y, z - .10), PAR_A + .05, .03, 4, seed=812)
+    worn_block('Relay_SunHood', (.68, .56, .08), [M_iron], col, (x - .04, y + .02, z + .88), PAR_A + .06, .025, (.005, .015), .03, .004, seed=813)
     pipes = assets.scan('modular_industrial_pipes_01', 'pipe0[1235]$'); [assets.weathered(m, sat=.35, tint=(.90, .72, .52), dark=.8, dust=.45) for m in pipes.values()]
     for m in pipes.values(): assets.center(m)
     P = {k[-6:]: m for k, m in pipes.items()}; mx, my = W(1.52, -WALL_T / 2 - .16)
     assets.put('Relay_Mast', P['pipe02'], col, (mx, my, z - .10), (.02, .035, .4), (.62, .62, 1.12)); assets.put('Relay_Mast_Upper', P['pipe01'], col, (mx + .075, my - .04, z + 2.06), (.02, .035, 1.0), (.42, .42, 1.05))
     sl = next(iter(assets.scan('portable_searchlight').values())); assets.weathered(sl, sat=.2, tint=(.85, .7, .52), dark=.6, dust=.4); assets.put('Relay_Sensor', sl, col, (mx + .11, my - .06, z + 3.02), (.15, 0, 2.5), 1.35)
+    # Tiny pulsing warm-amber status beacon on the mast sensor
+    led = worn_block('Relay_BeaconLED', (.028, .028, .032), [M_led], col, (mx + .14, my - .11, z + 3.16), PAR_A, .01, (.003, .005), 0.0, 0.0, seed=814)
+    lsock = next(n for n in M_led.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength']
+    for fr in range(0, 250, 36):
+        for df, val in ((0, 0.4), (3, 9.5), (10, 1.2), (16, 0.3)):
+            lsock.default_value = val; lsock.keyframe_insert('default_value', frame=fr + df)
     lx, ly = W(2.85, -WALL_T / 2 - .10); assets.put('Relay_Pipe_Low', P['pipe02'], col, (lx, ly, z + .10), (0, math.pi / 2, PAR_A), (.45, .45, .95))
     cz = lambda a, b, h=.0: T + float(top(np.array(a), np.array(b))) + h
     cable('Relay_Cable_0', col, M_cable, [(mx + .02, my - .05, z + 1.75), (mx + .22, my - .16, z + 1.25), (x - .12, y - .10, z + .84)], .011); cable('Relay_Cable_1', col, M_cable, [(mx + .05, my - .05, z + 2.02), (mx + .34, my - .10, z + 1.42), (x + .06, y - .06, z + .83)], .008)

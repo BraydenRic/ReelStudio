@@ -686,36 +686,36 @@ def run_in_blender(args: argparse.Namespace) -> None:
 
         ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
         ao.samples = 4
-        ao.inputs["Distance"].default_value = 8.0
+        ao.inputs["Distance"].default_value = 2.2
         mix_col = nt.nodes.new("ShaderNodeMix")
         mix_col.data_type = "RGBA"
-        mix_col.inputs["A"].default_value = (0.025, 0.028, 0.034, 1.0)
-        mix_col.inputs["B"].default_value = (0.24, 0.25, 0.28, 1.0)
+        mix_col.inputs["A"].default_value = (0.055, 0.062, 0.072, 1.0)
+        mix_col.inputs["B"].default_value = (0.28, 0.295, 0.325, 1.0)
         nt.links.new(ao.outputs["AO"], mix_col.inputs["Factor"])
         nt.links.new(mix_col.outputs["Result"], bsdf.inputs["Base Color"])
 
-        # Real world-space hairline (0.0006m = 0.6mm) so ultra-dense micro-displaced scans stay crisp dark clay + fine edges,
-        # while macro terrain & Wadi Rum DEM (Z > 180m) glow as clean topographic wireframe!
+        # Real world-space hairline (0.0008m) so ultra-dense micro-displaced scans stay clean sculpted dark clay + fine gold edges,
+        # while macro terrain & Wadi Rum DEM (Z > 160m) glow as crisp topographic wireframe!
         cam_d = nt.nodes.new("ShaderNodeCameraData")
         far_mask = nt.nodes.new("ShaderNodeMapRange")
         far_mask.clamp = True
-        far_mask.inputs["From Min"].default_value = 180.0
-        far_mask.inputs["From Max"].default_value = 650.0
+        far_mask.inputs["From Min"].default_value = 160.0
+        far_mask.inputs["From Max"].default_value = 600.0
         far_mask.inputs["To Min"].default_value = 0.0
-        far_mask.inputs["To Max"].default_value = 0.45
+        far_mask.inputs["To Max"].default_value = 0.55
         nt.links.new(cam_d.outputs["View Z Depth"], far_mask.inputs["Value"])
 
         wf_near = nt.nodes.new("ShaderNodeWireframe")
         wf_near.use_pixel_size = False
-        wf_near.inputs["Size"].default_value = 0.0006
+        wf_near.inputs["Size"].default_value = 0.0008
         near_mul = nt.nodes.new("ShaderNodeMath")
         near_mul.operation = "MULTIPLY"
-        near_mul.inputs[1].default_value = 0.30
+        near_mul.inputs[1].default_value = 0.34
         nt.links.new(wf_near.outputs["Fac"], near_mul.inputs[0])
 
         wf_far = nt.nodes.new("ShaderNodeWireframe")
         wf_far.use_pixel_size = True
-        wf_far.inputs["Size"].default_value = 0.50
+        wf_far.inputs["Size"].default_value = 0.60
         far_mul = nt.nodes.new("ShaderNodeMath")
         far_mul.operation = "MULTIPLY"
         nt.links.new(wf_far.outputs["Fac"], far_mul.inputs[0])
@@ -728,8 +728,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
         nt.links.new(far_mul.outputs[0], wf_comb.inputs[1])
 
         em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Color"].default_value = (0.95, 0.68, 0.34, 1.0)
-        em.inputs["Strength"].default_value = 1.35
+        em.inputs["Color"].default_value = (0.98, 0.72, 0.36, 1.0)
+        em.inputs["Strength"].default_value = 1.65
 
         msh = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(wf_comb.outputs[0], msh.inputs["Fac"])
@@ -1614,7 +1614,14 @@ def assemble_world_build_video(args: argparse.Namespace) -> None:
                         curr_arr = np.array(crop_im)
 
                 hud_alpha = min(1.0, (k + 1) / 5.0)
-                active_tag, active_title, active_sub = step_tag, title, subtitle
+                pr = st.get("poly_range")
+                if isinstance(pr, list) and len(pr) == 2:
+                    pu = k / float(max(1, n_seg - 1))
+                    pm = float(pr[0]) + (float(pr[1]) - float(pr[0])) * cubic_ease_in_out(pu)
+                    poly_lbl = f"  ·  {pm:,.1f}M POLYS" if pm >= 10.0 else f"  ·  {pm:.2f}M POLYS"
+                else:
+                    poly_lbl = ""
+                active_tag, active_title, active_sub = step_tag + poly_lbl, title, subtitle
 
                 # On final climax stage, cleanly fade HUD out after 1.1s so the shot breathes pure!
                 if is_last:
