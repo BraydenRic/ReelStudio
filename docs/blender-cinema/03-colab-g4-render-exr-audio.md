@@ -140,3 +140,18 @@ Sound is **50% of whether a 10-second city shot gives chills**. Never drop one m
 - **Verified Volumetric Tuning (A/B tested):** `--samples 128 --min-samples 40 --noise-threshold 0.028 --volume-bounces 1 --volume-step-rate 2.5 --volume-max-steps 96 --max-bounces 5` cut L4 Dual-EXR time from `183s/frame` → **`~89s/frame`** (`2.6/255` diff vs `vb=2`; do **not** use `vb=0`, which visibly darkens OpenVDB clouds).
 - **End-to-End Cost (`Shot 01` — 240 Dual-EXRs + Finish + 6 Progressive Layers + 2 Mastered MP4s):** **`21.93 CCU` total** (~8h L4 wall time across 240× 21-layer beauty + 10-layer data EXRs, 240 finished BT.709 frames, 262 progressive layer frames, and Drive sync).
 - **World-Build Temp PNG Speedup:** Always pass `compress_level=1` to `PIL.Image.save()` when writing intermediate `1440×2560` breakdown PNGs for FFmpeg — default zlib level 6 takes ~1.5s/frame (~10 min for 396 frames on Colab CPU), whereas lossless `compress_level=1` is ~6× faster with zero visual difference.
+
+---
+
+## Verified Shot 01 V2 ULTRA Production Benchmarks (Colab G4 96 GB Blackwell vs A100-40GB, Blender 5.2.6 LTS)
+- **Scene Complexity (`--quality ultra`):** `8,116,850` unique / **`473,912,980` instanced polygons**, 31 Poly Haven 4K photogrammetry scans (LOD0/LOD1), 1,280×1,280 32-bit Wadi Rum satellite DEM, `0.75px` pixel-space adaptive micro-displacement (frozen `dicing_cam`), `147` 4K tiled textures (`use_texture_cache = True`).
+- **CRITICAL Hardware RT-Core Rule (`G4` vs `A100`):**
+  - **NVIDIA A100-SXM4-40GB (`9.59 CCU/hr`, `sm_80` — ZERO RT cores):** Software BVH raytracing took `866.6s` cold (f120) and **`292.65s/frame` warm** (f240, 160 spp) → ~19.5h / ~187 CCU for 240 frames. **Never run heavy multi-hundred-million-poly Cycles scenes on A100/H100 when G4 or L4 is available!**
+  - **NVIDIA RTX PRO 6000 Blackwell G4 (`12.35 CCU/hr`, `95.6 GB VRAM`, `176.9 GB RAM`, 4th-gen RT cores):**
+    - Ultra `.blend` build: **`55.4s`** (vs `200.0s` on A100 — 3.6× faster).
+    - Cold Frame 1 (`sm_120` OptiX compile + `.tx` mipmap cache): **`171.7s`** (5.0× faster than A100).
+    - Warm `1440×2560` Dual-EXR (`128 spp`, `min=36`, `noise=0.024`, `vb=1`, `step_rate=2.2`, `max_bounces=6`, 21 beauty + 10 data layers): **`~51.2s/frame`** (**5.65× faster than A100!**) — all 240/240 frames finished in **`3h 25m 41s`** at only `~22 GB / 176.9 GB` host RAM!
+    - Dedicated 65mm film finish (`--mode finish --finish-module hero_v2/finish.py`) + BT.709 Master MP4: **`3m 42s`** (after fixing orphan compositor node cleanup inside the 240-frame loop).
+    - All 6 V2 progressive breakdown layers (`01_wireframe` with `emission_sampling="NONE"`, `02_canyon_scans`, `03_city`, `04_citadel`, `05_materials`, `06_atmosphere` — **262 frames**): **`24m 33s`** total.
+    - **End-to-End V2 ULTRA Total on G4:** **`242.6 min` (`4h 03m`) | `50.44 CCU` total** (240/240 Dual-EXRs synced to Drive + both verified `1440×2560 @ 24fps` BT.709 `-14.0 / -13.9 LUFS` MP4s).
+- **Pre-Baked Cache Persistence:** Backing up `assets_v2/fig_cache` (cloth `.pc2` bakes) and `assets_v2/vdb_cache` to `My Drive/ReelStudioCinema/cache/v2_caches/` saves **~12 minutes** on every fresh VM rebuild.
