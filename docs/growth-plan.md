@@ -95,6 +95,7 @@ for recommendation problems.
    our videos. Idea to test: Flow's video **Frames** mode takes a Start *and*
    an End frame, so a clip from one world's last frame to the next world's
    first frame could make a seamless morph transition (costs a clip's credits).
+   Now a full concept: `docs/blender-cinema/07-invisible-transitions.md` (2026-12-26).
 8. **@endervibe.3567: the song in his shader-showcase Reels** (many images
    switching on the beat). Idea: a format of rapid image changes cut on a
    song's beats, which needs only images (free in Flow) and no video
