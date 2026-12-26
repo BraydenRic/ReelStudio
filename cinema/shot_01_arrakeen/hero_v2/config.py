@@ -7,9 +7,9 @@ SHOT = Path(os.environ.get('ARK_SHOT_DIR') or Path(__file__).resolve().parent.pa
 RAW, V2 = SHOT / 'assets_raw', SHOT / 'assets_v2'
 FIG_CACHE = V2 / 'fig_cache'
 
-# Low golden-hour sun from camera-left: rakes the parapet, rims the figure, splits the Citadel into lit/shaded flanks.
-SUN_EL, SUN_AZ = 12.5, -94.0
-SUN_COLOR, SUN_ENERGY = (1.0, 0.765, 0.52), 21.5
+# Low golden-hour sun from camera-left: rakes the parapet, rims the figure, splits the Citadel into dramatic lit/shaded flanks (D1 Greig Fraser ratio).
+SUN_EL, SUN_AZ = 12.2, -94.0
+SUN_COLOR, SUN_ENERGY = (1.0, 0.740, 0.465), 25.5
 TERRACE_Z = 160.0
 FIG_LOC, FIG_ROT = (-1.75, 0.55, 160.0), math.radians(-14)
 CIT_LOC, CIT_YAW, CIT_H = (240.0, 3200.0, 45.0), math.radians(34), 1360.0
@@ -28,5 +28,5 @@ QUALITY = {
     'ultra': dict(cliff_lod='LOD0', coastal_lod='LOD1', near_lod='LOD0', pebble_lod='LOD1', far_lod='LOD1', floor_cell=.011, sand_cell=.010,
                   dice_space='PIXEL', dice_edge=.005, dice_px=.75, dem_step=1, cit_cell=2.5, pebbles=2000, tex_limit='OFF'),
 }
-EXPOSURE = .14                                                              # AgX stops; the driver keeps this
-SKY_FILL = .62                                                              # sky:sun ratio. Lower = deeper canyon shadow
+EXPOSURE = .10                                                              # AgX stops; slightly deeper shadows with punchier 25.5 sun key
+SKY_FILL = .47                                                              # deeper D1 canyon shadows & golden rim contrast

@@ -429,8 +429,8 @@ SHIPS = [
     ((-320, 1200, 390), (-80, 1280, 410), 'thopter', 23, 'cruise'),
     ((280, 1980, 945), (530, 2060, 965), 'hauler', 78, 'cruise'),
     ((-650, 2350, 680), (-340, 2400, 700), 'thopter', 30, 'cruise'),
-    # HERO DESCENDING IMPERIAL DROP-SHIP banking gracefully down toward the Citadel's glowing main hangar bay!
-    ((-380, 2060, 710), (265, 2720, 405), 'hauler', 132, 'approach'),
+    # HERO DESCENDING IMPERIAL DROP-SHIP banking cleanly in front of the sunlit Citadel flank toward the glowing main hangar!
+    ((-340, 1960, 680), (220, 2660, 398), 'hauler', 132, 'approach'),
     # TWO CLOSER MIDGROUND FLAPPING ORNITHOPTERS sweeping dynamically over the sunlit canyon city
     ((-235, 810, 238), (185, 920, 274), 'thopter', 22, 'bank'),
     ((230, 1050, 295), (-145, 1160, 326), 'thopter', 19, 'bank'),

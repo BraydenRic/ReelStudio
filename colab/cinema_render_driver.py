@@ -686,36 +686,36 @@ def run_in_blender(args: argparse.Namespace) -> None:
 
         ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
         ao.samples = 4
-        ao.inputs["Distance"].default_value = 2.2
+        ao.inputs["Distance"].default_value = 2.0
         mix_col = nt.nodes.new("ShaderNodeMix")
         mix_col.data_type = "RGBA"
-        mix_col.inputs["A"].default_value = (0.055, 0.062, 0.072, 1.0)
-        mix_col.inputs["B"].default_value = (0.28, 0.295, 0.325, 1.0)
+        mix_col.inputs["A"].default_value = (0.018, 0.021, 0.028, 1.0)
+        mix_col.inputs["B"].default_value = (0.115, 0.125, 0.145, 1.0)
         nt.links.new(ao.outputs["AO"], mix_col.inputs["Factor"])
         nt.links.new(mix_col.outputs["Result"], bsdf.inputs["Base Color"])
 
-        # Real world-space hairline (0.0008m) so ultra-dense micro-displaced scans stay clean sculpted dark clay + fine gold edges,
-        # while macro terrain & Wadi Rum DEM (Z > 160m) glow as crisp topographic wireframe!
+        # Sleek dark graphite ILM/Weta wireframe: razor-fine world hairline (0.00025m) on near sculpted meshes
+        # + crisp amber topographic grid on the Wadi Rum satellite DEM (MicroDisp disabled during wireframe stage!).
         cam_d = nt.nodes.new("ShaderNodeCameraData")
         far_mask = nt.nodes.new("ShaderNodeMapRange")
         far_mask.clamp = True
-        far_mask.inputs["From Min"].default_value = 160.0
-        far_mask.inputs["From Max"].default_value = 600.0
+        far_mask.inputs["From Min"].default_value = 140.0
+        far_mask.inputs["From Max"].default_value = 550.0
         far_mask.inputs["To Min"].default_value = 0.0
-        far_mask.inputs["To Max"].default_value = 0.55
+        far_mask.inputs["To Max"].default_value = 0.65
         nt.links.new(cam_d.outputs["View Z Depth"], far_mask.inputs["Value"])
 
         wf_near = nt.nodes.new("ShaderNodeWireframe")
         wf_near.use_pixel_size = False
-        wf_near.inputs["Size"].default_value = 0.0008
+        wf_near.inputs["Size"].default_value = 0.00028
         near_mul = nt.nodes.new("ShaderNodeMath")
         near_mul.operation = "MULTIPLY"
-        near_mul.inputs[1].default_value = 0.34
+        near_mul.inputs[1].default_value = 0.24
         nt.links.new(wf_near.outputs["Fac"], near_mul.inputs[0])
 
         wf_far = nt.nodes.new("ShaderNodeWireframe")
         wf_far.use_pixel_size = True
-        wf_far.inputs["Size"].default_value = 0.60
+        wf_far.inputs["Size"].default_value = 0.65
         far_mul = nt.nodes.new("ShaderNodeMath")
         far_mul.operation = "MULTIPLY"
         nt.links.new(wf_far.outputs["Fac"], far_mul.inputs[0])
@@ -728,8 +728,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
         nt.links.new(far_mul.outputs[0], wf_comb.inputs[1])
 
         em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Color"].default_value = (0.98, 0.72, 0.36, 1.0)
-        em.inputs["Strength"].default_value = 1.65
+        em.inputs["Color"].default_value = (1.0, 0.72, 0.32, 1.0)
+        em.inputs["Strength"].default_value = 2.2
 
         msh = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(wf_comb.outputs[0], msh.inputs["Fac"])
@@ -1405,6 +1405,15 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 use_wire_shader = bool(st.get("use_wireframe_shader", False))
                 saved_env = save_and_hide_atmosphere_and_lights(add_neutral_rig=use_clay or use_wire or use_wire_shader) if (hide_atmo or use_clay or use_wire or use_wire_shader) else None
                 wire_mods = attach_quad_wire_modifiers(wire_radius=args.wire_radius) if use_wire else []
+                # Disable render-time MicroDisp adaptive subdivision during wireframe shader pass so Cycles renders
+                # clean sculpted quad topology instead of sub-millimeter micro-tris turning the foreground cream!
+                saved_microdisp: list[tuple[Any, bool]] = []
+                if use_wire_shader:
+                    for ob in bpy.data.objects:
+                        for md in ob.modifiers:
+                            if md.type == "SUBSURF" and (md.name == "MicroDisp" or getattr(md, "use_adaptive_subdivision", False)):
+                                saved_microdisp.append((md, md.show_render))
+                                md.show_render = False
                 try:
                     if use_wire_shader:
                         vl.material_override = make_wireframe_clay_material()
@@ -1427,6 +1436,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 finally:
                     if wire_mods:
                         remove_quad_wire_modifiers(wire_mods)
+                    for md, prev_sr in saved_microdisp:
+                        md.show_render = prev_sr
                     for ob, prev_h in saved_obj_hide:
                         ob.hide_render = prev_h
                     vl.material_override = orig_override

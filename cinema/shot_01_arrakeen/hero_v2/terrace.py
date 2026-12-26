@@ -176,13 +176,13 @@ def build(col, quality='local'):
     M_par = concrete_mat('Terrace_Parapet'); M_blk = concrete_mat("Terrace_Blocks", 2.2, (.290, .250, .203), .62, .7)
     M_floor = mineral('Terrace_Paving', 'Concrete012', (.345, .275, .200), 2.9, hue=.35, contrast=1.15, detail=('coast_sand_02', 1.7, .45), macro=(.7, .34), stain=(.55, .9, (.52, .42, .33)), ao=(.10, .85), nor=.9, bump=.010, tweak=_attr_dust('film'))
     def _sand_grit(g, c, rg, x):
-        # Fine 5-12mm quartz & pebble grain contrast so shadowed foreground sand at f=1 never looks smooth!
-        gr = g.noise(x['pos'], 48.0, 7, .74)
-        c = g.mix(1.0, c, g.mix(g.ramp(gr, .28, .72), (.78, .75, .71, 1), (1.22, 1.18, 1.12, 1)), 'MULTIPLY')
-        v = g.n('ShaderNodeTexVoronoi', feature='F1'); g.nt.links.new(x['pos'], v.inputs['Vector']); v.inputs['Scale'].default_value = 140.0
-        sparkle = g.ramp(v.outputs['Distance'], .08, .22, 1.0, 0.0)
-        return c, g.mixf(g.mul(sparkle, .35), rg, .42)
-    M_sand = mineral('Terrace_Sand', 'coast_sand_02', SAND, 1.25, coords='world', hue=.32, contrast=.92, detail=('Ground096B', .38, .34), macro=(.75, .20), ao=(.06, .45), bump=.016, disp=(.013, .5), rough=(.88, .99), cavity_tint=(.58, .46, .35), spec=.16, tweak=_sand_grit)
+        # Fine quartz grain micro-variation keeping shadowed sand crisp while sunlit wind-ripples stay silky & natural!
+        gr = g.noise(x['pos'], 62.0, 6, .70)
+        c = g.mix(1.0, c, g.mix(g.ramp(gr, .30, .70), (.84, .81, .77, 1), (1.16, 1.13, 1.09, 1)), 'MULTIPLY')
+        v = g.n('ShaderNodeTexVoronoi', feature='F1'); g.nt.links.new(x['pos'], v.inputs['Vector']); v.inputs['Scale'].default_value = 180.0
+        sparkle = g.ramp(v.outputs['Distance'], .08, .20, 1.0, 0.0)
+        return c, g.mixf(g.mul(sparkle, .28), rg, .46)
+    M_sand = mineral('Terrace_Sand', 'coast_sand_02', SAND, 1.35, coords='world', hue=.32, contrast=.88, detail=('Ground096B', .42, .16), macro=(.78, .18), ao=(.05, .40), bump=.009, disp=(.0045, .5), rough=(.89, .99), cavity_tint=(.60, .48, .37), spec=.14, tweak=_sand_grit)
     # ---- parapet: mortar core first, so an open joint shows recessed mortar instead of a black slit
     mb = MB(); hu = 15.0
     cx, cy = W(0, 0); core = cast_block('Parapet_Core', (2 * hu, WALL_T - .34, WALL_H - .16), [M_blk], col, (cx, cy, T + (WALL_H - .16) / 2 - .02), PAR_A, .06, 0, seed=50)
@@ -246,13 +246,13 @@ def relay(col, top):
     """A dead perimeter relay by the pier: human-scale, half buried, slowly being sandblasted. Gives the eye millimetre detail beside a kilometre."""
     T = TERRACE_Z; M_cable = flat('Relay_Cable', (.028, .023, .019), .75); M_rag = mineral('Relay_Rag', 'hessian_380', (.20, .115, .062), .45, hue=.2, macro=(3.0, .35), bump=.002, nor=1.0)
     x, y = W(2.12, -WALL_T / 2 - .33); z = T + float(top(np.array(x), np.array(y)))
-    M_iron = flat('Relay_RustIron', (.095, .072, .054), .78, metallic=.55)
     M_led = flat('Relay_StatusLED', (.08, .03, .01), .4, emit=(1.0, .42, .06), strength=7.5)
     for key, dx, dy, rz, s in (('utility_box_01', 0, 0, math.pi + PAR_A + .06, .88),):
-        me = next(iter(assets.scan(key).values())); assets.weathered(me, sat=.12, tint=(.84, .68, .50), dark=.46, dust=.68); assets.put('Relay_Box', me, col, (x + dx, y + dy, z - .22), (.04, -.055, rz), s)
-    # Armored sun-hood, concrete mounting plinth & weathered shroud so Relay_Box reads as an Arrakeen telemetry station, not a plain steel cabinet
-    cast_block('Relay_Plinth', (.78, .66, .42), [concrete_mat('Relay_Plinth_Conc', 1.6, (.28, .24, .19), .7, .8)], col, (x, y, z - .10), PAR_A + .05, .03, 4, seed=812)
-    worn_block('Relay_SunHood', (.68, .56, .08), [M_iron], col, (x - .04, y + .02, z + .88), PAR_A + .06, .025, (.005, .015), .03, .004, seed=813)
+        me = next(iter(assets.scan(key).values())); assets.weathered(me, sat=.10, tint=(.82, .65, .47), dark=.44, dust=.72); assets.put('Relay_Box', me, col, (x + dx, y + dy, z - .24), (.04, -.055, rz), s)
+    # Bed Relay_Box cleanly into real scanned rubble stones (no floating hood or artificial concrete collar!)
+    rb = next(iter(assets.scan('namaqualand_boulders_01', '', 'LOD1').values())); assets.center(rb); assets.weathered(rb, sat=.12, tint=(.86, .68, .50), dark=.52, dust=.65)
+    assets.put('Relay_Rubble_L', rb, col, (x - .34, y - .20, z - .06), (.2, -.15, 1.1), .55)
+    assets.put('Relay_Rubble_R', rb, col, (x + .28, y - .26, z - .08), (-.1, .25, 2.7), .48)
     pipes = assets.scan('modular_industrial_pipes_01', 'pipe0[1235]$'); [assets.weathered(m, sat=.35, tint=(.90, .72, .52), dark=.8, dust=.45) for m in pipes.values()]
     for m in pipes.values(): assets.center(m)
     P = {k[-6:]: m for k, m in pipes.items()}; mx, my = W(1.52, -WALL_T / 2 - .16)
