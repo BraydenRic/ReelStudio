@@ -1270,7 +1270,7 @@ def run_in_blender(args: argparse.Namespace) -> None:
         tree = get_comp_tree()
         tree.nodes.clear()
         img_node = tree.nodes.new("CompositorNodeImage")
-        _, sink_in = ensure_comp_sink(tree)
+        sink_node, sink_in = ensure_comp_sink(tree)
 
         scene.render.image_settings.file_format = "PNG"
         scene.render.image_settings.color_depth = "16"
@@ -1295,9 +1295,12 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 scene.render.resolution_percentage = 100
                 img_sock = img_node.outputs["Image"] if "Image" in img_node.outputs else img_node.outputs[0]
                 mist_sock = img_node.outputs["Mist"] if "Mist" in img_node.outputs else None
-                # Rebuild links cleanly per frame
+                # Rebuild chain cleanly per frame without leaking orphan nodes across 240 frames!
                 for lk in list(tree.links):
                     tree.links.remove(lk)
+                for nd in list(tree.nodes):
+                    if nd not in (img_node, sink_node):
+                        tree.nodes.remove(nd)
                 finished_sock = build_film_finish_chain(tree, img_sock, mist_sock)
                 tree.links.new(finished_sock, sink_in)
                 scene.frame_set(fnum)

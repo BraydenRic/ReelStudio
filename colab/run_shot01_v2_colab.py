@@ -89,6 +89,7 @@ def main() -> None:
         ])
         run(["git", "-C", str(repo_dir), "sparse-checkout", "set", "colab", "cinema/shot_01_arrakeen"])
     else:
+        run(["git", "-C", str(repo_dir), "sparse-checkout", "add", "colab", "cinema/shot_01_arrakeen"])
         run(["git", "-C", str(repo_dir), "pull", "--ff-only"])
 
     shot_dir = repo_dir / "cinema/shot_01_arrakeen"
@@ -97,11 +98,22 @@ def main() -> None:
     work_dir = Path(args.work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
 
+    # 0. Restore pre-baked V2 cloth & VDB caches from Drive (skips ~12 min cloth bake!)
+    v2_assets = shot_dir / "assets_v2"
+    v2_assets.mkdir(parents=True, exist_ok=True)
+    if drive_ok:
+        for sub in ("fig_cache", "vdb_cache"):
+            src_c = drive_studio / "cache/v2_caches" / sub
+            dst_c = v2_assets / sub
+            if src_c.is_dir() and (not dst_c.is_dir() or not any(dst_c.iterdir())):
+                shutil.copytree(src_c, dst_c, dirs_exist_ok=True)
+                print(f"[colab-v2] Restored {sub} from Drive cache ({len(list(dst_c.iterdir()))} files)", flush=True)
+
     # 1. Fetch V1 minimal CC0 assets (CloudPack VDBs + base PBRs) + ALL 31 V2 Photogrammetry 3D Scans & Wadi Rum DEM!
     run([sys.executable, str(shot_dir / "fetch_assets.py"), "--minimal"], env=env)
     run([sys.executable, str(shot_dir / "fetch_v2_hyperreal_assets.py"), "--model-res", args.model_res, "--workers", "8"], env=env)
 
-    # 2. Bake V2 cloth cache (`hero_v2/figure.py`) if missing
+    # 2. Bake V2 cloth cache (`hero_v2/figure.py`) if missing, and persist to Drive cache
     fig_cache = shot_dir / "assets_v2/fig_cache"
     if not (fig_cache / "Fig_Cloth.pc2").is_file() or not (fig_cache / "Fig_Sash.pc2").is_file():
         run([
@@ -109,6 +121,8 @@ def main() -> None:
             "-P", str(shot_dir / "hero_v2/figure.py"), "--",
             "--bake", "--out", str(fig_cache),
         ], env=env)
+        if drive_ok:
+            shutil.copytree(fig_cache, drive_studio / "cache/v2_caches/fig_cache", dirs_exist_ok=True)
 
     # 3. Build V2 hyperreal .blend with `--quality ultra`
     blend_path = work_dir / f"shot_01_arrakeen_v2_{args.quality}.blend"
@@ -177,22 +191,26 @@ def main() -> None:
     import threading
     resume_arg = ["--resume-done-dir", str(drive_shot_out / "done")] if (drive_shot_out and (drive_shot_out / "done").is_dir()) else []
     sync_stop = threading.Event()
+    def _sync_once():
+        if not drive_shot_out:
+            return
+        try:
+            free_gb = shutil.disk_usage(drive_studio).free / (1024**3)
+            for dfile in sorted((work_dir / "done").glob("frame_*.done")):
+                dst_done = drive_shot_out / "done" / dfile.name
+                if dst_done.is_file():
+                    continue
+                fnum = dfile.stem.split("_")[-1]
+                if not args.skip_exr_drive_sync and free_gb > 18.0:
+                    sync_file_atomic(work_dir / f"exr/beauty/beauty_{fnum}.exr", drive_shot_out / f"exr/beauty/beauty_{fnum}.exr")
+                    sync_file_atomic(work_dir / f"exr/data/data_{fnum}.exr", drive_shot_out / f"exr/data/data_{fnum}.exr")
+                sync_file_atomic(dfile, dst_done)
+        except Exception as exc:
+            print(f"[bg_sync_v2] warning: {exc}", flush=True)
+
     def _bg_sync_loop():
         while not sync_stop.is_set():
-            if drive_shot_out:
-                try:
-                    free_gb = shutil.disk_usage(drive_studio).free / (1024**3)
-                    for dfile in sorted((work_dir / "done").glob("frame_*.done")):
-                        dst_done = drive_shot_out / "done" / dfile.name
-                        if dst_done.is_file():
-                            continue
-                        fnum = dfile.stem.split("_")[-1]
-                        if not args.skip_exr_drive_sync and free_gb > 18.0:
-                            sync_file_atomic(work_dir / f"exr/beauty/beauty_{fnum}.exr", drive_shot_out / f"exr/beauty/beauty_{fnum}.exr")
-                            sync_file_atomic(work_dir / f"exr/data/data_{fnum}.exr", drive_shot_out / f"exr/data/data_{fnum}.exr")
-                        sync_file_atomic(dfile, dst_done)
-                except Exception as exc:
-                    print(f"[bg_sync_v2] warning: {exc}", flush=True)
+            _sync_once()
             sync_stop.wait(25.0)
     sync_thread = threading.Thread(target=_bg_sync_loop, daemon=True)
     sync_thread.start()
@@ -202,16 +220,26 @@ def main() -> None:
             "--mode", "gate5_overnight_hero_exr", "--res", args.res,
             "--start-frame", str(args.start_frame), "--end-frame", str(args.end_frame),
             "--samples", str(args.samples), "--min-samples", str(args.min_samples),
-            *opt_flags, "--mist-lift", "0.0", "--out-dir", str(work_dir), *resume_arg,
+            *opt_flags, "--mist-lift", "0.0", *finish_arg, "--out-dir", str(work_dir), *resume_arg,
         ], env=env)
     finally:
         sync_stop.set()
-        sync_thread.join(timeout=15)
+        sync_thread.join(timeout=30)
+        _sync_once()  # Flush final 1-2 frames cleanly after Blender exits!
+
+    # Ensure ALL previously Drive-offloaded beauty EXRs are visible locally for `--mode finish` across disconnects!
+    local_beauty = work_dir / "exr/beauty"
+    local_beauty.mkdir(parents=True, exist_ok=True)
+    if drive_shot_out and (drive_shot_out / "exr/beauty").is_dir():
+        for remote_exr in sorted((drive_shot_out / "exr/beauty").glob("beauty_*.exr")):
+            dst_exr = local_beauty / remote_exr.name
+            if not dst_exr.exists():
+                dst_exr.symlink_to(remote_exr)
 
     run([
         str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
         "--mode", "finish", "--res", args.res, "--mist-lift", "0.0", *finish_arg,
-        "--out-dir", str(work_dir), "--exr-dir", str(work_dir / "exr/beauty"),
+        "--out-dir", str(work_dir), "--exr-dir", str(local_beauty),
     ], env=env)
     stage_plan = shot_dir / "stage_plan_v2.json"
     run([
