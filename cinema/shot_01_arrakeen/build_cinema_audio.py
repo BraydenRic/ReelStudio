@@ -264,48 +264,59 @@ def build_worldbuild_audio(cues_json: Path, out_wav: Path) -> dict:
             g_brass[:] = 0.85
         elif ev == "layer_lock":
             if si == 1:
-                add_lock_pulse(t_s, amp=0.36, f_start=120.0, f_end=34.0, dur_s=0.35)
-                set_ramp(g_wind, t_s, 0.38, 0.08)
-                set_ramp(g_grit, t_s, 0.72, 0.08)
-                set_ramp(g_sub, t_s, 0.12, 0.08)
-                set_ramp(g_ship, t_s, 0.0, 0.08)
-                set_ramp(g_brass, t_s, 0.0, 0.08)
+                # Sharp bass-drop snap freezing the 4s moving hook onto Layer 01!
+                add_lock_pulse(t_s, amp=0.40, f_start=135.0, f_end=34.0, dur_s=0.34)
+                set_ramp(g_wind, t_s, 0.34, 0.04)
+                set_ramp(g_grit, t_s, 0.65, 0.04)
+                set_ramp(g_sub, t_s, 0.14, 0.04)
+                set_ramp(g_ship, t_s, 0.0, 0.04)
+                set_ramp(g_brass, t_s, 0.0, 0.04)
             elif si == 2:
-                add_lock_pulse(t_s, amp=0.22)
-                set_ramp(g_wind, t_s, 0.62, 0.20)
-                set_ramp(g_sub, t_s, 0.28, 0.22)
+                add_lock_pulse(t_s, amp=0.28, f_start=120.0, f_end=42.0, dur_s=0.20)
+                set_ramp(g_wind, t_s, 0.50, 0.10)
+                set_ramp(g_sub, t_s, 0.24, 0.10)
             elif si == 3:
-                add_lock_pulse(t_s, amp=0.25)
-                add_city_scatter_ticks(t_s + 0.12, dur_s=1.8, count=18, amp=0.09)
-                set_ramp(g_sub, t_s, 0.50, 0.25)
-                set_ramp(g_wind, t_s, 0.78, 0.25)
+                add_lock_pulse(t_s, amp=0.30, f_start=135.0, f_end=44.0, dur_s=0.20)
+                set_ramp(g_grit, t_s, 0.80, 0.10)
+                set_ramp(g_sub, t_s, 0.34, 0.10)
             elif si == 4:
-                add_lock_pulse(t_s, amp=0.28, f_start=110.0, f_end=36.0, dur_s=0.28)
-                set_ramp(g_sub, t_s, 0.75, 0.22)
-                set_ramp(g_ship, t_s, 0.78, 0.28)
+                # 4,114 city blocks instant pop! Heavy sub-thump + rapid micro-scatter burst
+                add_lock_pulse(t_s, amp=0.34, f_start=145.0, f_end=38.0, dur_s=0.26)
+                add_city_scatter_ticks(t_s + 0.04, dur_s=0.45, count=10, amp=0.09)
+                set_ramp(g_sub, t_s, 0.56, 0.12)
+                set_ramp(g_wind, t_s, 0.72, 0.12)
             elif si == 5:
-                add_whoosh(t_s, dur_s=0.38, amp=0.14)
-                add_lock_pulse(t_s, amp=0.24)
-                set_ramp(g_grit, t_s, 0.95, 0.18)
-                set_ramp(g_sub, t_s, 0.84, 0.22)
-            elif si >= 6:
-                add_whoosh(t_s, dur_s=0.45, amp=0.18)
-                add_lock_pulse(t_s, amp=0.26)
-                set_ramp(g_wind, t_s, 1.0, 0.22)
-                set_ramp(g_brass, t_s, 0.62, 0.30)
+                # 1.36 km Citadel & Fleet monumental bass impact!
+                add_lock_pulse(t_s, amp=0.38, f_start=118.0, f_end=32.0, dur_s=0.32)
+                set_ramp(g_sub, t_s, 0.78, 0.12)
+                set_ramp(g_ship, t_s, 0.75, 0.14)
+            elif si == 6:
+                # 4K EXR PBR & Micro-Displacement tactile snap
+                add_lock_pulse(t_s, amp=0.32, f_start=155.0, f_end=46.0, dur_s=0.22)
+                set_ramp(g_grit, t_s, 0.95, 0.10)
+                set_ramp(g_sub, t_s, 0.85, 0.12)
+            elif si >= 7:
+                # Volumetric clouds, smog & blowing sand air-swell pop!
+                add_whoosh(t_s, dur_s=0.32, amp=0.20)
+                add_lock_pulse(t_s, amp=0.34, f_start=125.0, f_end=36.0, dur_s=0.28)
+                set_ramp(g_wind, t_s, 1.0, 0.12)
+                set_ramp(g_brass, t_s, 0.58, 0.16)
         elif ev == "final_reveal_drop":
-            # Theatrical 140ms silence vacuum immediately before the final climax drop!
-            vac_i0 = max(0, int(round((t_s - 0.14) * SR)))
+            # Theatrical 130ms silence vacuum immediately before final 65mm film grade locks in!
+            vac_i0 = max(0, int(round((t_s - 0.13) * SR)))
             vac_i1 = max(vac_i0 + 1, min(n, int(round(t_s * SR))))
             for arr in (g_wind, g_grit, g_sub, g_ship, g_brass):
                 arr[vac_i0:vac_i1] *= np.linspace(0.35, 0.04, vac_i1 - vac_i0)
-            add_whoosh(t_s, dur_s=0.42, amp=0.22)
-            add_lock_pulse(t_s, amp=0.44, f_start=128.0, f_end=32.0, dur_s=0.42)
-            set_ramp(g_wind, t_s, 1.0, 0.14)
-            set_ramp(g_grit, t_s, 0.80, 0.14)
-            set_ramp(g_sub, t_s, 1.0, 0.14)
-            set_ramp(g_ship, t_s, 1.0, 0.18)
-            set_ramp(g_brass, t_s, 1.0, 0.22)
+            add_whoosh(t_s, dur_s=0.35, amp=0.22)
+            add_lock_pulse(t_s, amp=0.46, f_start=128.0, f_end=30.0, dur_s=0.45)
+            set_ramp(g_wind, t_s, 1.0, 0.12)
+            set_ramp(g_grit, t_s, 0.85, 0.12)
+            set_ramp(g_sub, t_s, 1.0, 0.12)
+            set_ramp(g_ship, t_s, 1.0, 0.14)
+            set_ramp(g_brass, t_s, 1.0, 0.18)
+        elif ev == "climax_unfreeze":
+            # Subtle kinetic air release as the locked frame unfreezes into full cinema motion!
+            add_whoosh(t_s + 0.08, dur_s=0.30, amp=0.14)
 
     mix = (
         stems["desert_wind"] * g_wind[:, None]

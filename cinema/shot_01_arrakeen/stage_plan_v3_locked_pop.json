@@ -1,0 +1,117 @@
+{
+  "style": "locked_pop",
+  "locked_frame": 120,
+  "hook_sec": 4.0,
+  "hook_frame_start": 145,
+  "hook_title": "CITY OF 20 MILLION",
+  "hook_subtitle": "100% real Blender 3D · how it was built",
+  "unfreeze_start": 121,
+  "unfreeze_end": 240,
+  "managed_collections": [
+    "01_Rampart_Figure",
+    "02_Canyon_Cliffs",
+    "03_City_Instances",
+    "04_Citadel_Ships",
+    "06_Atmosphere_Volumes_Clouds"
+  ],
+  "always_keep_collections": [
+    "00_Cameras_Lights"
+  ],
+  "stages": [
+    {
+      "dir": "01_wireframe",
+      "title": "PHOTOGRAMMETRY WIREFRAME",
+      "subtitle": "3D laser scans & real Wadi Rum satellite DEM",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
+      "hide_name_prefixes": ["Hero_Figure", "Fig_"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 0.85,
+      "use_wireframe_shader": true,
+      "poly_label": "14.8M POLYS",
+      "samples": 48
+    },
+    {
+      "dir": "02_terrace_cliffs",
+      "title": "TERRACE & WADI RUM CLIFFS",
+      "subtitle": "scanned concrete masonry, 2,000 pebbles & desert geology",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
+      "hide_name_prefixes": ["Hero_Figure", "Fig_"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 0.85,
+      "use_clay": true,
+      "poly_label": "15.1M POLYS",
+      "samples": 48
+    },
+    {
+      "dir": "03_hero_figure",
+      "title": "HERO FIGURE & CLOTH SIM",
+      "subtitle": "simulated burlap cloak, stillsuit pack & spiral puttees",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 0.85,
+      "use_clay": true,
+      "poly_label": "15.2M POLYS",
+      "samples": 48
+    },
+    {
+      "dir": "04_city_blocks",
+      "title": "4,114 BRUTALIST CITY BLOCKS",
+      "subtitle": "instanced megacity shells + industrial rooftop greeble",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 0.95,
+      "use_clay": true,
+      "poly_label": "472.5M POLYS",
+      "samples": 48
+    },
+    {
+      "dir": "05_citadel_fleet",
+      "title": "1.36 KM CITADEL & FLEET",
+      "subtitle": "micro-detailed fortress, descending drop-ship & thopters",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 0.95,
+      "use_clay": true,
+      "poly_label": "476.2M POLYS",
+      "samples": 48
+    },
+    {
+      "dir": "06_materials_pbr",
+      "title": "4K EXR PBR & MICRO-DISPLACEMENT",
+      "subtitle": "true 0.75px stone relief, woven cloth & 12.5° raking sun",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 1.05,
+      "hide_atmosphere": true,
+      "poly_label": "476.2M POLYS",
+      "samples": 112
+    },
+    {
+      "dir": "07_atmosphere_vdb",
+      "title": "OPENVDB CLOUDS, SMOG & SAND",
+      "subtitle": "multi-scatter storm banks, valley haze & blowing sand sparks",
+      "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs", "03_City_Instances", "04_Citadel_Ships", "06_Atmosphere_Volumes_Clouds"],
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 1.05,
+      "poly_label": "476.2M POLYS",
+      "samples": 112
+    },
+    {
+      "dir": "99_final_grade",
+      "title": "65MM FILM GRADE & HALATION",
+      "subtitle": "AgX contrast, Kodak halation, lens MTF & cinema sound",
+      "use_hero_final": true,
+      "frame_start": 120,
+      "frame_end": 120,
+      "hold_sec": 0.70,
+      "poly_label": "476.2M POLYS"
+    }
+  ]
+}

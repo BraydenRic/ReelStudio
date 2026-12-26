@@ -34,6 +34,7 @@ def main() -> None:
     ap.add_argument("--work-dir", default="")
     ap.add_argument("--drive-studio", default="/content/drive/MyDrive/ReelStudioCinema")
     ap.add_argument("--version-tag", default="v3", help="Version tag for output/Drive folders and filenames (e.g. v2, v3)")
+    ap.add_argument("--breakdown-style", default="locked_pop", choices=("locked_pop", "world_build"), help="Viral breakdown style")
     ap.add_argument("--force-rebuild", action="store_true", help="Force rebuild of .blend even if it already exists")
     ap.add_argument("--quality", default="ultra", choices=("local", "ultra"))
     ap.add_argument("--model-res", default="4k", choices=("2k", "4k"))
@@ -274,7 +275,7 @@ def main() -> None:
         "--mode", "finish", "--res", args.res, "--mist-lift", "0.0", *finish_arg,
         "--out-dir", str(work_dir), "--exr-dir", str(local_beauty),
     ], env=env)
-    stage_plan = shot_dir / "stage_plan_v2.json"
+    stage_plan = shot_dir / ("stage_plan_v3_locked_pop.json" if args.breakdown_style == "locked_pop" else "stage_plan_v2.json")
     run([
         str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
         "--mode", "progressive_layers", "--res", args.res,
@@ -294,7 +295,7 @@ def main() -> None:
 
     vid2_silent = deliv / f"shot_01_arrakeen_{vtag}_how_it_was_built_silent.mp4"
     run([
-        sys.executable, str(drv_script), "--assemble-breakdown", "--style", "world_build",
+        sys.executable, str(drv_script), "--assemble-breakdown", "--style", args.breakdown_style,
         "--stage-plan", str(stage_plan), "--passes-dir", str(work_dir / "passes"),
         "--out-mp4", str(vid2_silent), "--fps", "24",
     ], env=env)

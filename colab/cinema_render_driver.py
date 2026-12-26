@@ -1372,6 +1372,15 @@ def run_in_blender(args: argparse.Namespace) -> None:
                     if col is not None:
                         col.hide_render = (cname not in enabled_cols and cname not in always_keep)
 
+                # Optional per-stage object name prefix hiding (e.g. reveal Hero_Figure on its own pop beat!)
+                hide_prefixes = tuple(st.get("hide_name_prefixes", []))
+                saved_obj_hide: list[tuple[Any, bool]] = []
+                if hide_prefixes:
+                    for ob in bpy.data.objects:
+                        if ob.name.startswith(hide_prefixes):
+                            saved_obj_hide.append((ob, ob.hide_render))
+                            ob.hide_render = True
+
                 # Optional city build-in custom property animation hook
                 if "city_build_factor" in st:
                     scene["city_build_override"] = float(st["city_build_factor"])
@@ -1418,6 +1427,8 @@ def run_in_blender(args: argparse.Namespace) -> None:
                 finally:
                     if wire_mods:
                         remove_quad_wire_modifiers(wire_mods)
+                    for ob, prev_h in saved_obj_hide:
+                        ob.hide_render = prev_h
                     vl.material_override = orig_override
                     if saved_env is not None:
                         restore_atmosphere_and_lights(saved_env)
@@ -1706,7 +1717,205 @@ def assemble_world_build_video(args: argparse.Namespace) -> None:
     print(f"[cinema_render_driver] Exported BT.709 world-build reel ({out_idx}f): {out_mp4} + SFX cues: {cue_json}")
 
 
+def assemble_locked_pop_video(args: argparse.Namespace) -> None:
+    """
+    Viral Locked-Camera Instant-Pop Breakdown Reel:
+      1. Longer 4.0s Final-First Moving Hook (lets the viewer experience the real finished video first!)
+      2. Hard cut onto ONE 100% LOCKED STILL HERO FRAME (zero camera movement!)
+      3. Every layer INSTANTLY POPS IN cleanly on the beat (zero slow wipes, zero fades!) with sleek
+         minimalist HUD + polygon count + segmented progress bar + tight percussive SFX cues
+      4. Seamless UNFREEZE directly from the final locked graded frame into 5.0s of uninterrupted moving climax!
+    """
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    if not args.stage_plan or not Path(args.stage_plan).is_file():
+        raise RuntimeError("--style locked_pop requires --stage-plan <json>")
+    plan = json.loads(Path(args.stage_plan).read_text())
+    stages = plan.get("stages", [])
+    passes_root = Path(args.passes_dir)
+    if len(stages) < 2:
+        raise RuntimeError("Need >= 2 stages in stage_plan")
+
+    locked_f = int(plan.get("locked_frame", 120))
+    final_dir = stages[-1]["dir"]
+
+    def frame_path(stage_dir: str, fnum: int) -> Path:
+        p = passes_root / stage_dir / f"f_{fnum:04d}.png"
+        if not p.is_file():
+            raise FileNotFoundError(f"Missing expected stage frame: {p}")
+        return p
+
+    sample_img = np.array(Image.open(frame_path(final_dir, locked_f)).convert("RGB"))
+    h, w = sample_img.shape[:2]
+
+    title_sz = max(24, int(min(w, h) * 0.025))
+    sub_sz = max(17, int(min(w, h) * 0.0165))
+    badge_sz = max(16, int(min(w, h) * 0.0155))
+    f_title = find_monospace_font(title_sz)
+    f_sub = find_monospace_font(sub_sz)
+    f_badge = find_monospace_font(badge_sz)
+
+    def draw_pop_hud(im: Image.Image, step_tag: str, title: str, subtitle: str, alpha: float = 1.0, step_idx: int = 0, total_steps: int = 0) -> Image.Image:
+        if args.no_hud or alpha <= 0.02:
+            return im
+        overlay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(overlay)
+        x0 = int(w * 0.065)
+        y0 = int(h * 0.082)
+        pad_x = max(16, int(w * 0.018))
+        pad_y = max(11, int(h * 0.0085))
+
+        tb = d.textbbox((0, 0), title, font=f_title)
+        sb = d.textbbox((0, 0), subtitle, font=f_sub) if subtitle else (0, 0, 0, 0)
+        bb = d.textbbox((0, 0), step_tag, font=f_badge)
+
+        bar_h = 6 if total_steps > 0 else 0
+        box_w = max(tb[2] - tb[0], sb[2] - sb[0], bb[2] - bb[0]) + pad_x * 2 + 14
+        box_h = (bb[3] - bb[1]) + (tb[3] - tb[1]) + ((sb[3] - sb[1]) + 8 if subtitle else 0) + pad_y * 2 + 12 + (bar_h + 10 if bar_h else 0)
+
+        bg_a = int(172 * alpha)
+        accent_a = int(245 * alpha)
+        txt_a = int(250 * alpha)
+        sub_a = int(205 * alpha)
+
+        d.rounded_rectangle((x0, y0, x0 + box_w, y0 + box_h), radius=10, fill=(9, 10, 13, bg_a))
+        d.rectangle((x0, y0 + 8, x0 + 5, y0 + box_h - 8), fill=(228, 172, 92, accent_a))
+
+        cy = y0 + pad_y
+        d.text((x0 + pad_x + 6, cy), step_tag, fill=(228, 172, 92, accent_a), font=f_badge)
+        cy += (bb[3] - bb[1]) + 6
+        d.text((x0 + pad_x + 6, cy), title, fill=(248, 247, 244, txt_a), font=f_title)
+        if subtitle:
+            cy += (tb[3] - tb[1]) + 7
+            d.text((x0 + pad_x + 6, cy), subtitle, fill=(210, 206, 198, sub_a), font=f_sub)
+            cy += (sb[3] - sb[1]) + 10
+        else:
+            cy += (tb[3] - tb[1]) + 10
+
+        if total_steps > 0:
+            bar_x0 = x0 + pad_x + 6
+            bar_w = box_w - pad_x * 2 - 12
+            gap = 5
+            seg_w = max(8, (bar_w - gap * (total_steps - 1)) // total_steps)
+            for s_i in range(total_steps):
+                sx = bar_x0 + s_i * (seg_w + gap)
+                col = (228, 172, 92, accent_a) if s_i < step_idx else (255, 255, 255, int(42 * alpha))
+                d.rounded_rectangle((sx, cy, sx + seg_w, cy + bar_h), radius=3, fill=col)
+
+        return Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
+
+    timeline_entries: list[dict[str, Any]] = []
+    sfx_cues: list[dict[str, Any]] = []
+    out_idx = 0
+
+    with tempfile.TemporaryDirectory(prefix="cinema_lockedpop_") as tmp_str:
+        tmp_dir = Path(tmp_str)
+
+        def write_frame(arr: np.ndarray, hud: tuple | None = None) -> None:
+            nonlocal out_idx
+            out_idx += 1
+            im = Image.fromarray(arr)
+            if hud is not None:
+                im = draw_pop_hud(im, *hud)
+            im.save(tmp_dir / f"f_{out_idx:05d}.png", compress_level=1)
+
+        # 1. Longer Final-First Moving Hook (4.0s of real moving final video!)
+        hook_sec = float(plan.get("hook_sec", 4.0))
+        hook_f0 = int(plan.get("hook_frame_start", 145))
+        hook_n = max(24, int(round(hook_sec * args.fps)))
+        hook_title = plan.get("hook_title", "CITY OF 20 MILLION")
+        hook_sub = plan.get("hook_subtitle", "100% real Blender 3D · how it was built")
+        sfx_cues.append({"out_frame": 1, "ms": 0, "event": "hook_start", "stage": "HOOK"})
+        for i in range(hook_n):
+            fnum = min(240, hook_f0 + i)
+            arr = np.array(Image.open(frame_path(final_dir, fnum)).convert("RGB"))
+            if i < int(2.6 * args.fps):
+                h_a = min(1.0, (i + 1) / 6.0)
+            elif i < int(3.0 * args.fps):
+                h_a = max(0.0, 1.0 - (i - int(2.6 * args.fps)) / float(max(1, int(0.4 * args.fps))))
+            else:
+                h_a = 0.0
+            write_frame(arr, ("FINAL SHOT", hook_title, hook_sub, h_a, 0, 0) if h_a > 0.02 else None)
+
+        # 2. 100% LOCKED STILL CAMERA — INSTANT HARD-POP LAYER UPDATES!
+        total_stages = len(stages)
+        for si, st in enumerate(stages):
+            sf = int(st.get("frame_start", locked_f))
+            hold_sec = float(st.get("hold_sec", 0.90))
+            n_hold = max(8, int(round(hold_sec * args.fps)))
+            poly_lbl = st.get("poly_label", "")
+            step_tag = f"LAYER {si + 1:02d} / {total_stages:02d}" + (f"  ·  {poly_lbl}" if poly_lbl else "")
+            title = st["title"]
+            subtitle = st.get("subtitle", "")
+            is_last = (si == total_stages - 1)
+
+            sfx_cues.append({
+                "out_frame": out_idx + 1,
+                "ms": int((out_idx / float(args.fps)) * 1000),
+                "event": "final_reveal_drop" if is_last else "layer_lock",
+                "stage_index": si + 1,
+                "stage": title,
+            })
+
+            base_arr = np.array(Image.open(frame_path(st["dir"], sf)).convert("RGB"))
+            pop_arr = np.clip(base_arr.astype(np.float32) + 9.0, 0, 255).astype(np.uint8)
+            for k in range(n_hold):
+                frame_arr = pop_arr if k == 0 else base_arr
+                write_frame(frame_arr, (step_tag, title, subtitle, 1.0, si + 1, total_stages))
+            timeline_entries.append({"stage": title, "dir": st["dir"], "locked_frame": sf, "hold_frames": n_hold})
+
+        # 3. SEAMLESS UNFREEZE directly from locked_f into full moving climax (f=121..240, 5.0s, zero cut!)
+        uf0 = int(plan.get("unfreeze_start", locked_f + 1))
+        uf1 = int(plan.get("unfreeze_end", 240))
+        sfx_cues.append({
+            "out_frame": out_idx + 1,
+            "ms": int((out_idx / float(args.fps)) * 1000),
+            "event": "climax_unfreeze",
+            "stage": "SEAMLESS UNFREEZE CLIMAX",
+        })
+        last_st = stages[-1]
+        last_tag = f"LAYER {total_stages:02d} / {total_stages:02d}" + (f"  ·  {last_st.get('poly_label', '')}" if last_st.get("poly_label") else "")
+        for rk, rf in enumerate(range(uf0, uf1 + 1)):
+            rarr = np.array(Image.open(frame_path(final_dir, rf)).convert("RGB"))
+            hud_a = max(0.0, 1.0 - rk / float(max(1, int(0.45 * args.fps))))
+            write_frame(rarr, (last_tag, last_st["title"], last_st.get("subtitle", ""), hud_a, total_stages, total_stages) if hud_a > 0.02 else None)
+        timeline_entries.append({"stage": "CLIMAX_UNFREEZE", "dir": final_dir, "play_start": uf0, "play_end": uf1})
+
+        out_mp4 = Path(args.out_mp4)
+        out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        cue_json = out_mp4.with_suffix(".cues.json")
+        atomic_write_json(cue_json, {
+            "fps": args.fps,
+            "style": "locked_pop",
+            "locked_frame": locked_f,
+            "total_frames": out_idx,
+            "duration_sec": round(out_idx / float(args.fps), 3),
+            "timeline": timeline_entries,
+            "cues": sfx_cues,
+        })
+
+        ff_cmd = [
+            "ffmpeg", "-y", "-framerate", str(args.fps),
+            "-i", str(tmp_dir / "f_%05d.png"),
+        ]
+        if args.audio_wav and Path(args.audio_wav).is_file():
+            ff_cmd += ["-i", args.audio_wav, "-c:a", "aac", "-b:a", "320k", "-shortest"]
+        ff_cmd += [
+            *FFMPEG_BT709_FLAGS,
+            "-c:v", "libx264", "-crf", "13", "-preset", "slow",
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            str(out_mp4),
+        ]
+        subprocess.run(ff_cmd, check=True)
+
+    print(f"[cinema_render_driver] Exported BT.709 locked-pop reel ({out_idx}f): {out_mp4} + SFX cues: {cue_json}")
+
+
 def assemble_breakdown_video(args: argparse.Namespace) -> None:
+    if args.style == "locked_pop":
+        assemble_locked_pop_video(args)
+        return
     if args.style == "world_build":
         assemble_world_build_video(args)
         return
@@ -1918,7 +2127,7 @@ def main() -> None:
     p.add_argument("--passes-dir", default="")
     p.add_argument("--out-mp4", default="")
     p.add_argument("--audio-wav", default="")
-    p.add_argument("--style", default="diagonal_wipe", choices=["diagonal_wipe", "layer_stack", "world_build"])
+    p.add_argument("--style", default="diagonal_wipe", choices=["diagonal_wipe", "layer_stack", "world_build", "locked_pop"])
     p.add_argument("--hook-sec", type=float, default=1.5)
     p.add_argument("--final-hold-sec", type=float, default=4.5)
     p.add_argument("--no-hud", action="store_true")
