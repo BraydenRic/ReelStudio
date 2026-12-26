@@ -92,34 +92,40 @@ def sheet(name, col, path, mat, shape, center, size, rotz, tilt, drift):
     a = Vector(center) - o.rotation_euler.to_matrix() @ Vector([size[i] / 2 for i in range(3)]); o.location = a - Vector(drift) / 2; o.keyframe_insert('location', frame=1); o.location = a + Vector(drift) / 2; o.keyframe_insert('location', frame=240); linear(o); return mark(o)
 
 def strata(col):
-    """V3 Pass 2 Sculptural D1 Cloudscape: dramatic sunlit-top / shadowed-belly cumulus banks in the LEFT sky &
-    upper-right REAR sky, with ONLY delicate translucent tendrils grazing the Citadel (never hiding the fortress
-    or hero drop-ship!) plus a warm sunlit dust plume rising from the right canyon base."""
+    """V3 Pass 3 Beer-Lambert Precision D1 Cloudscape:
+    - Left & rear-right sculpted sunlit/shadowed JangaFX cumulus (erode=0 -> zero noise speckles, strictly outside Citadel corridor!)
+    - Sheer translucent wisps (tau ~0.25-0.34 -> 70-78% transparent!) grazing the Citadel so 100% of louver bays, flutes & hero drop-ship shine cleanly!
+    - Low warm golden desert dust plume curling up around the right Citadel plinth (D1 signature)."""
     shp = (300, 110, 34)
-    high_c = author_wisps('wisps2_c', shp, seed=15, cover=.64, stretch=(1.7, 5.2, 3.4))
     wisp_a = author_wisps('wisps2_a', shp, seed=3, cover=.50, stretch=(2.6, 6.8, 4.4))
+    wisp_b = author_wisps('wisps2_b', shp, seed=8, cover=.48, stretch=(3.1, 7.4, 4.8))
+    high_c = author_wisps('wisps2_c', shp, seed=15, cover=.62, stretch=(1.7, 5.2, 3.4))
     h = math.radians(90)
-    # Dramatic D1 cloud shaders: slightly warmer albedo & tighter anisotropy so cloud undersides stay sculpted and dark, never marshmallow white!
-    m_cumulus_L = cloud_mat('V_CloudCumulusL', .040, .54, (.96, .915, .845), erode=.018)
-    m_rear_glow = cloud_mat('V_CloudRearGlow', .026, .64, (1.0, .945, .865), erode=.016)
-    m_veil_cit = cloud_mat('V_CloudVeilCit', .0072, .68, (1.0, .96, .89), erode=0.0)
-    m_dust_plume = cloud_mat('V_CanyonDustPlume', .028, .58, (1.0, .865, .690), erode=.022)
-    m_deck = cloud_mat('V_HighDeck', .0032, .58, (1.0, .975, .93))
+
+    # Pure JangaFX VDB shaders (erode=0 -> crisp organic fluid silhouettes, zero dark edge speckles!)
+    m_cumulus_L = cloud_mat('V_CloudCumulusL', .018, .48, (.95, .895, .815), erode=0.0)
+    m_rear_glow = cloud_mat('V_CloudRearGlow', .014, .60, (1.0, .935, .845), erode=0.0)
+    m_rear_mid  = cloud_mat('V_CloudRearMid',  .011, .56, (.98, .920, .835), erode=0.0)
+    m_dust_base = cloud_mat('V_CanyonDustPlume', .0048, .58, (1.0, .860, .685), erode=0.0)
+    # Sheer translucent citadel grazing wisps (optical depth tau ~0.25-0.34)
+    m_wisp_hi = cloud_mat('V_CitadelWispHi', .0018, .66, (1.0, .955, .885), erode=0.0)
+    m_wisp_lo = cloud_mat('V_CitadelWispLo', .0015, .64, (1.0, .945, .870), erode=0.0)
+    m_deck    = cloud_mat('V_HighDeck', .0028, .58, (1.0, .975, .930))
 
     for nm, idx, mat, cen, sz, rz, dr in [
-        # Monumental sunlit-top / shadowed-belly cumulus deck filling the LEFT sky (D1 composition!)
-        ('Cloud_Left_Hero', 3, m_cumulus_L, (-1280, 3450, 960), (2650, 1250, 480), h - .14, (64, 0, 2)),
-        ('Cloud_Left_Low', 1, m_cumulus_L, (-1880, 4850, 1140), (3400, 1550, 620), h - .08, (76, 0, 2)),
-        # Bright backlit cumulus rising diagonally BEHIND the Citadel's upper-right silhouette (y=4700+, never in front!)
-        ('Cloud_Rear_Right_Hi', 5, m_rear_glow, (1240, 4750, 1340), (2900, 1400, 680), h + .22, (82, 0, 3)),
-        ('Cloud_Rear_Right_Mid', 2, m_rear_glow, (2150, 5600, 940), (3100, 1400, 480), h + .10, (74, 0, 2)),
-        # Warm golden desert dust plume curling diagonally up from the right canyon around the Citadel base (D1 signature!)
-        ('Dust_Plume_Right', 8, m_dust_plume, (780, 2680, 420), (1450, 720, 490), h + .32, (46, 0, 14)),
+        # Monumental sunlit-top / shadowed-belly cumulus strictly in the LEFT sky (right edge at x=-1050, 750m clear of Citadel!)
+        ('Cloud_Left_Hero', 3, m_cumulus_L, (-2150, 3650, 1020), (2200, 950, 460), h - .12, (62, 0, 2)),
+        ('Cloud_Left_Far',  1, m_cumulus_L, (-2950, 5200, 1220), (3000, 1200, 560), h - .08, (74, 0, 2)),
+        # Luminous backlit clouds strictly BEHIND the Citadel (y=5100+) framing its dark right silhouette
+        ('Cloud_Rear_Right_Hi', 5, m_rear_glow, (1580, 5100, 1460), (2600, 1100, 580), h + .20, (82, 0, 3)),
+        ('Cloud_Rear_Center',   2, m_rear_mid,  (180,  5400, 1160), (2800, 1100, 440), h + .06, (72, 0, 2)),
+        # Warm golden desert dust plume curling low around the right Citadel plinth (y=2560, low z=260!)
+        ('Dust_Plume_Base', 8, m_dust_base, (760, 2560, 260), (1320, 480, 250), h + .28, (42, 0, 10)),
     ]:
         sheared_cloud(nm, col, idx, mat, cen, sz, rz, dr)
-    # Two delicate translucent wind-shredded tendrils grazing the upper-mid Citadel (lets 85%+ of architecture & drop-ship shine cleanly!)
-    sheet('Citadel_Tendril_0', col, wisp_a, m_veil_cit, shp, (-340, 2480, 820), (2150, 580, 195), .07, (.03, -.04), (58, 0, 0))
-    sheet('Citadel_Tendril_1', col, wisp_a, m_veil_cit, shp, (620, 2860, 720), (1950, 540, 180), -.08, (-.02, .05), (64, 0, 0))
+    # Two delicate translucent wind-shredded tendrils skimming the Citadel without hiding architecture or drop-ship!
+    sheet('Citadel_Wisp_Upper', col, wisp_a, m_wisp_hi, shp, (-260, 2520, 890), (2100, 320, 145), .07, (.03, -.04), (58, 0, 0))
+    sheet('Citadel_Wisp_Right', col, wisp_b, m_wisp_lo, shp, (540,  2650, 740), (1650, 280, 125), -.08, (-.02, .05), (64, 0, 0))
     sheet('Strata_High', col, high_c, m_deck, shp, (400, 9200, 2600), (13000, 3900, 780), .10, (0, 0), (110, 0, 0))
 
 def smog(col):

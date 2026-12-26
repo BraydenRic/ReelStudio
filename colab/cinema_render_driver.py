@@ -694,13 +694,13 @@ def run_in_blender(args: argparse.Namespace) -> None:
         nt.links.new(ao.outputs["AO"], mix_col.inputs["Factor"])
         nt.links.new(mix_col.outputs["Result"], bsdf.inputs["Base Color"])
 
-        # Sleek dark graphite ILM/Weta wireframe: razor-fine world hairline (0.00025m) on near sculpted meshes
-        # + crisp amber topographic grid on the Wadi Rum satellite DEM (MicroDisp disabled during wireframe stage!).
+        # Sleek dark graphite ILM/Weta wireframe: razor-fine world hairline (0.00028m) on all foreground & LOD0 cliffs
+        # + crisp amber topographic grid strictly on the far basin & Wadi Rum satellite DEM (Z > 1800m, never blowing out LOD0 cliffs!).
         cam_d = nt.nodes.new("ShaderNodeCameraData")
         far_mask = nt.nodes.new("ShaderNodeMapRange")
         far_mask.clamp = True
-        far_mask.inputs["From Min"].default_value = 140.0
-        far_mask.inputs["From Max"].default_value = 550.0
+        far_mask.inputs["From Min"].default_value = 1800.0
+        far_mask.inputs["From Max"].default_value = 3400.0
         far_mask.inputs["To Min"].default_value = 0.0
         far_mask.inputs["To Max"].default_value = 0.65
         nt.links.new(cam_d.outputs["View Z Depth"], far_mask.inputs["Value"])

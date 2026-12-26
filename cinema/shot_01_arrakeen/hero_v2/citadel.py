@@ -374,7 +374,7 @@ def _ship_mats():
         g.set(b.inputs['Base Color'], c); g.set(b.inputs['Roughness'], g.ramp(n, .3, .7, .48, .82)); b.inputs['Metallic'].default_value = .35
         bp = g.n('ShaderNodeBump'); bp.inputs['Distance'].default_value = .10; g.set(bp.inputs['Height'], g.noise(p, 2.2, 6, .7)); g.set(b.inputs['Normal'], bp.outputs[0]); return m
     blade = bpy.data.materials.new('Ship_Blade'); b = next(n for n in blade.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (.10, .085, .068, 1); b.inputs['Roughness'].default_value = .45; b.inputs['Alpha'].default_value = .92
-    return [hull('Ship_Hull', (.135, .112, .086), .45), hull('Ship_Dark', (.040, .035, .030), .18), flat('Ship_Engine', (.03, .02, .015), .6, emit=(1.0, .50, .20), strength=1.6), blade]
+    return [hull('Ship_Hull', (.135, .112, .086), .45), hull('Ship_Dark', (.040, .035, .030), .18), flat('Ship_Engine', (.03, .02, .015), .6, emit=(1.0, .48, .16), strength=4.5), blade]
 
 def _loft(prof, n, L, M=0, sq=.55):
     """Superellipse loft along X. prof rows: (x, half width, half height, z) in hull lengths. sq<1 squares the section off."""

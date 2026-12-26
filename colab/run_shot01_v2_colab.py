@@ -48,7 +48,8 @@ def main() -> None:
     ap.add_argument("--res", default="1440x2560_vertical")
     ap.add_argument("--start-frame", type=int, default=1)
     ap.add_argument("--end-frame", type=int, default=240)
-    ap.add_argument("--hero-still-only", action="store_true", help="Render cloud-native G4 ULTRA lookdev pack (f1, f120 + 4 crops, f240, wireframe f15)")
+    ap.add_argument("--hero-still-only", action="store_true", help="Render cloud-native G4/L4 ULTRA lookdev pack")
+    ap.add_argument("--still-frames", default="1,120,240", help="Comma-separated frames for --hero-still-only")
     ap.add_argument("--allow-fallback-gpu", action="store_true", help="Allow A100/L4 (>=20 GB) if G4/H100 unavailable")
     ap.add_argument("--skip-exr-drive-sync", action="store_true")
     args = ap.parse_args()
@@ -158,7 +159,8 @@ def main() -> None:
         if args.force_rebuild and still_dir.exists():
             shutil.rmtree(still_dir)
         still_dir.mkdir(parents=True, exist_ok=True)
-        for f in (1, 120, 240):
+        still_frames = [int(x.strip()) for x in args.still_frames.split(",") if x.strip()]
+        for f in still_frames:
             t0 = time.time()
             run([
                 str(bl_bin), "-b", "--python-exit-code", "1", str(blend_path), "-P", str(drv_script), "--",
@@ -173,7 +175,7 @@ def main() -> None:
             "--mode", "finish", "--res", args.res, "--mist-lift", "0.0", *finish_arg,
             "--out-dir", str(still_dir), "--exr-dir", str(still_dir / "exr/beauty"),
         ], env=env)
-        # Also render 1 frame of `01_wireframe` (f=15) to verify clean photogrammetry cliff & Wadi Rum DEM wireframe!
+        # Also render locked-pop wireframe check on f=120 (exact locked_pop breakdown frame!)
         import json as _json
         wf_plan = still_dir / "wf_check_plan.json"
         wf_plan.write_text(_json.dumps({
@@ -182,7 +184,8 @@ def main() -> None:
             "stages": [{
                 "dir": "01_wireframe_check", "title": "WIREFRAME CHECK",
                 "collections": ["01_Rampart_Figure", "02_Canyon_Cliffs"],
-                "frame_start": 15, "frame_end": 15, "use_wireframe_shader": True, "samples": 24,
+                "hide_name_prefixes": ["Hero_Figure", "Fig_"],
+                "frame_start": 120, "frame_end": 120, "use_wireframe_shader": True, "samples": 48,
             }],
         }))
         run([
@@ -190,27 +193,23 @@ def main() -> None:
             "--mode", "progressive_layers", "--res", args.res,
             "--stage-plan", str(wf_plan), *opt_flags, "--mist-lift", "0.0", "--out-dir", str(still_dir),
         ], env=env)
-        # Generate full-res masters + 4 surgical 100% inspection crops for ruthless cloud-native G4 lookdev!
+        # Generate full-res masters + surgical 100% inspection crops for ruthless cloud-native lookdev!
         out_pack = still_dir / "approval_pack"
         out_pack.mkdir(parents=True, exist_ok=True)
-        for f in (1, 120, 240):
+        for f in still_frames:
             src = still_dir / f"passes/99_final_grade/f_{f:04d}.png"
             im = Image.open(src).convert("RGB")
             w, h = im.size
             im.save(out_pack / f"{vtag}_ultra_f{f:04d}_full.jpg", quality=95)
             if f == 1:
-                # 100% shadowed foreground sand + boots + debris crop
                 im.crop((int(w * 0.04), int(h * 0.68), int(w * 0.88), int(h * 0.99))).save(out_pack / f"{vtag}_ultra_f0001_crop_sand.jpg", quality=95)
             elif f == 120:
-                # 1) Foreground figure, spiral puttees, relay box & airborne sand sparks
                 im.crop((int(w * 0.14), int(h * 0.58), int(w * 0.99), int(h * 0.92))).save(out_pack / f"{vtag}_ultra_f0120_crop_fg_relay.jpg", quality=95)
-                # 2) Mid-Citadel flank micro-architecture + hero descending drop-ship + multi-layer clouds
                 im.crop((int(w * 0.08), int(h * 0.04), int(w * 0.96), int(h * 0.48))).save(out_pack / f"{vtag}_ultra_f0120_crop_citadel_clouds.jpg", quality=95)
-                # 3) Midground city + closer banking ornithopters + LOD0 cliffs
                 im.crop((int(w * 0.04), int(h * 0.42), int(w * 0.96), int(h * 0.72))).save(out_pack / f"{vtag}_ultra_f0120_crop_city_thopters.jpg", quality=95)
-        wf_src = still_dir / "passes/01_wireframe_check/f_0015.png"
+        wf_src = still_dir / "passes/01_wireframe_check/f_0120.png"
         if wf_src.is_file():
-            Image.open(wf_src).convert("RGB").save(out_pack / f"{vtag}_ultra_f0015_wireframe.jpg", quality=95)
+            Image.open(wf_src).convert("RGB").save(out_pack / f"{vtag}_ultra_f0120_wireframe.jpg", quality=95)
         tar_p = Path(f"/content/shot01_{vtag}_lookdev_pack.tar")
         with tarfile.open(tar_p, "w") as tf:
             for p in sorted(out_pack.iterdir()):
