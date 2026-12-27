@@ -155,3 +155,15 @@ Sound is **50% of whether a 10-second city shot gives chills**. Never drop one m
     - All 6 V2 progressive breakdown layers (`01_wireframe` with `emission_sampling="NONE"`, `02_canyon_scans`, `03_city`, `04_citadel`, `05_materials`, `06_atmosphere` — **262 frames**): **`24m 33s`** total.
     - **End-to-End V2 ULTRA Total on G4:** **`242.6 min` (`4h 03m`) | `50.44 CCU` total** (240/240 Dual-EXRs synced to Drive + both verified `1440×2560 @ 24fps` BT.709 `-14.0 / -13.9 LUFS` MP4s).
 - **Pre-Baked Cache Persistence:** Backing up `assets_v2/fig_cache` (cloth `.pc2` bakes) and `assets_v2/vdb_cache` to `My Drive/ReelStudioCinema/cache/v2_caches/` saves **~12 minutes** on every fresh VM rebuild.
+
+---
+
+## Verified Shot 01 V3 ULTRA Production Benchmarks (Colab L4 22.5 GB Ada RT + Locked-Pop Breakdown, Blender 5.2.6 LTS)
+- **Scene Complexity (`--quality ultra`, V3 10/10 Pass 3):** `8,145,335` unique / **`473,972,307` instanced polygons**, 31 Poly Haven 4K photogrammetry scans (`LOD0`/`LOD1`), `0.75px` pixel-space adaptive micro-displacement (parapet + sand), `150` 4K tiled textures (`use_texture_cache = True`), Beer-Lambert multi-scatter JangaFX OpenVDB cloudscape (`volume_bounces=2`, `erode=0`), 3.5× denser Citadel micro-architecture (`17,616` detail faces), 10 animated aircraft (incl. 132 m descending Hero Drop-Ship & banking ornithopters), spiral cloth puttees, and 2,200 backlit airborne sand sparks.
+- **Cloud-Native Lookdev Loop (L4 Ada RT, `2.73 CCU/hr`):** Ran 3 full-res `1440×2560` ULTRA critique passes (`f=1, 120, 240` + native 100% crops + graphite wireframe check) directly on L4 for **~2.7 CCU total** (`~0.6–0.9 CCU` per pass), eliminating every CG tell before committing to 240 frames.
+- **Full 240-Frame V3 Production Run on L4 (`128 spp`, `min=36`, `noise=0.024`, `vb=2`, `step_rate=2.0`, `max_bounces=6`, `use_persistent_data=True`):**
+  - Steady warm speed: **`~171–181s/frame`** (vs `293s/frame` on A100-40GB — L4 Ada RT cores are **1.6× faster and 3.5× cheaper** than A100!).
+  - Peak host RAM: **`~19.4 / 53.0 GB`** (zero OOM or PCIe spill on 22.5 GB VRAM thanks to tiled texture streaming).
+  - `--mode finish` (65mm film finish across 240 EXRs): **`12m 48s`**.
+  - `locked_pop` 8-layer viral breakdown (`stage_plan_v3_locked_pop.json` — 4.0s moving hook → 8 instant-pop layers on locked `f=120` → 5.0s seamless unfreeze, `389f`): all 7 locked renders finished in **`6m 34s`** total!
+  - **End-to-End V3 Total on L4:** **`744.8 min` (`12h 25m`) | `34.36 CCU` total** (`240/240` Dual-EXRs + `shot_01_arrakeen_v3_final_10s.mp4` [`52.4 MB`] + `shot_01_arrakeen_v3_how_it_was_built.mp4` [`51.3 MB`] synced to `My Drive/ReelStudioCinema/renders/shot_01_arrakeen_v3/`).
