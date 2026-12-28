@@ -294,7 +294,7 @@
       "enabled": true,
       "handle": "crisp.matter",
       "method": "tiktok_studio",
-      "synced_through": "2027-01-01",
+      "synced_through": "2027-01-13",
       "synced_folders": [
         "03",
         "04",
@@ -317,9 +317,29 @@
         "21",
         "22",
         "23",
-        "24"
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44"
       ],
-      "note": "All 22 ASMR Reels (#03-24, skipping old animal #01-02) scheduled in TikTok Studio under @crisp.matter (Dec 22 1:00 PM through Jan 1 7:30 PM PT; #22 Bare-Bench 2x Scraper Dec 31 7:30 PM, #23 Molten Glass Folds Jan 1 1:00 PM, #24 Cascading Obsidian Pours V2 Jan 1 7:30 PM; AI-generated ON). Rename IG @offbeat.zoo -> @crisp.matter + set TikTok display name 'crisp matter \u00b7 ASMR' on ~Dec 29-30."
+      "note": "100% synced in TikTok Studio under @crisp.matter through Wed Jan 13 1:00 PM PT (#03-24 Dec 22-Jan 1; replaced V2 matte-black #21-23 + #25-44 scheduled Jan 2 1:00 PM through Jan 13 1:00 PM PT, AI-generated ON)."
     },
     "nearunreal": {
       "enabled": false,
