@@ -41,14 +41,42 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 2 — Dec 28, 2026 (`120` Flow Credits Total — Staged in Review Tab)
+## Owner Taste & Pattern Lock (Distilled From `PROTO 1–24` — Dec 28, 2026)
 
-| ID | Concept & Source Niche | Specs | Master File |
-| :--- | :--- | :--- | :--- |
-| **`PROTO 5`** | **Thalassophobia Paddleboard Ocean Dip POV** (`55.1M` niche) | `9.8s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p5_ocean_dip_1440p.mp4` |
-| **`PROTO 6`** | **Midnight Sleeper Train + Lightning Silhouette** (`86.8M` niche) | `8.0s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p6_sleeper_train_1440p.mp4` |
-| **`PROTO 7`** | **Living Giant Mossy Sea Turtle Teahouse** (`149.8M` niche) | `9.8s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p7_turtle_teahouse_1440p.mp4` |
-| **`PROTO 8`** | **Street-Cam Asphalt Folding Into Waterfall Canyon** (`138.9M` niche) | `9.8s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p8_street_canyon_1440p.mp4` |
+### Proven Winning DNA Families (Double Down!)
+1. **Tiny Living Worlds Inside Everyday Objects (Macro Magic — #1 Highest Hit Rate):**
+   - `PROTO 15` (*Pocket Watch → Living Winter Village*) — **"really good"**
+   - `PROTO 24` (*Ebony Music Box → Levitating Solar System*) — **"pretty good"**
+   - `PROTO 9` (*Coffee Mug → Stormy Ocean Tall Ship*) — **"pretty good"**
+   - `PROTO 21` (*Molten 24K Gold Drop → Fractal Gold Cathedral*) — **"cool"**
+   - `PROTO 18` (*3 AM Tokyo Vending Machine → Bottled Fireflies*) — **"interesting"**
+2. **Cozy / Mundane Transit Window → Surreal or Eerie Sky Reveal (Co-Highest Hit Rate):**
+   - `PROTO 16` (*Night Airplane Cabin Window → Glowing Supercell Vortex*) — **"really good"**
+   - `PROTO 6` (*Midnight Sleeper Train → Lightning Silhouette*) — **"I like it"**
+   - `PROTO 11` (*Subway Doors Chime Open → 30,000 Ft Golden Cloud Sea*) — **"pretty good"**
+3. **Locked-Off Empty Architecture → Exploding Self-Assembling Sanctuary (`PROTO 3` Family):**
+   - `PROTO 3` (*Cardboard Crate → Luxury Loft*) — **STANDOUT WINNER**
+   - `PROTO 13` (*Brass Trunk → Rainy Concrete Bunker Lounge*) — **"pretty good"**
+   - `PROTO 22` (*Single Seed Packet → Exploding Victorian Glasshouse*) — **"pretty good"**
+4. **"No CGI" Practical Hollywood Movie Soundstage Miniatures (`PROTO 2` Family):**
+   - `PROTO 2` (*Wave Tank Flooding Miniature Miami*) — **STANDOUT WINNER**
+   - `PROTO 10` (*Pyro Volcano Erupting Over Miniature Alpine Village*) — **"pretty good"**
+   - `PROTO 20` (*Soundstage Turbine Tornado Over Miniature Diner*) — *"alright"* *(water & fire/lava hit harder than dust)*
+
+### Hard Veto List (NEVER Repeat!)
+- **NO underwater / ocean-abyss thalassophobia POVs:** `PROTO 5` (*mid, doesn't make sense*), `PROTO 14` (*bad*), `PROTO 17` (*horrible*) — 0/3 hit rate.
+- **NO floaty first-person walking/driving POV reveals:** `PROTO 12` (*Giza tent POV — dog shit*), `PROTO 23` (*dashcam fog — mid*) — anchored macro, locked tripod, seated window frames, or warehouse BTS beat moving POV cameras every single time.
+
+---
+
+## Wave 2 — Dec 28, 2026 (`120` Flow Credits Total)
+
+| ID | Concept & Source Niche | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 5`** | **Thalassophobia Paddleboard Ocean Dip POV** (`55.1M` niche) | ❌ Rejected (*mid, doesn't make sense*) | *Dropped — not posted* | `9.8s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p5_ocean_dip_1440p.mp4` |
+| **`PROTO 6`** | **Midnight Sleeper Train + Lightning Silhouette** (`86.8M` niche) | ✅ **Liked** (*"I like prototype 6"*) | `@softspots3` `43-midnight-sleeper-train` | `8.0s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p6_sleeper_train_1440p.mp4` |
+| **`PROTO 7`** | **Living Giant Mossy Sea Turtle Teahouse** (`149.8M` niche) | ✅ Decent (*"alright"*) | `@the.endless.place` `#41` (`Dec 31 18:30 PT`) | `9.8s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p7_turtle_teahouse_1440p.mp4` |
+| **`PROTO 8`** | **Street-Cam Asphalt Folding Into Waterfall Canyon** (`138.9M` niche) | ⏸️ Unrated (skipped in review) | *Held in Review tab* | `9.8s`, `1440×2560 @ 30fps` | `/home/lm1/88lab/viral_prototypes_dec28/final/p8_street_canyon_1440p.mp4` |
 
 ### Exact Prompts (Wave 2)
 - **`PROTO 5` (Thalassophobia Paddleboard Ocean Dip POV):**
@@ -66,14 +94,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 3 — Dec 28, 2026 (`120` Flow Credits Total — Staged in Review Tab)
+## Wave 3 — Dec 28, 2026 (`120` Flow Credits Total)
 
-| ID | Concept & Source Niche | Specs | Master File |
-| :--- | :--- | :--- | :--- |
-| **`PROTO 9`** | **Overhead Coffee Mug → Miniature Stormy Ocean Tall Ship** (Macro Surreal Illusion) | `9.83s`, `1440×2560 @ 30fps`, `23.18 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p9_coffee_ocean_1440p.mp4` |
-| **`PROTO 10`** | **"No CGI" Practical-Effects Pyro Volcano Over Miniature Alpine Village** (`PROTO 2` evolution) | `8.83s`, `1440×2560 @ 30fps`, `22.00 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p10_volcano_bts_1440p.mp4` |
-| **`PROTO 11`** | **Gritty Underground Subway Doors Open 30,000 Ft Above Golden Cloud Sea** (Liminal Commuter Twist) | `7.27s` (`2.6→9.8s`), `1440×2560 @ 30fps`, `13.55 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p11_subway_clouds_1440p.mp4` |
-| **`PROTO 12`** | **First-Person GoPro Tent Flap POV — Live Construction of Great Pyramid of Giza** (Historical Time-Travel POV) | `9.83s`, `1440×2560 @ 30fps`, `25.05 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p12_pyramid_pov_1440p.mp4` |
+| ID | Concept & Source Niche | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 9`** | **Overhead Coffee Mug → Miniature Stormy Ocean Tall Ship** (Macro Surreal Illusion) | ✅ **Pretty good** | `@near.unreal` `#28` (`Dec 31 16:00 PT`) | `9.83s`, `1440×2560 @ 30fps`, `23.18 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p9_coffee_ocean_1440p.mp4` |
+| **`PROTO 10`** | **"No CGI" Practical-Effects Pyro Volcano Over Miniature Alpine Village** (`PROTO 2` evolution) | ✅ **Pretty good** | `@unmade.frames` `#26` (`Dec 30 19:30 PT`) | `8.83s`, `1440×2560 @ 30fps`, `22.00 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p10_volcano_bts_1440p.mp4` |
+| **`PROTO 11`** | **Gritty Underground Subway Doors Open 30,000 Ft Above Golden Cloud Sea** (Liminal Commuter Twist) | ✅ **Pretty good** | `@the.endless.place` `#40` (`Dec 31 12:30 PT`) | `7.27s` (`2.6→9.8s`), `1440×2560 @ 30fps`, `13.55 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p11_subway_clouds_1440p.mp4` |
+| **`PROTO 12`** | **First-Person GoPro Tent Flap POV — Live Construction of Great Pyramid of Giza** (Historical POV) | ❌ Rejected (*"dog shit"*) | *Dropped — not posted* | `9.83s`, `1440×2560 @ 30fps`, `25.05 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p12_pyramid_pov_1440p.mp4` |
 
 ### Exact Prompts (Wave 3)
 - **`PROTO 9` (Coffee Mug → Miniature Stormy Ocean Tall Ship):**
@@ -91,14 +119,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 4 — Dec 28, 2026 (`120` Flow Credits Total — Staged in Review Tab)
+## Wave 4 — Dec 28, 2026 (`120` Flow Credits Total)
 
-| ID | Concept & Source Niche | Specs | Master File |
-| :--- | :--- | :--- | :--- |
-| **`PROTO 13`** | **Exploding Brass Leather Trunk → Rainy Forest Concrete Bunker Lounge** (`PROTO 3` evolution) | `8.63s`, `1440×2560 @ 30fps`, `12.30 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p13_trunk_bunker_1440p.mp4` |
-| **`PROTO 14`** | **Underwater Frameless Glass Elevator Plunging Into Manta Ray Coral Abyss** (Thalassophobia / Wonder) | `9.83s`, `1440×2560 @ 30fps`, `21.59 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p14_ocean_elevator_1440p.mp4` |
-| **`PROTO 15`** | **Extreme Macro Antique Pocket Watch → Living Snowing Winter Village & Train** (Macro Miniature Magic) | `9.83s`, `1440×2560 @ 30fps`, `23.12 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p15_watch_village_1440p.mp4` |
-| **`PROTO 16`** | **Nighttime Airplane Cabin Window Over Lightning-Flashing Supercell Sky Vortex** (`13.4M` plane niche) | `8.83s`, `1440×2560 @ 30fps`, `11.24 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p16_plane_vortex_1440p.mp4` |
+| ID | Concept & Source Niche | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 13`** | **Exploding Brass Leather Trunk → Rainy Forest Concrete Bunker Lounge** (`PROTO 3` evolution) | ✅ **Pretty good** | `@softspots3` `41-exploding-bunker-trunk` | `8.63s`, `1440×2560 @ 30fps`, `12.30 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p13_trunk_bunker_1440p.mp4` |
+| **`PROTO 14`** | **Underwater Frameless Glass Elevator Plunging Into Manta Ray Coral Abyss** (Thalassophobia) | ❌ Rejected (*"bad"*) | *Dropped — not posted* | `9.83s`, `1440×2560 @ 30fps`, `21.59 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p14_ocean_elevator_1440p.mp4` |
+| **`PROTO 15`** | **Extreme Macro Antique Pocket Watch → Living Snowing Winter Village & Train** (Macro Magic) | ⭐ **REALLY GOOD** | `@near.unreal` `#26` (`Dec 30 16:00 PT`) | `9.83s`, `1440×2560 @ 30fps`, `23.12 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p15_watch_village_1440p.mp4` |
+| **`PROTO 16`** | **Nighttime Airplane Cabin Window Over Lightning-Flashing Supercell Sky Vortex** (`13.4M` niche) | ⭐ **REALLY GOOD** | `@the.endless.place` `#39` (`Dec 30 18:30 PT`) | `8.83s`, `1440×2560 @ 30fps`, `11.24 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p16_plane_vortex_1440p.mp4` |
 
 ### Exact Prompts (Wave 4)
 - **`PROTO 13` (Exploding Brass Leather Trunk → Rainy Forest Bunker Lounge):**
@@ -116,14 +144,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 5 — Dec 28, 2026 (`120` Flow Credits Total — Staged in Review Tab)
+## Wave 5 — Dec 28, 2026 (`120` Flow Credits Total)
 
-| ID | Concept & Source Niche | Specs | Master File |
-| :--- | :--- | :--- | :--- |
-| **`PROTO 17`** | **Backyard Pool Turns Invisible Glass Over 500-Ft Ocean Abyss** (Thalassophobia Twist) | `9.83s`, `1440×2560 @ 30fps`, `23.55 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p17_pool_abyss_1440p.mp4` |
-| **`PROTO 18`** | **Rainy 3 AM Tokyo Vending Machine → Bottled Golden Fireflies** (Studio Ghibli Realism) | `9.83s`, `1440×2560 @ 30fps`, `20.45 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p18_tokyo_vending_1440p.mp4` |
-| **`PROTO 19`** | **Icelandic Basalt Cliff Awakens — Glowing Molten Amber Eyes** (Megalophobia Awe) | `9.00s`, `1440×2560 @ 30fps`, `18.99 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p19_mountain_giant_1440p.mp4` |
-| **`PROTO 20`** | **"No CGI" Soundstage Turbine Tornado Destroying Miniature 1950s Diner** (`PROTO 2` evolution) | `9.50s`, `1440×2560 @ 30fps`, `22.14 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p20_tornado_bts_1440p.mp4` |
+| ID | Concept & Source Niche | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 17`** | **Backyard Pool Turns Invisible Glass Over 500-Ft Ocean Abyss** (Thalassophobia Twist) | ❌ Rejected (*"horrible"*) | *Dropped — not posted* | `9.83s`, `1440×2560 @ 30fps`, `23.55 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p17_pool_abyss_1440p.mp4` |
+| **`PROTO 18`** | **Rainy 3 AM Tokyo Vending Machine → Bottled Golden Fireflies** (Studio Ghibli Realism) | ✅ **Interesting** | `@near.unreal` `#30` (`Jan 01 16:00 PT`) | `9.83s`, `1440×2560 @ 30fps`, `20.45 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p18_tokyo_vending_1440p.mp4` |
+| **`PROTO 19`** | **Icelandic Basalt Cliff Awakens — Glowing Molten Amber Eyes** (Megalophobia Awe) | ✅ Decent (*"alright"*) | `@the.endless.place` `#42` (`Jan 01 12:30 PT`) | `9.00s`, `1440×2560 @ 30fps`, `18.99 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p19_mountain_giant_1440p.mp4` |
+| **`PROTO 20`** | **"No CGI" Soundstage Turbine Tornado Destroying Miniature 1950s Diner** (`PROTO 2` evolution) | ✅ Decent (*"alright"*) | `@unmade.frames` `#27` (`Dec 31 13:30 PT`) | `9.50s`, `1440×2560 @ 30fps`, `22.14 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p20_tornado_bts_1440p.mp4` |
 
 ### Exact Prompts (Wave 5)
 - **`PROTO 17` (Backyard Pool Turns Invisible Glass Over 500-Ft Ocean Abyss):**
@@ -141,14 +169,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 6 — Dec 28, 2026 (`180` Flow Credits Including 2 Quality Re-Rolls on `PROTO 21` — Staged in Review Tab)
+## Wave 6 — Dec 28, 2026 (`180` Flow Credits Including 2 Quality Re-Rolls on `PROTO 21`)
 
-| ID | Concept & Source Niche | Specs | Master File |
-| :--- | :--- | :--- | :--- |
-| **`PROTO 21`** | **Molten 24K Gold Drop → Fractal Gold Gothic Cathedral** (Matte-Black Macro Luxury — v3 single-shot lock) | `7.63s` (`0.0→7.6s`), `1440×2560 @ 30fps`, `11.06 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p21_gold_cathedral_1440p.mp4` |
-| **`PROTO 22`** | **Single Seed Packet → Exploding Victorian Botanical Sanctuary** (`PROTO 3` evolution) | `8.33s` (`0.0→8.3s`), `1440×2560 @ 30fps`, `18.12 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p22_seed_glasshouse_1440p.mp4` |
-| **`PROTO 23`** | **Dashcam Drives Into Fog → Infinite Concrete Sky-Highway Above Clouds** (Liminal Road-Trip Wonder) | `9.00s` (`0.0→9.0s`), `1440×2560 @ 30fps`, `13.52 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p23_fog_skyhighway_1440p.mp4` |
-| **`PROTO 24`** | **Carved Ebony Music Box → Levitating Glowing Miniature Solar System** (Extreme Macro Magic) | `9.20s` (`0.0→9.2s`), `1440×2560 @ 30fps`, `14.76 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p24_musicbox_solar_1440p.mp4` |
+| ID | Concept & Source Niche | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 21`** | **Molten 24K Gold Drop → Fractal Gold Gothic Cathedral** (Matte-Black Macro Luxury — v3 single-shot) | ✅ **Cool** | `@near.unreal` `#29` (`Jan 01 10:00 PT`) | `7.63s` (`0.0→7.6s`), `1440×2560 @ 30fps`, `11.06 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p21_gold_cathedral_1440p.mp4` |
+| **`PROTO 22`** | **Single Seed Packet → Exploding Victorian Botanical Sanctuary** (`PROTO 3` evolution) | ✅ **Pretty good** | `@softspots3` `42-exploding-botanical-seed` | `8.33s` (`0.0→8.3s`), `1440×2560 @ 30fps`, `18.12 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p22_seed_glasshouse_1440p.mp4` |
+| **`PROTO 23`** | **Dashcam Drives Into Fog → Infinite Concrete Sky-Highway Above Clouds** (Liminal Road POV) | ❌ Rejected (*"mid"*) | *Dropped — not posted* | `9.00s` (`0.0→9.0s`), `1440×2560 @ 30fps`, `13.52 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p23_fog_skyhighway_1440p.mp4` |
+| **`PROTO 24`** | **Carved Ebony Music Box → Levitating Glowing Miniature Solar System** (Extreme Macro Magic) | ✅ **Pretty good** | `@near.unreal` `#27` (`Dec 31 10:00 PT`) | `9.20s` (`0.0→9.2s`), `1440×2560 @ 30fps`, `14.76 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p24_musicbox_solar_1440p.mp4` |
 
 ### Exact Prompts (Wave 6)
 - **`PROTO 21` (Molten 24K Gold Drop → Fractal Gold Gothic Cathedral — v3 Single-Shot QA Winner):**
