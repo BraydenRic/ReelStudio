@@ -1,1 +1,1 @@
-every bounce spawns a marble until it locks ✨
+64 marbles, shrinking ring — only 1 survives ✨

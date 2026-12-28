@@ -7,6 +7,14 @@ satisfying videos … explore different genres and themes"). Template 1 = the
 marble music Reels, exact recipe in `marble/README.md` → "NEW SONG: the exact
 recipe". Other Blender formats come later (user: "keep that in mind").
 
+## Creative Direction Lock (2026-12-28 Owner Review + Analytics)
+
+- **ZERO `"guess the song"` Reels:** Outperformed 25× by unfinished-suspense physics outcomes (`#33` 1,687 views / `12.5s` watch, `#35` 1,357 views / `14.5s` watch vs `33–106` views for song guesses).
+- **APPROVED WINNERS TO DOUBLE DOWN ON:**
+  1. **Color-Faction Territory Turf Wars** (e.g., *cyan, coral, or gold — who takes the hex board?* — proven breakout format & explicitly praised by owner).
+  2. **Multi-Marble Elimination Battle Royales** (e.g., *64 marbles, shrinking ring — only 1 survives*, or rising-gravity last-survivor arenas where viewers root for a marble to survive).
+- **REJECTED / AVOID:** Abstract spawn-on-bounce lock (`#40`, dropped) and shrinking-polygon single-marble bounce (`#43`, dropped) — lack an immediately readable, high-stakes hook.
+
 ## Setup
 
 - **2026-12-12: Instagram @88chimes** made by the user in the phone app and
