@@ -1,0 +1,5 @@
+How Arrakeen was built in Blender 5.2 (7 layers → native 4K).
+
+Wireframe → 8K Megascans terrain → cloth sim → 1,192 city blocks → 1.58 km Citadel & rigged ornithopters → 8K PBR → OpenVDB clouds.
+
+#blender3d #vfxbreakdown #dune #cgi #3dart
