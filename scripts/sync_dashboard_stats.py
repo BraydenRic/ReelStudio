@@ -19,6 +19,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -73,6 +74,35 @@ REEL_METRICS = [
     "ig_reels_video_view_total_time",
 ]
 
+FB_REEL_CANDIDATE_METRICS = [
+    "fb_reels_total_plays",
+    "blue_reels_play_count",
+    "fb_reels_replay_count",
+    "post_video_views",
+    "post_video_views_unique",
+    "post_video_avg_time_watched",
+    "post_video_view_time",
+    "post_video_social_actions",
+    "post_impressions_unique",
+    "post_media_view",
+    "post_total_media_view_unique",
+    "total_video_views",
+    "total_video_views_unique",
+    "total_video_avg_time_watched",
+    "total_video_view_total_time",
+    "total_video_impressions",
+    "total_video_impressions_unique",
+]
+
+FB_PAGE_CANDIDATE_METRICS = [
+    "page_media_view",
+    "page_total_media_view_unique",
+    "page_video_views",
+    "page_views_total",
+    "page_post_engagements",
+    "page_follows",
+]
+
 # All 10 managed video accounts with curated display metadata & accent colors
 ACCOUNT_DEFS = [
     {
@@ -83,6 +113,7 @@ ACCOUNT_DEFS = [
         "accent": "#34D399",  # emerald mint
         "api": "facebook",
         "id_env": "SAMESTREET_IG_USER_ID",
+        "fb_page_id_env": "SAMESTREET_FB_PAGE_ID",
         "token_env": "SAMESTREET_FB_PAGE_TOKEN",
         "kind": "reelpost",
     },
@@ -94,6 +125,7 @@ ACCOUNT_DEFS = [
         "accent": "#FBBF24",  # warm amber
         "api": "facebook",
         "id_env": "SOFTSPOTS_IG_USER_ID",
+        "fb_page_id_env": "SOFTSPOTS_FB_PAGE_ID",
         "token_env": "SOFTSPOTS_FB_PAGE_TOKEN",
         "kind": "softspots",
     },
@@ -127,6 +159,7 @@ ACCOUNT_DEFS = [
         "accent": "#2DD4BF",  # ocean teal
         "api": "facebook",
         "id_env": "NEVERPLACES_IG_USER_ID",
+        "fb_page_id_env": "NEVERPLACES_FB_PAGE_ID",
         "token_env": "NEVERPLACES_FB_PAGE_TOKEN",
         "kind": "reelpost",
     },
@@ -160,6 +193,7 @@ ACCOUNT_DEFS = [
         "accent": "#C084FC",  # soft lavender
         "api": "facebook",
         "id_env": "ENDLESSPLACE_IG_USER_ID",
+        "fb_page_id_env": "ENDLESSPLACE_FB_PAGE_ID",
         "token_env": "ENDLESSPLACE_FB_PAGE_TOKEN",
         "kind": "reelpost",
     },
@@ -171,6 +205,7 @@ ACCOUNT_DEFS = [
         "accent": "#F59E0B",  # champagne gold
         "api": "facebook",
         "id_env": "CHIMES88_IG_USER_ID",
+        "fb_page_id_env": "CHIMES88_FB_PAGE_ID",
         "token_env": "CHIMES88_FB_PAGE_TOKEN",
         "kind": "reelpost",
     },
@@ -338,6 +373,345 @@ def fetch_media_metrics(adef: dict, media_id: str, token: str) -> dict:
                         out[name] = vals[0]["value"]
                 out["live_insights"] = True
     return out
+
+
+def extract_fb_video_id(fb_url: str | None) -> str:
+    if not fb_url:
+        return ""
+    s = str(fb_url).strip()
+    m = re.search(r"/(?:reel|videos)/(\d+)", s)
+    if m:
+        return m.group(1)
+    if s.isdigit():
+        return s
+    return ""
+
+
+def _parse_video_insights_response(res: dict) -> dict:
+    out: dict = {}
+    data = res.get("data")
+    if not isinstance(data, list):
+        return out
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name")
+        vals = item.get("values") or []
+        if not name or not vals:
+            continue
+        first = vals[-1] if isinstance(vals[-1], dict) else vals[0]
+        if isinstance(first, dict) and first.get("value") is not None:
+            out[name] = first["value"]
+    return out
+
+
+def _safe_int(val) -> int | None:
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        return int(val)
+    if isinstance(val, str) and val.strip().isdigit():
+        return int(val.strip())
+    return None
+
+
+def _pick_first_int(d: dict, keys: list[str]) -> int | None:
+    for k in keys:
+        if k in d and d[k] is not None:
+            v = _safe_int(d[k])
+            if v is not None:
+                return v
+    return None
+
+
+def fetch_fb_page_and_reels(adef: dict, page_id: str, token: str, posted_list: list[dict]) -> dict | None:
+    """Fetch Facebook Page profile, Page insights, and per-Reel performance across all posted FB Reels."""
+    if not page_id or not token:
+        return None
+
+    # 1. Page profile
+    prof = api_get(FB_GRAPH, page_id, token, fields="id,name,username,followers_count,fan_count,link")
+    if "error" in prof:
+        prof = api_get(FB_GRAPH, page_id, token, fields="id,name,followers_count,fan_count")
+
+    page_info = {
+        "page_id": page_id,
+        "page_name": prof.get("name"),
+        "page_username": prof.get("username"),
+        "page_link": prof.get("link") or f"https://www.facebook.com/{page_id}",
+        "followers": _safe_int(prof.get("followers_count")),
+        "fans": _safe_int(prof.get("fan_count")),
+        "profile_error": prof.get("error", {}).get("message") if "error" in prof else None,
+    }
+
+    # 2. List Page video_reels (paginated up to 300) to gather basic metadata & catch any reels not in state.json
+    page_reels_map: dict[str, dict] = {}
+    list_error = None
+    fields_with_views = "id,description,created_time,permalink_url,views,length,likes.summary(true),comments.summary(true)"
+    fields_basic = "id,description,created_time,permalink_url,length,likes.summary(true),comments.summary(true)"
+    use_fields = fields_with_views
+    after_cursor = None
+    for _ in range(3):
+        params = {"fields": use_fields, "limit": 100}
+        if after_cursor:
+            params["after"] = after_cursor
+        res = api_get(FB_GRAPH, f"{page_id}/video_reels", token, **params)
+        if "error" in res and use_fields == fields_with_views:
+            use_fields = fields_basic
+            params["fields"] = use_fields
+            res = api_get(FB_GRAPH, f"{page_id}/video_reels", token, **params)
+        if "error" in res:
+            list_error = res["error"].get("message", "unknown")
+            break
+        for row in res.get("data") or []:
+            vid = str(row.get("id") or "")
+            if vid:
+                page_reels_map[vid] = row
+        after_cursor = (res.get("paging") or {}).get("cursors", {}).get("after")
+        if not after_cursor or not (res.get("paging") or {}).get("next"):
+            break
+
+    # 3. Page-level 28-day insights probe
+    page_insights_28d: dict = {}
+    page_insights_errors: dict[str, str] = {}
+    for m in FB_PAGE_CANDIDATE_METRICS:
+        r = api_get(FB_GRAPH, f"{page_id}/insights", token, metric=m, period="days_28")
+        if "data" in r and isinstance(r["data"], list) and r["data"]:
+            vals = r["data"][0].get("values") or []
+            if vals:
+                latest = vals[-1]
+                page_insights_28d[m] = latest.get("value")
+        elif "error" in r:
+            page_insights_errors[m] = r["error"].get("message", "error")[:160]
+
+    # 4. Build unified list of FB reels to query (state.json order + any extra discovered on Page)
+    reel_entries: list[dict] = []
+    seen_vids: set[str] = set()
+    for p in posted_list:
+        fb_url = p.get("facebook")
+        vid = extract_fb_video_id(fb_url)
+        if not vid:
+            continue
+        seen_vids.add(vid)
+        reel_entries.append({
+            "folder": p.get("folder", ""),
+            "video_id": vid,
+            "fb_url": fb_url if str(fb_url).startswith("http") else f"https://www.facebook.com/reel/{vid}/",
+            "ig_permalink": p.get("permalink"),
+            "posted_at": p.get("posted_at"),
+        })
+    for vid, row in page_reels_map.items():
+        if vid not in seen_vids:
+            plink = row.get("permalink_url") or f"/reel/{vid}/"
+            if plink.startswith("/"):
+                plink = f"https://www.facebook.com{plink}"
+            reel_entries.append({
+                "folder": f"fb_only_{vid}",
+                "video_id": vid,
+                "fb_url": plink,
+                "ig_permalink": None,
+                "posted_at": row.get("created_time"),
+            })
+
+    # 5. Probe video_insights on one settled sample Reel to find exact v27 supported metrics
+    supported_metrics: list[str] = []
+    default_bundle_works = False
+    probe_errors: dict[str, str] = {}
+    probe_sample_id = None
+    if reel_entries:
+        sample_idx = min(max(0, len(reel_entries) // 2), len(reel_entries) - 1)
+        probe_sample_id = reel_entries[sample_idx]["video_id"]
+
+        # Test default no-metric bundle first
+        def_res = api_get(FB_GRAPH, f"{probe_sample_id}/video_insights", token)
+        def_parsed = _parse_video_insights_response(def_res)
+        if def_parsed:
+            default_bundle_works = True
+            for k in def_parsed.keys():
+                if k not in supported_metrics:
+                    supported_metrics.append(k)
+        elif "error" in def_res:
+            probe_errors["_default"] = def_res["error"].get("message", "error")[:180]
+
+        def _probe_one(metric_name: str) -> tuple[str, bool, str | None]:
+            res = api_get(FB_GRAPH, f"{probe_sample_id}/video_insights", token, metric=metric_name)
+            parsed = _parse_video_insights_response(res)
+            if metric_name in parsed or parsed:
+                return (metric_name, True, None)
+            if "error" in res:
+                return (metric_name, False, res["error"].get("message", "error")[:180])
+            return (metric_name, False, "empty_data")
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for m_name, ok, err in pool.map(_probe_one, FB_REEL_CANDIDATE_METRICS):
+                if ok:
+                    if m_name not in supported_metrics:
+                        supported_metrics.append(m_name)
+                elif err:
+                    probe_errors[m_name] = err
+
+    # 6. Fetch full metrics for EVERY Facebook Reel in parallel
+    def _fetch_one_fb_reel(entry: dict) -> dict:
+        vid = entry["video_id"]
+        row = page_reels_map.get(vid) or {}
+        if not row:
+            r_obj = api_get(
+                FB_GRAPH,
+                vid,
+                token,
+                fields="id,views,length,created_time,permalink_url,likes.summary(true),comments.summary(true)",
+            )
+            if "error" in r_obj:
+                r_obj = api_get(
+                    FB_GRAPH,
+                    vid,
+                    token,
+                    fields="id,length,created_time,permalink_url,likes.summary(true),comments.summary(true)",
+                )
+            if "error" not in r_obj:
+                row = r_obj
+
+        raw_metrics: dict = {}
+        ins_err = None
+        if supported_metrics:
+            ins_res = api_get(FB_GRAPH, f"{vid}/video_insights", token, metric=",".join(supported_metrics))
+            raw_metrics = _parse_video_insights_response(ins_res)
+            if not raw_metrics and "error" in ins_res:
+                ins_err = ins_res["error"].get("message", "error")[:160]
+        elif default_bundle_works:
+            ins_res = api_get(FB_GRAPH, f"{vid}/video_insights", token)
+            raw_metrics = _parse_video_insights_response(ins_res)
+            if not raw_metrics and "error" in ins_res:
+                ins_err = ins_res["error"].get("message", "error")[:160]
+
+        # Extract likes / reactions / comments / shares from both video object & social_actions insight
+        obj_likes = _safe_int(((row.get("likes") or {}).get("summary") or {}).get("total_count"))
+        obj_comments = _safe_int(((row.get("comments") or {}).get("summary") or {}).get("total_count"))
+        obj_views = _safe_int(row.get("views"))
+
+        social = raw_metrics.get("post_video_social_actions")
+        soc_likes = None
+        soc_comments = None
+        soc_shares = None
+        if isinstance(social, dict):
+            # Facebook returns keys like LIKE, LOVE, HAHA, WOW, SAD, ANGRY, COMMENT, SHARE (or lowercase)
+            norm = {str(k).upper(): _safe_int(v) or 0 for k, v in social.items()}
+            react_keys = ("LIKE", "LOVE", "CARE", "HAHA", "WOW", "SAD", "ANGRY", "REACTION")
+            r_sum = sum(norm.get(k, 0) for k in react_keys)
+            if any(k in norm for k in react_keys):
+                soc_likes = r_sum
+            if "COMMENT" in norm:
+                soc_comments = norm["COMMENT"]
+            if "SHARE" in norm:
+                soc_shares = norm["SHARE"]
+
+        # Optional post-level shares fallback if social_actions didn't provide shares
+        post_shares = None
+        if soc_shares is None:
+            p_res = api_get(FB_GRAPH, f"{page_id}_{vid}", token, fields="shares")
+            if "error" not in p_res and isinstance(p_res.get("shares"), dict):
+                post_shares = _safe_int(p_res["shares"].get("count"))
+
+        plays = _pick_first_int(raw_metrics, [
+            "fb_reels_total_plays",
+            "blue_reels_play_count",
+            "post_media_view",
+            "total_video_views",
+            "post_video_views",
+        ])
+        if plays is None and obj_views is not None:
+            plays = obj_views
+
+        initial_plays = _pick_first_int(raw_metrics, ["blue_reels_play_count"])
+        replays = _pick_first_int(raw_metrics, ["fb_reels_replay_count"])
+        reach = _pick_first_int(raw_metrics, [
+            "post_total_media_view_unique",
+            "post_impressions_unique",
+            "total_video_views_unique",
+            "post_video_views_unique",
+            "total_video_impressions_unique",
+        ])
+        views_3s = _pick_first_int(raw_metrics, ["post_video_views", "total_video_views"])
+        avg_watch_ms = _pick_first_int(raw_metrics, ["post_video_avg_time_watched", "total_video_avg_time_watched"])
+        total_watch_ms = _pick_first_int(raw_metrics, ["post_video_view_time", "total_video_view_total_time"])
+
+        likes_vals = [x for x in (obj_likes, soc_likes) if x is not None]
+        comments_vals = [x for x in (obj_comments, soc_comments) if x is not None]
+        shares_vals = [x for x in (soc_shares, post_shares) if x is not None]
+
+        likes = max(likes_vals) if likes_vals else None
+        comments = max(comments_vals) if comments_vals else None
+        shares = max(shares_vals) if shares_vals else None
+
+        return {
+            "folder": entry["folder"],
+            "video_id": vid,
+            "fb_url": entry["fb_url"],
+            "ig_permalink": entry["ig_permalink"],
+            "posted_at": entry["posted_at"] or row.get("created_time"),
+            "length_sec": row.get("length"),
+            "plays": plays,
+            "initial_plays": initial_plays,
+            "replays": replays,
+            "views_3s": views_3s,
+            "reach": reach,
+            "likes": likes,
+            "comments": comments,
+            "shares": shares,
+            "avg_watch_sec": round(avg_watch_ms / 1000.0, 2) if avg_watch_ms else None,
+            "total_watch_min": round(total_watch_ms / 60000.0, 1) if total_watch_ms else None,
+            "raw_metrics": raw_metrics,
+            "insights_error": ins_err,
+        }
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        fb_reels = list(pool.map(_fetch_one_fb_reel, reel_entries))
+
+    total_plays = sum((r["plays"] or 0) for r in fb_reels)
+    total_initial_plays = sum((r["initial_plays"] or 0) for r in fb_reels)
+    total_replays = sum((r["replays"] or 0) for r in fb_reels)
+    total_views_3s = sum((r["views_3s"] or 0) for r in fb_reels)
+    total_reach = sum((r["reach"] or 0) for r in fb_reels)
+    total_likes = sum((r["likes"] or 0) for r in fb_reels)
+    total_comments = sum((r["comments"] or 0) for r in fb_reels)
+    total_shares = sum((r["shares"] or 0) for r in fb_reels)
+    watch_secs = [r["avg_watch_sec"] for r in fb_reels if r["avg_watch_sec"] and r["avg_watch_sec"] > 0]
+    total_watch_min = round(sum((r["total_watch_min"] or 0.0) for r in fb_reels), 1)
+    reels_with_plays = sum(1 for r in fb_reels if r["plays"] is not None)
+
+    return {
+        "account_id": adef["id"],
+        "account_name": adef["name"],
+        "handle": adef["handle"],
+        "niche": adef["niche"],
+        **page_info,
+        "reels_count": len(fb_reels),
+        "reels_with_plays": reels_with_plays,
+        "page_reels_discovered": len(page_reels_map),
+        "totals": {
+            "plays": total_plays,
+            "initial_plays": total_initial_plays,
+            "replays": total_replays,
+            "views_3s": total_views_3s,
+            "reach": total_reach,
+            "likes": total_likes,
+            "comments": total_comments,
+            "shares": total_shares,
+            "avg_plays_per_reel": round(total_plays / len(fb_reels), 1) if fb_reels else 0.0,
+            "avg_watch_sec": round(sum(watch_secs) / len(watch_secs), 2) if watch_secs else None,
+            "total_watch_min": total_watch_min,
+        },
+        "page_insights_28d": page_insights_28d,
+        "diagnostics": {
+            "probe_sample_video_id": probe_sample_id,
+            "default_bundle_works": default_bundle_works,
+            "supported_metrics": supported_metrics,
+            "probe_errors": probe_errors,
+            "page_list_error": list_error,
+            "page_insights_errors": page_insights_errors,
+        },
+        "reels": fb_reels,
+    }
 
 
 def compute_softspots_upcoming(acct_dir: Path, acct_cfg: dict, posted_folders: set[str], now_pt: datetime) -> list[dict]:
@@ -559,7 +933,9 @@ def build_dashboard_data() -> dict:
     accounts_out = []
     all_reels_out = []
     all_upcoming_out = []
+    fb_accounts_out = []
     live_accounts_synced = 0
+    live_fb_pages_synced = 0
 
     for adef in ACCOUNT_DEFS:
         aid = adef["id"]
@@ -577,6 +953,7 @@ def build_dashboard_data() -> dict:
 
         ig_id = os.environ.get(adef["id_env"], "").strip()
         token = os.environ.get(adef["token_env"], "").strip()
+        fb_page_id = os.environ.get(adef.get("fb_page_id_env", ""), "").strip() if adef.get("fb_page_id_env") else ""
 
         profile = fetch_profile(adef, ig_id, token) if token else {}
         if not token and aid in prev_accounts and prev_accounts[aid].get("followers") is not None:
@@ -590,7 +967,19 @@ def build_dashboard_data() -> dict:
         if profile and "profile_error" not in profile:
             live_accounts_synced += 1
 
-        # Fetch per-Reel stats (most recent 35 per account to stay fast and under API limits)
+        # Fetch Facebook Page + all Facebook Reels stats if this account posts to a Facebook Page
+        fb_data = fetch_fb_page_and_reels(adef, fb_page_id, token, posted_list) if (fb_page_id and token) else None
+        fb_reel_by_folder: dict[str, dict] = {}
+        if fb_data is not None:
+            live_fb_pages_synced += 1
+            fb_accounts_out.append(fb_data)
+            for fr in fb_data["reels"]:
+                fb_reel_by_folder[fr["folder"]] = fr
+        elif aid in prev_accounts and prev_accounts[aid].get("facebook"):
+            # Offline preservation of previous FB summary
+            pass
+
+        # Fetch per-Reel IG stats in parallel (most recent 35 per account to stay fast and under API limits)
         reels_dir_name = "scenes" if adef["kind"] == "softspots" else posting_cfg.get("reels_folder", "reels")
         acct_views = 0
         acct_reach = 0
@@ -602,12 +991,27 @@ def build_dashboard_data() -> dict:
         insights_reels_count = 0
         live_basic_count = 0
 
+        recent_cutoff = max(0, len(posted_list) - 35)
+        live_by_idx: dict[int, dict] = {}
+        if token and posted_list:
+            to_fetch = [
+                (idx, p.get("media_id", ""))
+                for idx, p in enumerate(posted_list)
+                if idx >= recent_cutoff and p.get("media_id")
+            ]
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                for idx, res in zip(
+                    (i for i, _ in to_fetch),
+                    pool.map(lambda pair: fetch_media_metrics(adef, pair[1], token), to_fetch),
+                ):
+                    live_by_idx[idx] = res
+
         for idx, p in enumerate(posted_list):
             folder_name = p.get("folder", "")
             media_id = p.get("media_id", "")
             folder_path = acct_dir / reels_dir_name / folder_name
 
-            live = fetch_media_metrics(adef, media_id, token) if (token and media_id and idx >= max(0, len(posted_list) - 35)) else {}
+            live = live_by_idx.get(idx, {})
             hist = historical.get((aid, folder_name), {})
             prev_r = prev_reels.get(f"{aid}:{folder_name}", {}) if not token else {}
 
@@ -653,6 +1057,25 @@ def build_dashboard_data() -> dict:
             if (folder_path / "cover.jpg").exists():
                 cover_rel = f"{aid}/{reels_dir_name}/{folder_name}/cover.jpg"
 
+            fb_r = fb_reel_by_folder.get(folder_name)
+            prev_fb_r = prev_r.get("facebook") if isinstance(prev_r, dict) else None
+            fb_reel_summary = None
+            if fb_r is not None:
+                fb_reel_summary = {
+                    "video_id": fb_r["video_id"],
+                    "url": fb_r["fb_url"],
+                    "plays": fb_r["plays"],
+                    "reach": fb_r["reach"],
+                    "likes": fb_r["likes"],
+                    "comments": fb_r["comments"],
+                    "shares": fb_r["shares"],
+                    "avg_watch_sec": fb_r["avg_watch_sec"],
+                }
+            elif prev_fb_r:
+                fb_reel_summary = prev_fb_r
+            elif p.get("facebook"):
+                fb_reel_summary = {"url": p.get("facebook")}
+
             all_reels_out.append({
                 "id": f"{aid}:{folder_name}",
                 "account_id": aid,
@@ -679,6 +1102,7 @@ def build_dashboard_data() -> dict:
                 "source": "live_insights" if live.get("live_insights") else ("live_basic" if live.get("live_basic") else ("snapshot" if hist else "state_only")),
                 "thumbnail_url": live.get("thumbnail_url"),
                 "cover_rel": cover_rel,
+                "facebook": fb_reel_summary,
             })
 
         # Compute upcoming queue schedule + TikTok sync parity
@@ -709,6 +1133,23 @@ def build_dashboard_data() -> dict:
         avg_like_rate = round((acct_likes / acct_denom) * 100.0, 2) if acct_denom > 0 else None
         avg_watch_sec = round((sum(watch_times_ms) / len(watch_times_ms)) / 1000.0, 2) if watch_times_ms else None
 
+        fb_account_summary = None
+        if fb_data is not None:
+            fb_account_summary = {
+                "enabled": True,
+                "page_id": fb_data["page_id"],
+                "page_name": fb_data["page_name"],
+                "page_link": fb_data["page_link"],
+                "followers": fb_data["followers"],
+                "fans": fb_data["fans"],
+                "reels_count": fb_data["reels_count"],
+                "reels_with_plays": fb_data["reels_with_plays"],
+                "totals": fb_data["totals"],
+                "page_insights_28d": fb_data["page_insights_28d"],
+            }
+        elif aid in prev_accounts and prev_accounts[aid].get("facebook"):
+            fb_account_summary = prev_accounts[aid]["facebook"]
+
         accounts_out.append({
             "id": aid,
             "name": adef["name"],
@@ -731,6 +1172,7 @@ def build_dashboard_data() -> dict:
             "next_slot": next_slot,
             "last_slot": last_slot,
             "tiktok": tiktok_info,
+            "facebook": fb_account_summary,
             "totals": {
                 "views": acct_views,
                 "reach": acct_reach,
@@ -844,18 +1286,31 @@ def build_dashboard_data() -> dict:
     total_followers = sum((a["followers"] or 0) for a in accounts_out)
     tiktok_followers = sum(((a.get("tiktok") or {}).get("followers") or 0) for a in accounts_out)
     tiktok_likes = sum(((a.get("tiktok") or {}).get("likes") or 0) for a in accounts_out)
+    fb_followers = sum(((a.get("facebook") or {}).get("followers") or 0) for a in accounts_out)
+    fb_plays = sum((((a.get("facebook") or {}).get("totals") or {}).get("plays") or 0) for a in accounts_out)
+    fb_likes = sum((((a.get("facebook") or {}).get("totals") or {}).get("likes") or 0) for a in accounts_out)
+    fb_comments = sum((((a.get("facebook") or {}).get("totals") or {}).get("comments") or 0) for a in accounts_out)
+    fb_shares = sum((((a.get("facebook") or {}).get("totals") or {}).get("shares") or 0) for a in accounts_out)
+    fb_reels_count = sum(((a.get("facebook") or {}).get("reels_count") or 0) for a in accounts_out)
     denom = total_reach if total_reach > 0 else total_views
 
     payload = {
         "generated_at": now_utc.isoformat(),
         "generated_at_pt": now_pt.strftime("%b %d, %Y · %I:%M %p PT"),
         "live_accounts_synced": live_accounts_synced,
+        "live_fb_pages_synced": live_fb_pages_synced,
         "summary": {
             "active_accounts": len(active_accounts),
             "total_accounts": len(accounts_out),
             "total_followers": total_followers,
             "tiktok_followers": tiktok_followers,
             "tiktok_likes": tiktok_likes,
+            "facebook_followers": fb_followers,
+            "facebook_plays": fb_plays,
+            "facebook_likes": fb_likes,
+            "facebook_comments": fb_comments,
+            "facebook_shares": fb_shares,
+            "facebook_reels_count": fb_reels_count,
             "total_views": total_views,
             "total_reach": total_reach,
             "total_likes": total_likes,
@@ -871,18 +1326,40 @@ def build_dashboard_data() -> dict:
         "upcoming": all_upcoming_out,
         "history": history_list,
     }
-    return payload
+
+    fb_payload = None
+    if fb_accounts_out:
+        fb_payload = {
+            "generated_at": now_utc.isoformat(),
+            "generated_at_pt": now_pt.strftime("%b %d, %Y · %I:%M %p PT"),
+            "pages_synced": live_fb_pages_synced,
+            "summary": {
+                "followers": fb_followers,
+                "reels_count": fb_reels_count,
+                "plays": fb_plays,
+                "reach": sum((((a.get("facebook") or {}).get("totals") or {}).get("reach") or 0) for a in accounts_out),
+                "likes": fb_likes,
+                "comments": fb_comments,
+                "shares": fb_shares,
+            },
+            "pages": fb_accounts_out,
+        }
+    return payload, fb_payload
 
 
 def main() -> None:
-    payload = build_dashboard_data()
+    payload, fb_payload = build_dashboard_data()
     out_path = ROOT / "stats" / "dashboard-data.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2) + "\n")
+    if fb_payload is not None:
+        fb_path = ROOT / "stats" / "facebook-reels.json"
+        fb_path.write_text(json.dumps(fb_payload, indent=2) + "\n")
     s = payload["summary"]
     print(
         f"Synced dashboard-data.json | live_profiles={payload['live_accounts_synced']}/10 "
-        f"| followers={s['total_followers']} | views={s['total_views']} | likes={s['total_likes']} "
+        f"| fb_pages={payload['live_fb_pages_synced']}/5 | fb_reels={s['facebook_reels_count']} "
+        f"| fb_plays={s['facebook_plays']} | ig_followers={s['total_followers']} | ig_views={s['total_views']} "
         f"| posted={s['total_posted']} | queued={s['total_queued']} | shortest_runway={s['shortest_runway_days']}d"
     )
 

@@ -44,17 +44,22 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Sync 10-account Instagram metrics & queue calendar
+      - name: Sync 10-account Instagram & 5-Page Facebook Reels metrics
         env:
           SOFTSPOTS_IG_USER_ID: ${{ secrets.SOFTSPOTS_IG_USER_ID }}
+          SOFTSPOTS_FB_PAGE_ID: ${{ secrets.SOFTSPOTS_FB_PAGE_ID }}
           SOFTSPOTS_FB_PAGE_TOKEN: ${{ secrets.SOFTSPOTS_FB_PAGE_TOKEN }}
           ENDLESSPLACE_IG_USER_ID: ${{ secrets.ENDLESSPLACE_IG_USER_ID }}
+          ENDLESSPLACE_FB_PAGE_ID: ${{ secrets.ENDLESSPLACE_FB_PAGE_ID }}
           ENDLESSPLACE_FB_PAGE_TOKEN: ${{ secrets.ENDLESSPLACE_FB_PAGE_TOKEN }}
           NEVERPLACES_IG_USER_ID: ${{ secrets.NEVERPLACES_IG_USER_ID }}
+          NEVERPLACES_FB_PAGE_ID: ${{ secrets.NEVERPLACES_FB_PAGE_ID }}
           NEVERPLACES_FB_PAGE_TOKEN: ${{ secrets.NEVERPLACES_FB_PAGE_TOKEN }}
           SAMESTREET_IG_USER_ID: ${{ secrets.SAMESTREET_IG_USER_ID }}
+          SAMESTREET_FB_PAGE_ID: ${{ secrets.SAMESTREET_FB_PAGE_ID }}
           SAMESTREET_FB_PAGE_TOKEN: ${{ secrets.SAMESTREET_FB_PAGE_TOKEN }}
           CHIMES88_IG_USER_ID: ${{ secrets.CHIMES88_IG_USER_ID }}
+          CHIMES88_FB_PAGE_ID: ${{ secrets.CHIMES88_FB_PAGE_ID }}
           CHIMES88_FB_PAGE_TOKEN: ${{ secrets.CHIMES88_FB_PAGE_TOKEN }}
           IG_USER_ID_CHRISTIANITY: ${{ secrets.IG_USER_ID_CHRISTIANITY }}
           IG_ACCESS_TOKEN_CHRISTIANITY: ${{ secrets.IG_ACCESS_TOKEN_CHRISTIANITY }}
@@ -73,8 +78,9 @@ jobs:
           git config user.name "stats-bot"
           git config user.email "bot@users.noreply.github.com"
           git add stats/dashboard-data.json stats/daily/
+          if [ -f stats/facebook-reels.json ]; then git add stats/facebook-reels.json; fi
           if ! git diff --cached --quiet; then
-            git commit -q -m "Dashboard: sync 10-account live stats"
+            git commit -q -m "Dashboard: sync 10-account live stats (IG + FB Reels)"
             for attempt in 1 2 3; do
               git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
               sleep 10
