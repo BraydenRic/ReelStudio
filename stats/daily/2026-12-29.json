@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-29",
+  "synced_at": "2026-12-29T08:44:08.492892+00:00",
+  "total_followers": 267,
+  "total_views": 142213,
+  "total_reach": 116598,
+  "total_likes": 7539,
+  "total_shares": 472,
+  "total_saved": 615,
+  "total_posted": 283,
+  "by_account": {
+    "samestreet": {
+      "followers": 161,
+      "views": 56484,
+      "likes": 5182,
+      "shares": 350,
+      "saved": 403,
+      "posted": 35
+    },
+    "softspots": {
+      "followers": 5,
+      "views": 6002,
+      "likes": 206,
+      "shares": 45,
+      "saved": 15,
+      "posted": 46
+    },
+    "offbeatzoo": {
+      "followers": 15,
+      "views": 43947,
+      "likes": 363,
+      "shares": 0,
+      "saved": 9,
+      "posted": 22
+    },
+    "pastthehill": {
+      "followers": 43,
+      "views": 10053,
+      "likes": 777,
+      "shares": 29,
+      "saved": 66,
+      "posted": 26
+    },
+    "neverplaces": {
+      "followers": 13,
+      "views": 6801,
+      "likes": 384,
+      "shares": 13,
+      "saved": 35,
+      "posted": 35
+    },
+    "nearunreal": {
+      "followers": 14,
+      "views": 3507,
+      "likes": 194,
+      "shares": 7,
+      "saved": 42,
+      "posted": 22
+    },
+    "unmadeframes": {
+      "followers": 7,
+      "views": 2051,
+      "likes": 129,
+      "shares": 2,
+      "saved": 20,
+      "posted": 22
+    },
+    "endlessplace": {
+      "followers": 7,
+      "views": 4319,
+      "likes": 234,
+      "shares": 21,
+      "saved": 18,
+      "posted": 35
+    },
+    "88chimes": {
+      "followers": 0,
+      "views": 8506,
+      "likes": 56,
+      "shares": 3,
+      "saved": 5,
+      "posted": 38
+    },
+    "feralfootwork": {
+      "followers": 2,
+      "views": 543,
+      "likes": 14,
+      "shares": 2,
+      "saved": 2,
+      "posted": 2
+    }
+  }
+}
