@@ -82,12 +82,12 @@ def build_caption(
         if day_number == 1:
             return (
                 "Day 1\n\n"
-                "Top comment generates tomorrow's AI video.\n"
+                "Top comment makes tomorrow's video.\n"
                 "Drop your prompt for Day 2 below 👇"
             )
         return (
             f"Day {day_number}\n\n"
-            f"Top comment in 24h generates Day {day_number + 1}'s AI video 👇"
+            f"Top comment in 24h makes Day {day_number + 1}'s video 👇"
         )
     assert winner is not None
     skip_note = (
@@ -98,9 +98,9 @@ def build_caption(
     safe_user = sanitize_untrusted_text(display_username or winner.username, max_len=32).lstrip("@")
     safe_quote = sanitize_untrusted_text(display_quote or winner.text, max_len=115)
     return (
-        f'Day {day_number} · AI-generated from @{safe_user}:\n'
+        f'Day {day_number} · from @{safe_user}:\n'
         f'"{safe_quote}"{skip_note}\n\n'
-        f"Top comment in 24h generates Day {day_number + 1}'s AI video 👇"
+        f"Top comment in 24h makes Day {day_number + 1}'s video 👇"
     )
 
 

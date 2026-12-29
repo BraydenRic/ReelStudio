@@ -159,7 +159,7 @@ def render_overlay_png(
 
         headline_lines = [
             "Top comment makes",
-            "tomorrow's AI video.",
+            "tomorrow's video.",
         ]
         for line in headline_lines:
             lh = _draw_centered_shadow_text(

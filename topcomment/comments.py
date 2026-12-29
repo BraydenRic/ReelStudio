@@ -80,7 +80,7 @@ def engage_winner(
 ) -> dict[str, bool]:
     """Best-effort auto-like and auto-reply on the winning comment so the winner gets notified."""
     outcome = {"liked": False, "replied": False}
-    reply_msg = f"You won Day {day_number}! Your AI video just went live 👆"
+    reply_msg = f"You won Day {day_number}! Your video just went live 👆"
 
     if auto_like:
         try:
