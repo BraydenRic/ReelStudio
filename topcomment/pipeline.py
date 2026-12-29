@@ -81,17 +81,15 @@ def build_caption(
     if waiting_mode:
         if day_number == 1:
             return (
-                "Day 1 · 0 comments yet.\n\n"
-                "Posting this exact waiting room every day until the top-liked comment tells the AI what to generate next.\n\n"
+                "Day 1\n\n"
+                "Top comment generates tomorrow's AI video.\n"
                 "Drop your prompt for Day 2 below 👇"
             )
         return (
-            f"Day {day_number} · Still waiting for a comment.\n\n"
-            "Same waiting room every day until the top comment tells the AI what to make.\n\n"
-            f"Top-liked comment in 24h creates Day {day_number + 1} 👇"
+            f"Day {day_number}\n\n"
+            f"Top comment in 24h generates Day {day_number + 1}'s AI video 👇"
         )
     assert winner is not None
-    likes_str = f" ({winner.like_count:,} likes)" if winner.like_count > 0 else ""
     skip_note = (
         f"\n(#1–#{skipped_unsafe} broke guidelines so #{skipped_unsafe + 1} won 💀)"
         if skipped_unsafe > 1
@@ -100,9 +98,9 @@ def build_caption(
     safe_user = sanitize_untrusted_text(display_username or winner.username, max_len=32).lstrip("@")
     safe_quote = sanitize_untrusted_text(display_quote or winner.text, max_len=115)
     return (
-        f'Day {day_number} · AI-generated from top comment by @{safe_user}{likes_str}:\n'
+        f'Day {day_number} · AI-generated from @{safe_user}:\n'
         f'"{safe_quote}"{skip_note}\n\n'
-        f"Top-liked comment in 24h generates Day {day_number + 1}'s AI video 👇"
+        f"Top comment in 24h generates Day {day_number + 1}'s AI video 👇"
     )
 
 

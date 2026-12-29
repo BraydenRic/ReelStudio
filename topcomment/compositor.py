@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import textwrap
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -43,14 +42,6 @@ def _load_font(candidates: list[str], size: int) -> ImageFont.FreeTypeFont | Ima
         if Path(path).exists():
             return ImageFont.truetype(path, size=size)
     return ImageFont.load_default()
-
-
-def _format_likes(n: int) -> str:
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}M"
-    if n >= 10_000:
-        return f"{n / 1_000:.1f}K"
-    return f"{n:,}"
 
 
 def _draw_centered_shadow_text(
@@ -83,6 +74,49 @@ def _draw_centered_shadow_text(
     return th
 
 
+def _wrap_by_pixels(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    max_width: int,
+    max_lines: int = 3,
+) -> list[str]:
+    """Wrap text strictly within `max_width` pixels so long/CAPS comments never clip."""
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = ""
+    for word in words:
+        trial = f"{cur} {word}".strip()
+        if draw.textbbox((0, 0), trial, font=font)[2] <= max_width:
+            cur = trial
+            continue
+        if cur:
+            lines.append(cur)
+            if len(lines) >= max_lines:
+                return lines
+            cur = ""
+        # Handle single ultra-long word cleanly
+        if draw.textbbox((0, 0), word, font=font)[2] <= max_width:
+            cur = word
+        else:
+            chunk = ""
+            for ch in word:
+                if draw.textbbox((0, 0), chunk + ch, font=font)[2] <= max_width:
+                    chunk += ch
+                else:
+                    if chunk:
+                        lines.append(chunk)
+                        if len(lines) >= max_lines:
+                            return lines
+                    chunk = ch
+            cur = chunk
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines[:max_lines]
+
+
 def render_overlay_png(
     out_png: Path,
     *,
@@ -95,34 +129,33 @@ def render_overlay_png(
     height: int = OUT_H,
 ) -> Path:
     """Render clean native-Instagram overlay PNG (floating typography or white reply sticker)."""
+    del like_count  # Intentionally omitted from visual overlay for clean native IG look
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     scale = width / 1080.0
 
     if waiting_mode:
         # Subtle top readability scrim (zero clunky box) so white text stays crisp over bright ceilings/skies
-        scrim_h = int(620 * scale)
+        scrim_h = int(520 * scale)
         scrim = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         sdraw = ImageDraw.Draw(scrim)
         for y in range(scrim_h):
-            # Smooth fade from alpha=110 at top down to 0 at scrim_h
             t = 1.0 - (y / scrim_h)
             a = int(115 * (t * t))
             if a > 0:
                 sdraw.line([(0, y), (width, y)], fill=(0, 0, 0, a))
         img.alpha_composite(scrim)
 
-        # Ultra-clean floating native Reels hook — zero clunky box, readable in 0.4s
-        font_day = _load_font(_BOLD_FONT_CANDIDATES, max(28, int(64 * scale)))
-        font_sub = _load_font(_BOLD_FONT_CANDIDATES, max(20, int(40 * scale)))
-        font_tiny = _load_font(_REG_FONT_CANDIDATES, max(16, int(26 * scale)))
+        # Ultra-clean floating native Reels hook — sits cleanly in top safe zone above ceiling light strip
+        font_day = _load_font(_BOLD_FONT_CANDIDATES, max(28, int(58 * scale)))
+        font_sub = _load_font(_BOLD_FONT_CANDIDATES, max(20, int(38 * scale)))
 
-        cur_y = int(200 * scale)
+        cur_y = int(172 * scale)
         day_label = f"Day {day_number}"
         h1 = _draw_centered_shadow_text(
             img, cur_y, day_label, font_day, (255, 255, 255, 255),
             shadow_alpha=210, shadow_blur=int(12 * scale), shadow_offset=int(4 * scale),
         )
-        cur_y += h1 + int(24 * scale)
+        cur_y += h1 + int(18 * scale)
 
         headline_lines = [
             "Top comment makes",
@@ -133,14 +166,7 @@ def render_overlay_png(
                 img, cur_y, line, font_sub, (255, 255, 255, 252),
                 shadow_alpha=205, shadow_blur=int(10 * scale), shadow_offset=int(3 * scale),
             )
-            cur_y += lh + int(10 * scale)
-
-        sub_note = "0 comments yet · same video until someone comments" if day_number == 1 else "still 0 comments · reposting until someone comments"
-        cur_y += int(16 * scale)
-        _draw_centered_shadow_text(
-            img, cur_y, sub_note, font_tiny, (255, 255, 255, 225),
-            shadow_alpha=185, shadow_blur=int(8 * scale), shadow_offset=int(2 * scale),
-        )
+            cur_y += lh + int(8 * scale)
     else:
         # Authentic native Instagram white comment-reply sticker + crisp minimal Day N header
         font_day_pill = _load_font(_BOLD_FONT_CANDIDATES, max(16, int(28 * scale)))
@@ -149,33 +175,34 @@ def render_overlay_png(
 
         clean_user = sanitize_untrusted_text(username, max_len=32).lstrip("@")
         clean_quote = sanitize_untrusted_text(comment_text, max_len=115)
-        likes_suffix = f"  ·  {_format_likes(like_count)} likes" if like_count > 0 else ""
 
-        # Subtle floating "Day N" label above the sticker
+        # Subtle floating "Day N" label above the sticker (no like-count clutter)
         day_y = int(185 * scale)
         _draw_centered_shadow_text(
-            img, day_y, f"Day {day_number}{likes_suffix}", font_day_pill, (255, 255, 255, 245),
+            img, day_y, f"Day {day_number}", font_day_pill, (255, 255, 255, 245),
             shadow_alpha=175, shadow_blur=int(8 * scale), shadow_offset=int(3 * scale),
         )
 
-        # Native white IG comment-reply bubble (clean rounded card, centered, well clear of right UI)
-        wrapped = textwrap.wrap(clean_quote, width=32)[:3]
+        # Native white IG comment-reply bubble (pixel-exact wrapping, centered, clear of right UI)
         pad_x = int(34 * scale)
         pad_y = int(24 * scale)
         avatar_d = int(52 * scale)
         gap_x = int(18 * scale)
-        hdr_text = f"Reply to {clean_user}'s comment"
+        max_bubble_w = width - int(156 * scale)
+        max_text_w = max_bubble_w - (pad_x * 2 + avatar_d + gap_x + int(8 * scale))
 
         tmp_draw = ImageDraw.Draw(img)
+        hdr_text = f"Reply to {clean_user}'s comment"
+        wrapped = _wrap_by_pixels(tmp_draw, clean_quote, font_quote, max_text_w, max_lines=3)
         hdr_w = tmp_draw.textbbox((0, 0), hdr_text, font=font_reply_hdr)[2]
         max_line_w = max((tmp_draw.textbbox((0, 0), ln, font=font_quote)[2] for ln in wrapped), default=200)
-        text_col_w = max(hdr_w, max_line_w)
-        bubble_w = min(width - int(156 * scale), pad_x * 2 + avatar_d + gap_x + text_col_w + int(10 * scale))
+        text_col_w = min(max_text_w, max(hdr_w, max_line_w))
+        bubble_w = min(max_bubble_w, pad_x * 2 + avatar_d + gap_x + text_col_w + int(10 * scale))
         bubble_w = max(bubble_w, int(520 * scale))
 
         line_h = int(44 * scale)
         hdr_h = int(34 * scale)
-        bubble_h = pad_y * 2 + hdr_h + int(8 * scale) + len(wrapped) * line_h
+        bubble_h = pad_y * 2 + hdr_h + int(8 * scale) + max(1, len(wrapped)) * line_h
         bx = (width - bubble_w) // 2
         by = day_y + int(48 * scale)
         radius = int(26 * scale)

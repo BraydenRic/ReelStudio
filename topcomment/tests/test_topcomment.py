@@ -271,5 +271,5 @@ def test_build_caption_includes_skip_note():
     cap = build_caption(4, waiting_mode=False, winner=winner, display_quote=winner.text, skipped_unsafe=1)
     assert "Day 4" in cap
     assert "@jake" in cap
-    assert "312 likes" in cap
+    assert "likes" not in cap
     assert "broke guidelines so #2 won" in cap
