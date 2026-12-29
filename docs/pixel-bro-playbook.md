@@ -1,0 +1,66 @@
+# 32-Bit Pixel-Art "Choose With Bro" Viral Playbook (`@softspots3` Pivot Blueprint)
+
+**Competitor Research Date:** 2026-12-28  
+**Reference Accounts Studied (Logged-Out Public Audits):**
+- **`@alteredreality.w`** — `6,081` IG followers with only ~15 total posts (**`1,000,000+` views** breakout on *"Choose a Job With Bro"*, strong YT Shorts hit on *"Choose a Gaming Setup With Bro"*).
+- **`@hollowdream.cloud`** — `4,814` IG followers (`"pixel dream Core"`), simpler 16-bit sprites but strong interactive DM/comment hooks (*"If you know him well which role would he pick"*, *"Choose a life with bro (illegal edition)"*, *"It's your final meal, pick your food and spot"*).
+
+---
+
+## 1. Why This Format Prints Shares & Escapes 150-View Jail
+
+1. **Instant Gate-2 DM Share Trigger:** Every Reel shows **two friends ("you + bro" or "you + girlfriend") actually inside the scene together**, forcing viewers to hit Share and debate *"which one are we taking?"*
+2. **High Completion % + Pauses + Rewatches (Gate 1):** `6–8` crisp options at `~2.0–2.3s` each (`13–16s` total) move just fast enough that viewers pause or loop once to inspect every room/job and pick their favorite.
+3. **Why We Can Beat Both Accounts:**
+   - **Richer 32-bit anime/JRPG pixel art** (warm amber/sunset/neon twilight lighting, authentic visible pixel grid, never blurry AI upscaling).
+   - **Ultra-clean, zero-bloat typography:** 1 crisp white floating hook + 1 compact frosted pill (`01 | Midnight Ramen Shop`) centered inside BOTH the 9:16 Reels safe zone AND the 3:4 Instagram profile grid (`y = 350..500` at `1440×2560`), leaving >90% of the art unobstructed.
+   - **True Living Animation Advantage:** `Omni 1.2 Flash 5s` (`15 cr`/clip = `90 cr`/Reel) preserves crisp 32-bit pixel art *without morphing* (drifting clouds, rising steam, falling rain/snow, flickering lanterns, spinning vinyl) — beating static slideshows on watch time.
+   - **Zero-Credit Scale Mode:** Alternating with `0`-credit 2K Living-Still Reels (silky Ken Burns micro-drift + glowing pixel fireflies/rain in `/home/lm1/88lab/pixel_prototypes/build_pixel_reel.py`) gives infinite runway at near-zero credit burn.
+
+---
+
+## 2. Five Proven Viral Format Buckets (20 Ready-to-Build Concepts)
+
+### Bucket 1 — Late-Night & Dream Jobs With Bro *(Proven `1,000,000+` View Formula!)*
+*Secret sauce:* Mix **relatable cozy late-night real-world bro jobs** (massive comment/DM humor) with **dream atmospheric jobs**.
+1. **Choose a Night-Shift Job With Bro** — `Gas Station (3 AM)`, `24-Hour Diner`, `Hotel Front Desk`, `Fire Lookout Tower`, `Movie Theater Projectionists`, `Late-Night Bowling Alley`
+2. **Choose a Job With Bro (Dream Edition)** *(Proto A built!)* — `Cloud Lighthouse Keepers`, `Midnight Ramen Shop`, `Sky Train Conductors`, `Forest Potion Shop`, `Alpine Radio Tower`, `Moonlit Record Store`
+3. **Choose a Summer Job With Bro** — `Boardwalk Arcade`, `Beach Lifeguard Tower`, `Mountain Ski Lift`, `Ice Cream Pier Truck`, `National Park Rangers`, `Drive-In Theater`
+4. **Choose a Job With Bro (Chaos Edition)** — `Casino Dealers`, `Deep-Sea Sub Crew`, `Storm Chasers`, `Spaceship Mechanics`, `Haunted Museum Guards`, `Medieval Tavern Bouncers`
+
+### Bucket 2 — Dream Rooms, Setups & Hideouts *(Top Save + Share Format!)*
+5. **Choose a Gaming Setup With Bro** — `Underwater Dome`, `Rainy Tokyo Loft`, `Snowy A-Frame Attic`, `Space Station Bay`, `Treehouse Deck`, `Neon Basement Bunker`
+6. **Choose a Hideout With Bro** *(Proto B built!)* — `Underground Bunker`, `Waterfall Cave`, `Rooftop Greenhouse`, `Treehouse Observatory`, `Sunken Library`, `Abandoned Arcade`
+7. **Choose a Zombie Apocalypse Hideout With Bro** — `Abandoned Mall`, `Lighthouse Island`, `Mountain Fire Tower`, `Midnight Costco`, `Subway Vault`, `Drifting Cruise Ship`
+8. **Choose a Zombie Apocalypse Hideout With Your Girlfriend** *(Couples DM-share multiplier!)* — `Cozy Treehouse`, `Snowy Cabin`, `Rooftop Greenhouse`, `Boat House`, `Hidden Library`, `Cliffside Villa`
+9. **Choose a Hangout Room With Bro** — `Midnight Music Room`, `Home Cinema Loft`, `Rainy Pool Table Attic`, `Rooftop Ramen Patio`, `Vinyl Listening Lounge`, `Garage Dream Build`
+
+### Bucket 3 — Core-Memory Weather, 3 AM Spots & Weekends *(Pure Nostalgia Rocket!)*
+10. **Choose a School Weather With Bro** — `Foggy Autumn Morning`, `Snow Day Bus Stop`, `Warm Rainy Dismissal`, `Last Day of Summer`, `Thunderstorm Bleachers`, `Golden Sunset Walk Home`
+11. **Choose a 3 AM Spot With Bro** — `Rainy Gas Station`, `Empty Parking Garage Roof`, `24-Hour Waffle Diner`, `Moonlit Ocean Pier`, `Hill Overlooking the City`, `Backseat Highway Rest Stop`
+12. **Choose Your Dream Weekend With Bro** — `Sunset Lake Cabin`, `Midnight Coastal Drive`, `Rainy Arcade Marathon`, `Snowy Chalet Fireplace`, `Tokyo Alley Street Food`, `Beach Bonfire Camping`
+13. **It's Your Final Meal — Pick Your Spot With Bro** — `Rainy Ramen Counter`, `Cliffside Pizza Sunset`, `Campfire in the Pines`, `Midnight Rooftop Tacos`, `Snowy Cabin Cocoa`, `Diner Booth at 2 AM`
+
+### Bucket 4 — "Know Your Bro" & Interactive Twist Hooks *(Highest DM-Send Bait!)*
+14. **If You Know Him Well, Which Spot Does He Pick?** — forces viewers to DM their friend to test if they guessed right!
+15. **Choose a Life With Bro (Illegal Edition)** — `Midnight Street Racers`, `Museum Art Thieves`, `Harbor Smugglers`, `Underground Poker Den`, `Rooftop Escape Crew`, `Cyber Heist Van`
+16. **Choose a Dream Ride With Bro** — `Rainy JDM Coupe`, `Sunset Supercar`, `Iceland Camper Van`, `Midnight Sleeper Train`, `Wooden Sailboat`, `Floating Sky Skiff`
+17. **You Get Reborn — Pick an Era With Bro** — `90s Tokyo Rain`, `80s Neon Miami`, `Medieval Mountain Town`, `Cyberpunk 2099`, `Ancient Coastal Greece`, `70s California Coast`
+
+### Bucket 5 — Fantasy Realms & Cozy Escapism *(Pure Visual Awe)*
+18. **Choose a Kingdom With Bro** — `Golden Sunset Citadel`, `Floating Cloud City`, `Bioluminescent Forest`, `Snowy Fjord Fortress`, `Lantern River Village`, `Sunken Coral Palace`
+19. **Choose a Starter Town With Bro** — `Coastal Harbor Town`, `Autumn Forest Village`, `Snowy Mountain Pass`, `Desert Oasis Market`, `Sky Island Docks`, `Rainy Lantern Valley`
+20. **Choose a Season to Freeze Forever With Bro** — `Golden October`, `First December Snow`, `Warm July Night`, `Cherry Blossom April`, `Rainy November`, `Endless Late August`
+
+---
+
+## 3. Production & Audio Rules
+
+- **Audio Rotation (Proven Nostalgic Tracks Already in `neverplaces/sounds/`):**
+  - `30-fallen-down-toby-fox.m4a` (*Undertale — Fallen Down*)
+  - `31-aria-math-c418.m4a` (*C418 — Aria Math*)
+  - `32-subwoofer-lullaby-c418.m4a` (*C418 — Subwoofer Lullaby*)
+  - `33-resonance-home.m4a` (*HOME — Resonance* — ideal for 3 AM / Arcade / Supercar / 80s-90s themes)
+  - `26-snowfall-oneheart.m4a` (*Øneheart — Snowfall* — ideal for Snowy / Foggy School Morning / Twilight themes)
+- **Visual Prompt Lock:** Always include `"authentic crisp visible pixel grid, luminous 32-bit anime pixel art illustration, two young male best friends [or couple] inside the scene, calm open upper 22% of frame for clean overlay, absolutely zero text, zero numbers, zero UI, zero watermarks"`.
+- **Upscaling Lock:** NEVER use Real-ESRGAN on pixel art (it blurs pixel edges into oil paint). Always scale cleanly with **Lanczos** (`1440×2560 @ 30fps`) via `/home/lm1/88lab/pixel_prototypes/build_pixel_reel.py`.
