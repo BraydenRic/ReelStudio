@@ -41,31 +41,29 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Owner Taste & Pattern Lock (Distilled From `PROTO 1–24` — Dec 28, 2026)
+## Owner Taste & Pattern Lock (Distilled From `PROTO 1–36` — Dec 28, 2026)
 
-### Proven Winning DNA Families (Double Down!)
-1. **Tiny Living Worlds Inside Everyday Objects (Macro Magic — #1 Highest Hit Rate):**
+### Proven 100% Hit-Rate DNA Families (Double Down!)
+1. **Tiny Living Worlds Inside Everyday Objects (Macro Magic — 10/10 = 100% Hit Rate!):**
    - `PROTO 15` (*Pocket Watch → Living Winter Village*) — **"really good"**
-   - `PROTO 24` (*Ebony Music Box → Levitating Solar System*) — **"pretty good"**
-   - `PROTO 9` (*Coffee Mug → Stormy Ocean Tall Ship*) — **"pretty good"**
-   - `PROTO 21` (*Molten 24K Gold Drop → Fractal Gold Cathedral*) — **"cool"**
-   - `PROTO 18` (*3 AM Tokyo Vending Machine → Bottled Fireflies*) — **"interesting"**
-2. **Cozy / Mundane Transit Window → Surreal or Eerie Sky Reveal (Co-Highest Hit Rate):**
-   - `PROTO 16` (*Night Airplane Cabin Window → Glowing Supercell Vortex*) — **"really good"**
-   - `PROTO 6` (*Midnight Sleeper Train → Lightning Silhouette*) — **"I like it"**
-   - `PROTO 11` (*Subway Doors Chime Open → 30,000 Ft Golden Cloud Sea*) — **"pretty good"**
-3. **Locked-Off Empty Architecture → Exploding Self-Assembling Sanctuary (`PROTO 3` Family):**
+   - `PROTO 24` (*Ebony Music Box → Levitating Solar System*), `PROTO 9` (*Coffee Mug → Stormy Ocean Tall Ship*) — **"pretty good"**
+   - `PROTO 21` (*Gold Drop → Gothic Cathedral*), `PROTO 29` (*Snow Globe Blizzard*), `PROTO 31` (*Gold+Mercury Clockwork Orrery*), `PROTO 34` (*Galaxy Espresso*) — **"cool"**
+   - `PROTO 18` (*3 AM Tokyo Vending Machine*), `PROTO 25` (*Antique Book Kingdom*), `PROTO 36` (*Amber Vinyl Metropolis*) — **"interesting"**
+2. **Locked-Off Empty Architecture → Exploding Self-Assembling Sanctuary (5/5 = 100% Hit Rate!):**
    - `PROTO 3` (*Cardboard Crate → Luxury Loft*) — **STANDOUT WINNER**
-   - `PROTO 13` (*Brass Trunk → Rainy Concrete Bunker Lounge*) — **"pretty good"**
-   - `PROTO 22` (*Single Seed Packet → Exploding Victorian Glasshouse*) — **"pretty good"**
-4. **"No CGI" Practical Hollywood Movie Soundstage Miniatures (`PROTO 2` Family):**
-   - `PROTO 2` (*Wave Tank Flooding Miniature Miami*) — **STANDOUT WINNER**
-   - `PROTO 10` (*Pyro Volcano Erupting Over Miniature Alpine Village*) — **"pretty good"**
-   - `PROTO 20` (*Soundstage Turbine Tornado Over Miniature Diner*) — *"alright"* *(water & fire/lava hit harder than dust)*
+   - `PROTO 35` (*Snowy Pine A-Frame Red Lantern → Cozy Suspended-Fireplace Chalet*) — **"really cool"**
+   - `PROTO 13` (*Brass Trunk → Rainy Concrete Bunker*), `PROTO 22` (*Seed Packet → Victorian Glasshouse*), `PROTO 28` (*Tokyo Rooftop Crate → Cedar Izakaya*) — **"pretty good"**
+3. **Select Transit Sky / Storm Reveals (Hit-or-Miss — Only Iconic Grounded Payoffs!):**
+   - Winners: `PROTO 16` (*Night Airplane Window → Glowing Supercell Vortex* — **"really good"**), `PROTO 6` (*Midnight Sleeper Train + Lightning* — **"I like it"**), `PROTO 11` (*Subway Doors → 30,000 Ft Clouds* — **"pretty good"**).
+   - Misses: `PROTO 26` (*Sky-Whale* — mid), `PROTO 30` (*Lighthouse Ghost Ship* — mid), `PROTO 32` (*Laundromat Dryer Nebula* — mid).
+4. **"No CGI" Practical Hollywood Movie Soundstage Miniatures (`PROTO 2` Family — Needs True Physical Destruction!):**
+   - Winners: `PROTO 2` (*Wave Tank Miami* — **STANDOUT WINNER**), `PROTO 10` (*Pyro Volcano* — **"pretty good"**), `PROTO 20` (*Tornado Diner* — alright), `PROTO 33` (*Molten Lava Roman Aqueduct* — alright).
+   - Miss: `PROTO 27` (*Dam Burst* — mid, *"doesn't look like the dam actually breaks"* — water splashed over intact wall instead of shattering wall cleanly).
 
 ### Hard Veto List (NEVER Repeat!)
-- **NO underwater / ocean-abyss thalassophobia POVs:** `PROTO 5` (*mid, doesn't make sense*), `PROTO 14` (*bad*), `PROTO 17` (*horrible*) — 0/3 hit rate.
-- **NO floaty first-person walking/driving POV reveals:** `PROTO 12` (*Giza tent POV — dog shit*), `PROTO 23` (*dashcam fog — mid*) — anchored macro, locked tripod, seated window frames, or warehouse BTS beat moving POV cameras every single time.
+- **NO underwater / ocean-abyss thalassophobia POVs:** `PROTO 5` (*mid*), `PROTO 14` (*bad*), `PROTO 17` (*horrible*) — 0/3.
+- **NO floaty first-person walking/driving POV reveals:** `PROTO 12` (*dog shit*), `PROTO 23` (*mid*) — 0/2.
+- **NO "No CGI" destruction shots where the structure doesn't visibly break apart** (`PROTO 27` dam wall stayed intact).
 
 ---
 
@@ -194,14 +192,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 7 — Dec 28, 2026 (`120` Flow Credits Total — Built 100% From Proven Owner-Favorite DNA; 4/4 First-Take QA Passes, Staged in Review & Queued!)
+## Wave 7 — Dec 28, 2026 (`120` Flow Credits Total — 2 Kept, 2 Dropped)
 
-| ID | Concept & Source DNA | Test Account & Slot | Specs | Master File |
-| :--- | :--- | :--- | :--- | :--- |
-| **`PROTO 25`** | **Antique Leather Book → Living Medieval Kingdom & Flying Golden Dragon** (`PROTO 15`/`24` macro magic) | `@near.unreal` `#31` (`Jan 02 10:00 PT`) | `9.83s`, `1440×2560 @ 30fps`, `23.68 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p25_book_kingdom_1440p.mp4` |
-| **`PROTO 26`** | **Night Airplane Window → Bioluminescent Celestial Sky-Whale Breaching Clouds** (`PROTO 16` evolution) | `@the.endless.place` `#43` (`Jan 01 18:30 PT`) | `9.83s`, `1440×2560 @ 30fps`, `17.09 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p26_plane_skywhale_1440p.mp4` |
-| **`PROTO 27`** | **"No CGI" Soundstage Miniature Hydroelectric Dam Burst Flooding Canyon Town** (`PROTO 2` water-BTS evolution) | `@unmade.frames` `#28` (`Dec 31 19:30 PT`) | `8.20s` (`0.0→8.2s`), `1440×2560 @ 30fps`, `20.55 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p27_dam_bts_1440p.mp4` |
-| **`PROTO 28`** | **Rainy Tokyo Concrete Rooftop Crate → Glowing Cedar Ramen Izakaya Sanctuary** (`PROTO 3` evolution) | `@softspots3` `44-exploding-rooftop-izakaya` | `6.83s` (`0.0→6.8s`), `1440×2560 @ 30fps`, `13.87 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p28_rooftop_izakaya_1440p.mp4` |
+| ID | Concept & Source DNA | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 25`** | **Antique Leather Book → Living Medieval Kingdom & Flying Golden Dragon** (`PROTO 15`/`24` macro magic) | ✅ **Interesting** | `@near.unreal` `#31` (`Jan 02 10:00 PT`) | `9.83s`, `1440×2560 @ 30fps`, `23.68 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p25_book_kingdom_1440p.mp4` |
+| **`PROTO 26`** | **Night Airplane Window → Bioluminescent Celestial Sky-Whale Breaching Clouds** (`PROTO 16` evolution) | ❌ Rejected (*"mid"*) | *Removed — not posted* | `9.83s`, `1440×2560 @ 30fps`, `17.09 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p26_plane_skywhale_1440p.mp4` |
+| **`PROTO 27`** | **"No CGI" Soundstage Miniature Hydroelectric Dam Burst Flooding Canyon Town** (`PROTO 2` water-BTS evolution) | ❌ Rejected (*"mid — dam doesn't break"*) | *Removed — not posted* | `8.20s` (`0.0→8.2s`), `1440×2560 @ 30fps`, `20.55 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p27_dam_bts_1440p.mp4` |
+| **`PROTO 28`** | **Rainy Tokyo Concrete Rooftop Crate → Glowing Cedar Ramen Izakaya Sanctuary** (`PROTO 3` evolution) | ✅ **Pretty good** | `@softspots3` `44-exploding-rooftop-izakaya` | `6.83s` (`0.0→6.8s`), `1440×2560 @ 30fps`, `13.87 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p28_rooftop_izakaya_1440p.mp4` |
 
 ### Exact Prompts (Wave 7)
 - **`PROTO 25` (Antique Leather Book → Living Medieval Kingdom & Flying Dragon):**
@@ -219,14 +217,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 8 — Dec 28, 2026 (`120` Flow Credits Total — 4/4 First-Take QA Passes, Staged in Review & Queued!)
+## Wave 8 — Dec 28, 2026 (`120` Flow Credits Total — 2 Kept, 2 Dropped)
 
-| ID | Concept & Source DNA | Test Account & Slot | Specs | Master File |
-| :--- | :--- | :--- | :--- | :--- |
-| **`PROTO 29`** | **Cracking Snow Globe → Tabletop Winter Blizzard & Spinning Lighthouse** (Macro Magic) | `@near.unreal` `#35` (`Jan 04 10:00 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `22.81 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p29_snowglobe_blizzard_1440p.mp4` |
-| **`PROTO 30`** | **Midnight Lighthouse Watchroom → Lightning Flash Flying Ghost Galleon** (`PROTO 6` horror-wonder evolution) | `@the.endless.place` `#45` (`Jan 02 18:30 PT`) | `7.63s` (`0.0→7.6s`), `1440×2560 @ 30fps`, `12.31 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p30_lighthouse_ghostship_1440p.mp4` |
-| **`PROTO 31`** | **Molten 24K Gold + Liquid Mercury → Spinning Clockwork Celestial Orrery** (`PROTO 21` evolution) | `@near.unreal` `#33` (`Jan 03 10:00 PT`) | `9.00s` (`0.0→9.0s`), `1440×2560 @ 30fps`, `11.88 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p31_mercury_orrery_1440p.mp4` |
-| **`PROTO 32`** | **2 AM Retro Laundromat Dryer Door → Infinite Swirling Cosmic Nebula** (`PROTO 11`/`18` liminal everyday portal) | `@the.endless.place` `#44` (`Jan 02 12:30 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `19.40 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p32_laundromat_nebula_1440p.mp4` |
+| ID | Concept & Source DNA | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 29`** | **Cracking Snow Globe → Tabletop Winter Blizzard & Spinning Lighthouse** (Macro Magic) | ✅ **Cool** | `@near.unreal` `#35` (`Jan 04 10:00 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `22.81 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p29_snowglobe_blizzard_1440p.mp4` |
+| **`PROTO 30`** | **Midnight Lighthouse Watchroom → Lightning Flash Flying Ghost Galleon** (`PROTO 6` horror-wonder evolution) | ❌ Rejected (*"mid"*) | *Removed — not posted* | `7.63s` (`0.0→7.6s`), `1440×2560 @ 30fps`, `12.31 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p30_lighthouse_ghostship_1440p.mp4` |
+| **`PROTO 31`** | **Molten 24K Gold + Liquid Mercury → Spinning Clockwork Celestial Orrery** (`PROTO 21` evolution) | ✅ **Cool** | `@near.unreal` `#33` (`Jan 03 10:00 PT`) | `9.00s` (`0.0→9.0s`), `1440×2560 @ 30fps`, `11.88 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p31_mercury_orrery_1440p.mp4` |
+| **`PROTO 32`** | **2 AM Retro Laundromat Dryer Door → Infinite Swirling Cosmic Nebula** (`PROTO 11`/`18` liminal everyday portal) | ❌ Rejected (*"mid"*) | *Removed — not posted* | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `19.40 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p32_laundromat_nebula_1440p.mp4` |
 
 ### Exact Prompts (Wave 8)
 - **`PROTO 29` (Cracking Snow Globe → Tabletop Winter Blizzard):**
@@ -244,14 +242,14 @@ When any experiment breaks out on IG/TikTok, this log contains the **exact Frame
 
 ---
 
-## Wave 9 — Dec 28, 2026 (`120` Flow Credits Total — 4/4 First-Take QA Passes, Staged in Review & Queued!)
+## Wave 9 — Dec 28, 2026 (`120` Flow Credits Total — 4/4 Kept!)
 
-| ID | Concept & Source DNA | Test Account & Slot | Specs | Master File |
-| :--- | :--- | :--- | :--- | :--- |
-| **`PROTO 33`** | **"No CGI" Soundstage Crucible Pouring Molten Lava Over 1:20 Roman Aqueduct** (`PROTO 2`/`10` peak) | `@unmade.frames` `#29` (`Jan 01 13:30 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `24.12 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p33_lava_aqueduct_bts_1440p.mp4` |
-| **`PROTO 34`** | **Bottomless Espresso Portafilter Pouring Liquid Milky Way Galaxy** (`PROTO 9` cafe macro evolution) | `@near.unreal` `#34` (`Jan 03 16:00 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `11.27 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p34_galaxy_espresso_1440p.mp4` |
-| **`PROTO 35`** | **Snowbound Pine A-Frame Red Lantern → Cozy Suspended-Fireplace Chalet** (`PROTO 3` winter evolution) | `@softspots3` `45-exploding-snowy-aframe` | `8.00s` (`0.0→8.0s`), `1440×2560 @ 30fps`, `14.85 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p35_aframe_chalet_1440p.mp4` |
-| **`PROTO 36`** | **Translucent Amber Vinyl Record → Rotating Golden Art Deco Metropolis** (Original macro magic) | `@near.unreal` `#32` (`Jan 02 16:00 PT`) | `9.00s` (`0.0→9.0s`), `1440×2560 @ 30fps`, `11.80 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p36_vinyl_metropolis_1440p.mp4` |
+| ID | Concept & Source DNA | Owner Verdict | Test Account & Slot | Specs | Master File |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`PROTO 33`** | **"No CGI" Soundstage Crucible Pouring Molten Lava Over 1:20 Roman Aqueduct** (`PROTO 2`/`10` peak) | ✅ Decent (*"alright"*) | `@unmade.frames` `#28` (`Dec 31 19:30 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `24.12 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p33_lava_aqueduct_bts_1440p.mp4` |
+| **`PROTO 34`** | **Bottomless Espresso Portafilter Pouring Liquid Milky Way Galaxy** (`PROTO 9` cafe macro evolution) | ✅ **Cool** | `@near.unreal` `#34` (`Jan 03 16:00 PT`) | `9.50s` (`0.0→9.5s`), `1440×2560 @ 30fps`, `11.27 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p34_galaxy_espresso_1440p.mp4` |
+| **`PROTO 35`** | **Snowbound Pine A-Frame Red Lantern → Cozy Suspended-Fireplace Chalet** (`PROTO 3` winter evolution) | ⭐ **REALLY COOL** | `@softspots3` `45-exploding-snowy-aframe` | `8.00s` (`0.0→8.0s`), `1440×2560 @ 30fps`, `14.85 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p35_aframe_chalet_1440p.mp4` |
+| **`PROTO 36`** | **Translucent Amber Vinyl Record → Rotating Golden Art Deco Metropolis** (Original macro magic) | ✅ **Interesting** | `@near.unreal` `#32` (`Jan 02 16:00 PT`) | `9.00s` (`0.0→9.0s`), `1440×2560 @ 30fps`, `11.80 MB` | `/home/lm1/88lab/viral_prototypes_dec28/final/p36_vinyl_metropolis_1440p.mp4` |
 
 ### Exact Prompts (Wave 9)
 - **`PROTO 33` ("No CGI" Soundstage Crucible Pouring Molten Lava Over Roman Aqueduct):**
