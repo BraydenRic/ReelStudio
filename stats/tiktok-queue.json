@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29T03:10:52Z",
   "accounts": {
     "samestreet": {
       "enabled": true,
       "handle": "the.same.street",
       "method": "tiktok_studio",
-      "synced_through": "2027-01-08",
+      "synced_through": "2027-01-09",
       "synced_folders": [
         "01",
         "02",
@@ -63,9 +63,11 @@
         "54",
         "55",
         "56",
-        "57"
+        "57",
+        "58",
+        "59"
       ],
-      "note": "100% synced in TikTok Studio through Fri Jan 8 6:00 PM PT (#38-57 scheduled Dec 30-Jan 8, AI-generated ON)"
+      "note": "100% synced in TikTok Studio through Sat Jan 9 6:00 PM PT (#36-37 V2 4-beat swapped into Dec 29; prior Dec 29 reels moved to #58-59 Jan 9; AI-generated ON, 2x No issues found)"
     },
     "pastthehill": {
       "enabled": true,
