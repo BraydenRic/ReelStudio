@@ -255,7 +255,7 @@ def run_daily(
     if candidates:
         winner, verdict, gen_video, model_used, skipped_unsafe = select_winning_comment(
             candidates,
-            safety_model=config.get("safety_model", "gemini-2.5-flash"),
+            safety_model=config.get("safety_model", "gemini-3.5-flash-lite"),
             max_comment_length=int(config.get("max_comment_length", 240)),
             generate_fn=_gen,
             raw_video_out=raw_video,

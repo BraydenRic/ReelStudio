@@ -213,7 +213,7 @@ def screen_comment(
     raw_comment: str,
     *,
     raw_username: str = "viewer",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.5-flash-lite",
     max_len: int = 240,
     judge_fn: Callable[..., dict] | None = None,
 ) -> FirewallVerdict:
