@@ -104,6 +104,22 @@ def build_caption(
     )
 
 
+def prune_published_dirs(published_root: Path, *, keep_latest: int = 3) -> list[Path]:
+    """Delete old `day_NNN` published media folders beyond the newest `keep_latest`."""
+    if keep_latest < 1 or not published_root.exists():
+        return []
+    import shutil
+    day_dirs = sorted(
+        (p for p in published_root.iterdir() if p.is_dir() and p.name.startswith("day_")),
+        key=lambda p: p.name,
+    )
+    removed: list[Path] = []
+    for old_dir in day_dirs[:-keep_latest]:
+        shutil.rmtree(old_dir, ignore_errors=True)
+        removed.append(old_dir)
+    return removed
+
+
 def select_winning_comment(
     candidates: list[Comment],
     *,
@@ -112,6 +128,7 @@ def select_winning_comment(
     generate_fn,
     raw_video_out: Path,
     max_generation_attempts: int = 2,
+    duration_seconds: int = 8,
     judge_fn=None,
     progress=print,
 ) -> tuple[Comment | None, FirewallVerdict | None, Path | None, str | None, int]:
@@ -128,6 +145,7 @@ def select_winning_comment(
             raw_username=candidate.username,
             model=safety_model,
             max_len=max_comment_length,
+            duration_seconds=duration_seconds,
             judge_fn=judge_fn,
         )
         if not verdict.safe:
@@ -199,23 +217,32 @@ def run_daily(
     fb_page_id = os.environ.get("TOPCOMMENT_FB_PAGE_ID", "").strip()
     fb_token = os.environ.get("TOPCOMMENT_FB_PAGE_TOKEN", "").strip() or ig_token
 
-    # Step 1: Collect candidate comments (from mock, Day-1 empty, or yesterday's IG Reel)
+    # Step 1: Collect candidate comments (from mock, yesterday's Reel, or last N posts if yesterday had 0)
     candidates: list[Comment] = []
     if mock_comment is not None:
         if mock_comment.strip():
             candidates = [Comment("mock-1", mock_user, mock_comment, mock_likes, "2026-12-28T12:00:00Z")]
-    elif history:
-        last_media_id = history[-1].get("media_id")
-        if last_media_id and ig_token:
-            raw_comments = fetch_comments(last_media_id, ig_token, auth_mode=auth_mode)
-            candidates = rank_candidates(
+    elif history and ig_token:
+        lookback = max(1, int(config.get("comment_lookback_posts", 3)))
+        recent_posts = list(reversed(history[-lookback:]))
+        for idx, entry in enumerate(recent_posts):
+            mid = entry.get("media_id")
+            if not mid:
+                continue
+            raw_comments = fetch_comments(mid, ig_token, auth_mode=auth_mode)
+            ranked = rank_candidates(
                 raw_comments,
                 own_handle=config.get("handle", ""),
                 used_comment_ids=used_ids,
                 min_likes=int(config.get("min_likes_to_win", 0)),
                 max_candidates=int(config.get("max_candidates_to_screen", 15)),
             )
-            progress(f"fetched {len(raw_comments)} comments on Day {next_day - 1}, {len(candidates)} eligible")
+            progress(f"fetched {len(raw_comments)} comments on Day {entry.get('day')}, {len(ranked)} eligible")
+            if ranked:
+                candidates = ranked
+                if idx > 0:
+                    progress(f"using late comments from Day {entry.get('day')} (yesterday had 0 eligible)")
+                break
 
     # Step 2: Screen candidates & generate Veo video (or fall back to waiting room)
     winner: Comment | None = None
@@ -258,6 +285,7 @@ def run_daily(
             generate_fn=_gen,
             raw_video_out=raw_video,
             max_generation_attempts=int(config.get("max_generation_attempts_per_run", 2)),
+            duration_seconds=int(config.get("video_duration_seconds", 8)),
             judge_fn=judge_fn,
             progress=progress,
         )
@@ -320,13 +348,20 @@ def run_daily(
         raw_base = os.environ.get("TOPCOMMENT_RAW_BASE_URL", "").rstrip("/")
         if not raw_base:
             raise RuntimeError("instagram_login mode requires TOPCOMMENT_RAW_BASE_URL")
-        pub_dir = config_path.parent / "published" / f"day_{next_day:03d}"
+        published_root = config_path.parent / "published"
+        pub_dir = published_root / f"day_{next_day:03d}"
         pub_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(reel_mp4, pub_dir / "reel.mp4")
         shutil.copy2(cover_jpg, pub_dir / "cover.jpg")
+        pruned = prune_published_dirs(
+            published_root,
+            keep_latest=int(config.get("keep_published_days", 3)),
+        )
+        if pruned:
+            progress(f"auto-pruned {len(pruned)} old published media folder(s): {[p.name for p in pruned]}")
         # Push public media to GitHub so Meta's Instagram Login API can fetch video_url
         repo_root = config_path.parent.parent
-        subprocess.run(["git", "-C", str(repo_root), "add", str(pub_dir)], check=True)
+        subprocess.run(["git", "-C", str(repo_root), "add", "-A", str(published_root)], check=True)
         subprocess.run(
             ["git", "-C", str(repo_root), "commit", "-m", f"chore(topcomment): publish media for Day {next_day}"],
             check=True,

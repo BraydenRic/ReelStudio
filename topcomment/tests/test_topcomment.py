@@ -13,7 +13,7 @@ from topcomment.comments import Comment, rank_candidates
 from topcomment.compositor import composite_reel, render_overlay_png
 from topcomment.firewall import deterministic_prefilter, sanitize_untrusted_text, screen_comment, validate_visual_prompt
 from topcomment.generator import VideoRefusedError
-from topcomment.pipeline import build_caption, is_slot_due, run_daily, select_winning_comment
+from topcomment.pipeline import build_caption, is_slot_due, prune_published_dirs, run_daily, select_winning_comment
 
 
 # ---- 1. Prompt-Injection & Credential-Exfiltration Firewall Tests ------------
@@ -273,3 +273,15 @@ def test_build_caption_includes_skip_note():
     assert "@jake" in cap
     assert "likes" not in cap
     assert "broke guidelines so #2 won" in cap
+
+
+def test_prune_published_dirs_keeps_latest_n(tmp_path: Path):
+    pub = tmp_path / "published"
+    for d in (1, 2, 3, 4, 5):
+        folder = pub / f"day_{d:03d}"
+        folder.mkdir(parents=True)
+        (folder / "reel.mp4").write_bytes(b"mp4")
+    removed = prune_published_dirs(pub, keep_latest=3)
+    assert [p.name for p in removed] == ["day_001", "day_002"]
+    remaining = sorted(p.name for p in pub.iterdir())
+    assert remaining == ["day_003", "day_004", "day_005"]
