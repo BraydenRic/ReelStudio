@@ -165,7 +165,7 @@
       "enabled": true,
       "handle": "the.endless.place",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-31",
+      "synced_through": "2027-01-03",
       "synced_folders": [
         "01",
         "02",
@@ -203,9 +203,14 @@
         "34",
         "35",
         "36",
-        "37"
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42"
       ],
-      "note": "All upcoming Reels (17-37) scheduled in TikTok Studio through Thu Dec 31 6:30 PM PT (#26-37 Native-4K V5.5+ Electric Realism, AI-generated ON)"
+      "note": "100% synced in TikTok Studio through Sun Jan 3, 2027 12:30 PM PT (#38-42 viral prototypes scheduled Jan 1-3, AI-generated ON, all checks clear)"
     },
     "88chimes": {
       "enabled": true,
@@ -264,7 +269,7 @@
       "enabled": true,
       "handle": "soft.spots5",
       "method": "tiktok_studio",
-      "synced_through": "2027-01-05",
+      "synced_through": "2027-01-08",
       "synced_folders": [
         "19-rainy-night-bed",
         "20-best-friend-retreat",
@@ -286,9 +291,15 @@
         "36-desert-canyon-sanctuaries",
         "37-lakeside-lantern-pavilions",
         "38-cliffside-candlelight-baths",
-        "39-stargazing-attic-lofts"
+        "39-stargazing-attic-lofts",
+        "40-exploding-crate-loft",
+        "41-exploding-bunker-trunk",
+        "42-exploding-botanical-seed",
+        "43-midnight-sleeper-train",
+        "44-exploding-rooftop-izakaya",
+        "45-exploding-snowy-aframe"
       ],
-      "note": "100% synced in TikTok Studio through Tue Jan 5, 2027 7:00 PM PT (#19-39 scheduled, AI-generated ON, all checks clear)"
+      "note": "100% synced in TikTok Studio through Fri Jan 8, 2027 7:00 PM PT (scenes 40-45 exploding sanctuaries + sleeper train scheduled Jan 6-8, AI-generated ON, all checks clear)"
     },
     "offbeatzoo": {
       "enabled": true,
