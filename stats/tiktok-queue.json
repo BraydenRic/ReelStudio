@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T03:10:52Z",
+  "updated_at": "2026-12-29T22:15:00Z",
   "accounts": {
     "samestreet": {
       "enabled": true,
@@ -271,7 +271,7 @@
       "enabled": true,
       "handle": "soft.spots5",
       "method": "tiktok_studio",
-      "synced_through": "2026-12-29",
+      "synced_through": "2027-01-01",
       "synced_folders": [
         "19-rainy-night-bed",
         "20-best-friend-retreat",
@@ -279,9 +279,15 @@
         "22-midnight-reading-nook",
         "23-sunlit-mornings",
         "38-pixel-choose-a-job-with-bro",
-        "39-pixel-choose-a-hideout-with-bro"
+        "39-pixel-choose-a-hideout-with-bro",
+        "40-pixel-choose-a-night-shift-with-bro",
+        "41-pixel-apocalypse-hideout-with-bro",
+        "42-pixel-choose-a-gaming-setup-with-bro",
+        "43-pixel-choose-a-3am-spot-with-bro",
+        "44-pixel-birth-month-sanctuary",
+        "45-pixel-choose-a-dream-ride-with-bro"
       ],
-      "note": "100% synced in TikTok Studio through Tue Dec 29, 2026 7:00 PM PT (cleared pre-pivot room queue Dec 29-Jan 8; scheduled #38 pixel Choose a Job Dec 29 12:00 PM PT & #39 pixel Choose a Hideout Dec 29 7:00 PM PT, AI-generated ON, 2x No issues found)"
+      "note": "100% synced in TikTok Studio (@soft.spots5) AND YouTube Shorts (@softspots3) through Fri Jan 1, 2027 7:00 PM PT (#38-39 Dec 29; #40-45 Dec 30-Jan 1 strictly alternating Funky Groove / Fallen Down, AI-generated ON, 2x No issues found)"
     },
     "offbeatzoo": {
       "enabled": true,
