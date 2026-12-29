@@ -2,11 +2,10 @@ name: Top Comment AI Daily
 
 # 100% cloud-autonomous daily Reel engine (PC does not need to be on).
 # Reads yesterday's top-liked IG comment via official Meta Graph API, screens it
-# through a zero-tool prompt-injection & Meta-TOS firewall (Gemini Flash),
-# generates an 8s 9:16 AI video via Google Veo 3.1 (using Google AI Ultra GenAI
-# credits), composites a Pillow comment card, publishes to IG/FB, and auto-likes
-# + auto-replies to the winner. Falls back to the Day-N waiting-room video if
-# 0 valid comments exist.
+# through a zero-tool prompt-injection & Meta-TOS firewall (Gemini 2.5 Flash),
+# generates an 8s 9:16 AI video via Gemini Omni 1.2 Flash (fallback: Veo 3.1 Fast)
+# using Google AI Ultra monthly GenAI credits, composites a Pillow comment card,
+# publishes to IG (+ optional FB), and auto-likes + auto-replies to the winner.
 on:
   schedule:
     # Check hourly from 19:00-23:00 UTC (11 AM - 3 PM PT) so delayed cron still hits noon PT
@@ -39,10 +38,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          sparse-checkout: |
+            topcomment
+            reelpost
+          sparse-checkout-cone-mode: true
+          filter: blob:none
       - uses: actions/setup-python@v7.0.0
         with:
           python-version: "3.12"
-      - run: pip install -r topcomment/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: pip install -q -r topcomment/requirements.txt
       - run: python -m pytest -q topcomment
 
   daily:
@@ -56,6 +62,11 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           ref: main
+          sparse-checkout: |
+            topcomment
+            reelpost
+          sparse-checkout-cone-mode: true
+          filter: blob:none
 
       - uses: actions/setup-python@v7.0.0
         with:
@@ -67,6 +78,11 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install -q -r topcomment/requirements.txt
 
+      - name: Configure git for automated state/media commits
+        run: |
+          git config user.name "topcomment-bot"
+          git config user.email "topcomment-bot@users.noreply.github.com"
+
       - name: Run autonomous top-comment pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -74,6 +90,7 @@ jobs:
           TOPCOMMENT_ACCESS_TOKEN: ${{ secrets.TOPCOMMENT_ACCESS_TOKEN }}
           TOPCOMMENT_FB_PAGE_ID: ${{ secrets.TOPCOMMENT_FB_PAGE_ID }}
           TOPCOMMENT_FB_PAGE_TOKEN: ${{ secrets.TOPCOMMENT_FB_PAGE_TOKEN }}
+          TOPCOMMENT_RAW_BASE_URL: https://raw.githubusercontent.com/${{ github.repository }}/main
           MODE: ${{ inputs.mode || 'scheduled' }}
           MOCK_COMMENT: ${{ inputs.mock_comment || '' }}
         run: |
@@ -99,11 +116,9 @@ jobs:
       - name: Commit updated state.json
         if: inputs.mode != 'dry_run'
         run: |
-          if [ -n "$(git status --porcelain topcomment/state.json)" ]; then
-            git config user.name "topcomment-bot"
-            git config user.email "topcomment-bot@users.noreply.github.com"
+          if [ -n "$(git status --porcelain topcomment/state.json topcomment/published/)" ]; then
             git pull --rebase --autostash origin main
-            git add topcomment/state.json
+            git add topcomment/state.json topcomment/published/ 2>/dev/null || git add topcomment/state.json
             git commit -m "chore(topcomment): record Day $(python -c 'import json; print(json.load(open(\"topcomment/state.json\"))[\"day\"])') post"
             git push origin HEAD:main
           fi

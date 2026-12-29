@@ -317,11 +317,26 @@ def run_daily(
         raise RuntimeError("TOPCOMMENT_IG_USER_ID and TOPCOMMENT_ACCESS_TOKEN must be set to publish")
 
     if auth_mode == "instagram_login":
+        import shutil
+        import subprocess
         raw_base = os.environ.get("TOPCOMMENT_RAW_BASE_URL", "").rstrip("/")
         if not raw_base:
             raise RuntimeError("instagram_login mode requires TOPCOMMENT_RAW_BASE_URL")
-        rel_video = f"topcomment/runs/day_{next_day:03d}/reel.mp4"
-        rel_cover = f"topcomment/runs/day_{next_day:03d}/cover.jpg"
+        pub_dir = config_path.parent / "published" / f"day_{next_day:03d}"
+        pub_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(reel_mp4, pub_dir / "reel.mp4")
+        shutil.copy2(cover_jpg, pub_dir / "cover.jpg")
+        # Push public media to GitHub so Meta's Instagram Login API can fetch video_url
+        repo_root = config_path.parent.parent
+        subprocess.run(["git", "-C", str(repo_root), "add", str(pub_dir)], check=True)
+        subprocess.run(
+            ["git", "-C", str(repo_root), "commit", "-m", f"chore(topcomment): publish media for Day {next_day}"],
+            check=True,
+        )
+        subprocess.run(["git", "-C", str(repo_root), "pull", "--rebase", "--autostash", "origin", "main"], check=True)
+        subprocess.run(["git", "-C", str(repo_root), "push", "origin", "HEAD:main"], check=True)
+        rel_video = f"topcomment/published/day_{next_day:03d}/reel.mp4"
+        rel_cover = f"topcomment/published/day_{next_day:03d}/cover.jpg"
         post_result = post_instagram_login_reel(
             ig_user_id, ig_token, f"{raw_base}/{rel_video}", caption,
             cover_url=f"{raw_base}/{rel_cover}", publish=True, progress=progress,
