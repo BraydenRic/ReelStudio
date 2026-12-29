@@ -68,12 +68,13 @@
      - `music_start = 7.185s` (warm chord build-up) → **sparkling synth arpeggio drops @ Option 1 (`+2.333s`)** → **synthwave drums hit @ Option 5 (`+11.73s`)**!
      - Exact bar duration: **`70`/`71` alternating frames @ 30fps (`2.345s`/scene)** — Intro + 6 Options = **`16.43s`**.
   3. **`neverplaces/sounds/30-fallen-down-toby-fox.m4a`** *(Primary #3 — Undertale "Fallen Down", pure pixel nostalgia)*:
-     - `music_start = 0.140s` (iconic chime intro) → **bass enters @ Option 2** → **emotional chord lift @ Option 4**!
+     - `music_start = 0.218s` (sample-accurate `atrim`, `audio_fade_in = 0.01s`; exact chime attack wall at `0.220s`, avoiding the `0.000–0.218s` leading silence!) → **exact beat-lock within `±14ms` across all 7 cuts** (`bass @ Option 2`, `chord lift @ Option 4`).
      - Exact bar duration: **`69` frames @ 30fps (`2.300s`/scene)** — Intro + 6 Options = **`16.10s`**.
   4. **`softspots/sounds/pixel_flute_waltz.mp3`** *(Backup — Dreamy Flute + Piano Waltz)*:
      - `music_start = 11.334s` → **piano chord bloom @ `+2.233s`** (`13.549s`), **`66`/`67` alternating frames (`2.215s`/scene)**, **`15.53s`** total.
 - **Flow Credit Economics (Google Flow `/u/5/` Ultra):**
   - Base 2K `9:16` pixel-art frames (`Nano Banana 2.1`): **`0` Flow credits**.
-  - Living 32-bit animation (`Omni 1.2 Flash · 720p · 4s · x1` = `12 cr`/clip, or `5s` = `15 cr`/clip): **`84–105` Flow credits per full 7-clip animated Reel** (1 Hero Intro + 6 Options). *(Next test: check if `0`-credit `Veo 3.1 Lite` preserves pixel grids cleanly too!)*
+  - **Living 32-bit animation (`Veo 3.1 - Lite [Lower Priority] · 720p · 4s · x1`):** **`0` Flow credits!!** Preserves razor-sharp 32-bit pixel clusters with lively natural character & ambient motion (`#39 Choose a Hideout With Bro` built end-to-end for **`0` total Flow credits**!). Always avoid `"dust motes"` in prompts on dark ceilings (can trigger faint smoke wisps).
+  - Fallback high-motion animation (`Omni 1.2 Flash · 720p · 4s/5s · x1`): `12–15 cr`/clip (`84–105` Flow credits/Reel).
 - **Visual Prompt Lock:** Always include `"authentic crisp visible pixel grid, luminous 32-bit anime pixel art illustration, two young male best friends [or couple] inside the scene, calm open upper 22% of frame for clean overlay, absolutely zero text, zero numbers, zero UI, zero watermarks"`.
 - **Upscaling Lock:** NEVER use Real-ESRGAN on pixel art (it blurs pixel edges into oil paint). Always scale cleanly with **Lanczos** (`1440×2560 @ 30fps`) via `/home/lm1/88lab/pixel_prototypes/build_pixel_reel.py`.
