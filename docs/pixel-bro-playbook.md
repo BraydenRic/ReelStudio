@@ -54,13 +54,18 @@
 
 ---
 
-## 3. Production & Audio Rules
+## 3. Production, Beat-Sync & Audio Lock (Verified 2026-12-28)
 
-- **Audio Rotation (Proven Nostalgic Tracks Already in `neverplaces/sounds/`):**
-  - `30-fallen-down-toby-fox.m4a` (*Undertale — Fallen Down*)
-  - `31-aria-math-c418.m4a` (*C418 — Aria Math*)
-  - `32-subwoofer-lullaby-c418.m4a` (*C418 — Subwoofer Lullaby*)
-  - `33-resonance-home.m4a` (*HOME — Resonance* — ideal for 3 AM / Arcade / Supercar / 80s-90s themes)
-  - `26-snowfall-oneheart.m4a` (*Øneheart — Snowfall* — ideal for Snowy / Foggy School Morning / Twilight themes)
+- **Exact Frame-Locked Beat-Sync Specs (Autocorrelation Verified):**
+  1. **`softspots/sounds/pixel_funky_groove.mp3`** *(Primary #1 Approved — `@alteredreality.w` 1M+ Funky Retro-Synth Groove)*:
+     - `music_start = 2.323s` (crashing-percussion build-up over Hero Intro Card) → **exact beat drop @ `5.190s`** (`+2.867s` into Reel!).
+     - Exact bar duration: **`86` frames @ 30fps (`2.8667s`/scene)** — Intro + 6 Options = **`20.07s`** (or Intro + 5 Options = **`17.20s`**).
+  2. **`softspots/sounds/pixel_flute_waltz.mp3`** *(Secondary Backup — Dreamy Flute + Piano Waltz)*:
+     - `music_start = 11.334s` (ethereal solo flute intro over Hero Intro Card) → **exact piano-chord bloom @ `13.549s`** (`+2.233s` into Reel!).
+     - Exact bar duration: **`66`/`67` alternating frames @ 30fps (`2.215s`/scene)** — Intro + 6 Options = **`15.53s`** (beats `@alteredreality.w`'s off-beat 3.0s cuts!).
+- **Other Nostalgic Backup Tracks (`neverplaces/sounds/`):** `30-fallen-down-toby-fox.m4a`, `31-aria-math-c418.m4a`, `32-subwoofer-lullaby-c418.m4a`, `33-resonance-home.m4a`, `26-snowfall-oneheart.m4a`.
+- **Flow Credit Economics (Google Flow `/u/5/` Ultra):**
+  - Base 2K `9:16` pixel-art frames (`Nano Banana 2.1`): **`0` Flow credits**.
+  - Living 32-bit animation (`Omni 1.2 Flash · 720p · 4s · x1` = `12 cr`/clip, or `5s` = `15 cr`/clip): **`84–105` Flow credits per full 7-clip animated Reel** (1 Hero Intro + 6 Options).
 - **Visual Prompt Lock:** Always include `"authentic crisp visible pixel grid, luminous 32-bit anime pixel art illustration, two young male best friends [or couple] inside the scene, calm open upper 22% of frame for clean overlay, absolutely zero text, zero numbers, zero UI, zero watermarks"`.
 - **Upscaling Lock:** NEVER use Real-ESRGAN on pixel art (it blurs pixel edges into oil paint). Always scale cleanly with **Lanczos** (`1440×2560 @ 30fps`) via `/home/lm1/88lab/pixel_prototypes/build_pixel_reel.py`.
