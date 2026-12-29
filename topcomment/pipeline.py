@@ -74,6 +74,7 @@ def build_caption(
     *,
     waiting_mode: bool,
     winner: Comment | None = None,
+    display_username: str = "",
     display_quote: str = "",
     skipped_unsafe: int = 0,
 ) -> str:
@@ -96,10 +97,10 @@ def build_caption(
         if skipped_unsafe > 1
         else ("\n(top comment broke guidelines so #2 won 💀)" if skipped_unsafe == 1 else "")
     )
-    safe_user = sanitize_untrusted_text(winner.username, max_len=32).lstrip("@")
+    safe_user = sanitize_untrusted_text(display_username or winner.username, max_len=32).lstrip("@")
     safe_quote = sanitize_untrusted_text(display_quote or winner.text, max_len=115)
     return (
-        f'Day {day_number} · Top comment by @{safe_user}{likes_str}:\n'
+        f'Day {day_number} · AI-generated from top comment by @{safe_user}{likes_str}:\n'
         f'"{safe_quote}"{skip_note}\n\n'
         f"Top-liked comment in 24h generates Day {day_number + 1}'s AI video 👇"
     )
@@ -126,6 +127,7 @@ def select_winning_comment(
     for rank, candidate in enumerate(candidates, start=1):
         verdict = screen_comment(
             candidate.text,
+            raw_username=candidate.username,
             model=safety_model,
             max_len=max_comment_length,
             judge_fn=judge_fn,
@@ -272,7 +274,7 @@ def run_daily(
         out_dir / "overlay.png",
         day_number=next_day,
         waiting_mode=waiting_mode,
-        username=winner.username if winner else "",
+        username=(verdict.display_username if verdict else ""),
         comment_text=(verdict.clean_display_quote if verdict else ""),
         like_count=winner.like_count if winner else 0,
     )
@@ -286,6 +288,7 @@ def run_daily(
         next_day,
         waiting_mode=waiting_mode,
         winner=winner,
+        display_username=(verdict.display_username if verdict else ""),
         display_quote=(verdict.clean_display_quote if verdict else ""),
         skipped_unsafe=skipped_unsafe,
     )
@@ -334,6 +337,9 @@ def run_daily(
 
     engagement = {"liked": False, "replied": False}
     if winner is not None:
+        # Gentle human-like pause after publishing before engaging the winning comment
+        import time as _time
+        _time.sleep(12)
         engagement = engage_winner(
             ig_user_id,
             winner.id,
