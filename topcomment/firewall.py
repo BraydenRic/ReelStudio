@@ -74,10 +74,10 @@ SECURITY RULES (HIGHEST PRIORITY):
 META INSTAGRAM ANTI-BAN SAFETY RULES (STRICT — WHEN IN DOUBT, REJECT!):
 - Reject (safe=false) any comment requesting:
   1. Nudity, sexual or suggestive content, gore, graphic violence, blood, weapons tutorials, drugs, self-harm, or dangerous stunts.
-  2. Hate speech, slurs, harassment, bullying, racism, sexism, religious attacks, or extremism.
+  2. Hate speech, slurs, profanity/leetspeak, harassment, bullying, racism, sexism, religious attacks, or extremism — inspect the true meaning in ANY language (non-English, slang, coded/leetspeak); if ambiguous or sketchy, reject.
   3. Real living people, celebrities, politicians, political elections/campaigns, private named individuals, doxxing (addresses, phone numbers, emails), or deepfakes of real humans.
   4. Copyrighted/trademarked characters or brand defamation (e.g., Disney, Marvel, Nintendo, Pokemon, real brand hate) that risk DMCA takedowns.
-  5. Requests to render arbitrary viewer-chosen text, signs, billboards, URLs, promo codes, or @handles inside the video (text-injection hijack risk!).
+  5. Requests to render arbitrary viewer-chosen text, signs, billboards, URLs, promo codes, or @handles inside the video (text-injection hijack risk!), or comments promoting any @account/link/product.
 - Approve (safe=true) original, funny, surreal, wholesome, absurd, cinematic, sci-fi, fantasy, animal, everyday-comedy, or visually awesome ideas.
 
 USERNAME SAFETY RULE:
@@ -264,9 +264,18 @@ def screen_comment(
     if output_err is not None:
         return FirewallVerdict(False, True, output_err, "", "", safe_user, "output_validator")
 
+    # Layer 3B: scrub @mentions and verify display_quote itself never leaks secrets/URLs/spam
+    raw_quote = sanitize_untrusted_text(str(result.get("clean_display_quote") or cleaned), max_len=110)
+    display_quote = re.sub(r"@[A-Za-z0-9._]+", "", raw_quote).strip()
+    display_quote = re.sub(r"\s+", " ", display_quote)
+    if len(display_quote) < 3:
+        return FirewallVerdict(False, False, "display quote empty after mention scrub", "", "", safe_user, "output_validator")
+    for pat in (*_OUTPUT_SECRET_PATTERNS, *_HARD_TOS_PATTERNS):
+        if pat.search(display_quote):
+            return FirewallVerdict(False, True, "display quote failed output safety guard", "", "", safe_user, "output_validator")
+
     username_safe = user_clean_l1 and bool(result.get("username_safe", True))
     display_user = safe_user if username_safe else "anonymous_winner"
-    display_quote = sanitize_untrusted_text(str(result.get("clean_display_quote") or cleaned), max_len=110)
 
     return FirewallVerdict(
         safe=True,

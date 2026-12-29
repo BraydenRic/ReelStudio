@@ -175,6 +175,7 @@ def render_overlay_png(
 
         clean_user = sanitize_untrusted_text(username, max_len=32).lstrip("@")
         clean_quote = sanitize_untrusted_text(comment_text, max_len=115)
+        hdr_text = "Reply to viewer's comment" if clean_user == "anonymous_winner" else f"Reply to {clean_user}'s comment"
 
         # Subtle floating "Day N" label above the sticker (no like-count clutter)
         day_y = int(185 * scale)
@@ -192,7 +193,6 @@ def render_overlay_png(
         max_text_w = max_bubble_w - (pad_x * 2 + avatar_d + gap_x + int(8 * scale))
 
         tmp_draw = ImageDraw.Draw(img)
-        hdr_text = f"Reply to {clean_user}'s comment"
         wrapped = _wrap_by_pixels(tmp_draw, clean_quote, font_quote, max_text_w, max_lines=3)
         hdr_w = tmp_draw.textbbox((0, 0), hdr_text, font=font_reply_hdr)[2]
         max_line_w = max((tmp_draw.textbbox((0, 0), ln, font=font_quote)[2] for ln in wrapped), default=200)

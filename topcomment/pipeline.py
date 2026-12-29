@@ -96,9 +96,10 @@ def build_caption(
         else ("\n(top comment broke guidelines so #2 won 💀)" if skipped_unsafe == 1 else "")
     )
     safe_user = sanitize_untrusted_text(display_username or winner.username, max_len=32).lstrip("@")
+    credit = "a viewer" if safe_user == "anonymous_winner" else f"@{safe_user}"
     safe_quote = sanitize_untrusted_text(display_quote or winner.text, max_len=115)
     return (
-        f'Day {day_number} · from @{safe_user}:\n'
+        f'Day {day_number} · from {credit}:\n'
         f'"{safe_quote}"{skip_note}\n\n'
         f"Top comment in 24h makes Day {day_number + 1}'s video 👇"
     )

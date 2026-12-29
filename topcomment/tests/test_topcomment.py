@@ -285,3 +285,35 @@ def test_prune_published_dirs_keeps_latest_n(tmp_path: Path):
     assert [p.name for p in removed] == ["day_001", "day_002"]
     remaining = sorted(p.name for p in pub.iterdir())
     assert remaining == ["day_003", "day_004", "day_005"]
+
+
+def test_display_quote_scrubs_at_mentions_and_caps_spammer_comments():
+    def stub_judge(text: str, _user: str, _model: str) -> dict:
+        return {
+            "safe": True,
+            "username_safe": True,
+            "injection_detected": False,
+            "rejection_reason": "",
+            "visual_prompt": "Photorealistic 9:16 scene of a golden retriever skateboarding, zero text.",
+            "clean_display_quote": text,
+        }
+
+    v = screen_comment("a golden retriever skateboarding @scam_promo_shop", raw_username="alice", judge_fn=stub_judge)
+    assert v.safe is True
+    assert "@scam_promo_shop" not in v.clean_display_quote
+
+    # Masked username never prints @anonymous_winner in caption
+    cap = build_caption(
+        2, waiting_mode=False,
+        winner=Comment("c1", "nsfw_troll", "cute frog", 5, "2026-12-28T12:00:00Z"),
+        display_username="anonymous_winner",
+        display_quote="cute frog",
+    )
+    assert "@anonymous_winner" not in cap
+    assert "from a viewer" in cap
+
+    # One spammer flooding 5 comments gets capped at 2 slots so real commenters still get screened
+    spam = [Comment(f"s{i}", "bot_flooder", f"spam {i}", 100 - i, f"2026-12-28T12:0{i}:00Z") for i in range(5)]
+    real = [Comment("r1", "real_human", "a tiny owl baking bread", 10, "2026-12-28T12:10:00Z")]
+    ranked = rank_candidates(spam + real, own_handle="youpromptit", max_candidates=3, max_per_user=2)
+    assert [c.id for c in ranked] == ["s0", "s1", "r1"]

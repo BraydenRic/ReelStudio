@@ -52,8 +52,9 @@ def rank_candidates(
     used_comment_ids: set[str] | None = None,
     min_likes: int = 0,
     max_candidates: int = 15,
+    max_per_user: int = 2,
 ) -> list[Comment]:
-    """Filter out own handle & prior winners, then sort by highest likes (earliest breaks ties)."""
+    """Filter out own handle & prior winners, sort by likes, cap per-user spam flooding."""
     own = own_handle.strip().lstrip("@").lower()
     used = used_comment_ids or set()
     eligible = [
@@ -64,7 +65,17 @@ def rank_candidates(
         and c.text.strip()
     ]
     eligible.sort(key=lambda c: (-c.like_count, c.timestamp, c.id))
-    return eligible[:max_candidates]
+    picked: list[Comment] = []
+    per_user: dict[str, int] = {}
+    for c in eligible:
+        ukey = c.username.lower()
+        if per_user.get(ukey, 0) >= max_per_user:
+            continue
+        per_user[ukey] = per_user.get(ukey, 0) + 1
+        picked.append(c)
+        if len(picked) >= max_candidates:
+            break
+    return picked
 
 
 def engage_winner(
