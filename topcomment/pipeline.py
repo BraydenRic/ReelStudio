@@ -368,6 +368,8 @@ def run_daily(
         )
         subprocess.run(["git", "-C", str(repo_root), "pull", "--rebase", "--autostash", "origin", "main"], check=True)
         subprocess.run(["git", "-C", str(repo_root), "push", "origin", "HEAD:main"], check=True)
+        import time as _cdn_time
+        _cdn_time.sleep(5)
         rel_video = f"topcomment/published/day_{next_day:03d}/reel.mp4"
         rel_cover = f"topcomment/published/day_{next_day:03d}/cover.jpg"
         post_result = post_instagram_login_reel(

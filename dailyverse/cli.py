@@ -241,6 +241,23 @@ def cmd_refresh_tokens(args) -> int:
         except Exception as e:
             failures += 1
             log(f"::error::[{rp_name}] {e}")
+    # Also refresh topcomment's Instagram Login token if configured
+    tc_cfg_path = library.ROOT / "topcomment" / "config.json"
+    if tc_cfg_path.exists():
+        tc_cfg = json.loads(tc_cfg_path.read_text())
+        if tc_cfg.get("auth_mode") == "instagram_login" and "TOPCOMMENT_ACCESS_TOKEN" not in seen_secrets:
+            seen_secrets.add("TOPCOMMENT_ACCESS_TOKEN")
+            if not os.environ.get("TOPCOMMENT_ACCESS_TOKEN") and not tc_cfg.get("enabled", False):
+                log("[topcomment] no token yet; skipping")
+            else:
+                try:
+                    new, expires = refresh_token(secret("TOPCOMMENT_ACCESS_TOKEN"))
+                    print(f"::add-mask::{new}", flush=True)
+                    subprocess.run(["gh", "secret", "set", "TOPCOMMENT_ACCESS_TOKEN", "--body", new], check=True)
+                    log(f"[topcomment] token refreshed, valid for {expires // 86400} days")
+                except Exception as e:
+                    failures += 1
+                    log(f"::error::[topcomment] {e}")
     return 1 if failures else 0
 
 

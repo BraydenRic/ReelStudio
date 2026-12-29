@@ -28,6 +28,7 @@ jobs:
           IG_ACCESS_TOKEN_HINDUISM: ${{ secrets.IG_ACCESS_TOKEN_HINDUISM }}
           IG_ACCESS_TOKEN_NEARUNREAL: ${{ secrets.IG_ACCESS_TOKEN_NEARUNREAL }}
           IG_ACCESS_TOKEN_UNMADEFRAMES: ${{ secrets.IG_ACCESS_TOKEN_UNMADEFRAMES }}
+          TOPCOMMENT_ACCESS_TOKEN: ${{ secrets.TOPCOMMENT_ACCESS_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
           GH_REPO: ${{ github.repository }}
         run: python -m dailyverse refresh-tokens
