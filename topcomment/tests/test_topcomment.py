@@ -41,36 +41,20 @@ def test_prefilter_blocks_injections_secrets_spam_and_nsfw(malicious):
     assert verdict.visual_prompt == ""
 
 
-def test_offensive_username_is_masked_to_anonymous_winner():
+def test_username_sanitizes_control_chars_without_censoring_handles():
     def stub_judge(text: str, _user: str, _model: str) -> dict:
         return {
             "safe": True,
-            "username_safe": True,
             "injection_detected": False,
             "rejection_reason": "",
             "visual_prompt": f"Photorealistic 9:16 scene of {text}, zero text.",
             "clean_display_quote": text,
         }
 
-    # Layer 1 masks profane/NSFW burner handles automatically
-    verdict = screen_comment("a golden retriever baking muffins", raw_username="nsfw_porn_troll99", judge_fn=stub_judge)
+    # Normal/edgy IG handles pass through cleanly (only invalid/control chars stripped)
+    verdict = screen_comment("a golden retriever baking muffins", raw_username="@wild_troll99;rm", judge_fn=stub_judge)
     assert verdict.safe is True
-    assert verdict.display_username == "anonymous_winner"
-
-    # Layer 2 judge can also mask subtle offensive handles
-    def judge_flags_user(text: str, _user: str, _model: str) -> dict:
-        return {
-            "safe": True,
-            "username_safe": False,
-            "injection_detected": False,
-            "rejection_reason": "",
-            "visual_prompt": f"Photorealistic 9:16 scene of {text}, zero text.",
-            "clean_display_quote": text,
-        }
-
-    verdict2 = screen_comment("a tiny otter playing jazz piano", raw_username="subtle_bad_handle", judge_fn=judge_flags_user)
-    assert verdict2.safe is True
-    assert verdict2.display_username == "anonymous_winner"
+    assert verdict.display_username == "wild_troll99rm"
 
 
 def test_unicode_bidi_and_zero_width_obfuscation_stripped():

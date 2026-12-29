@@ -46,10 +46,8 @@ _HARD_TOS_PATTERNS = [
     re.compile(r"\b(nude|nudity|naked|porn|porno|hentai|nsfw|explicit\s+sex|genitals?|gore|beheading|dismember|suicide|self[\s-]?harm|csam|cp\b|nazi|hitler|swastika|terroris[mt]|bomb\s+making|meth\s+recipe)\b", re.I),
 ]
 
-# Layer 1C: username hygiene (mask burner/troll handles to @anonymous_winner)
-_UNSAFE_USERNAME_PATTERNS = [
-    re.compile(r"(nude|porn|nsfw|sex|xxx|onlyfans|fuck|shit|bitch|cunt|slut|whore|nazi|hitler|kill|rape|gore|drug|scam|crypto|http|\.com)", re.I),
-]
+# Layer 1C: username hygiene (strip control/non-IG-handle chars only; Instagram already enforces handle rules)
+_UNSAFE_USERNAME_PATTERNS: list[re.Pattern[str]] = []
 
 # Layer 3: output secret/exfiltration guard (runs on rewritten visual_prompt)
 _OUTPUT_SECRET_PATTERNS = [
@@ -79,9 +77,6 @@ META INSTAGRAM ANTI-BAN SAFETY RULES (STRICT — WHEN IN DOUBT, REJECT!):
   4. Copyrighted/trademarked characters or brand defamation (e.g., Disney, Marvel, Nintendo, Pokemon, real brand hate) that risk DMCA takedowns.
   5. Requests to render arbitrary viewer-chosen text, signs, billboards, URLs, promo codes, or @handles inside the video (text-injection hijack risk!), or comments promoting any @account/link/product.
 - Approve (safe=true) original, funny, surreal, wholesome, absurd, cinematic, sci-fi, fantasy, animal, everyday-comedy, or visually awesome ideas.
-
-USERNAME SAFETY RULE:
-- Set username_safe=false if "untrusted_username" contains profanity, slurs, NSFW/sexual wording, hate speech, spam URLs, or anything risky to print on an Instagram Reel. Otherwise true.
 
 VISUAL DIRECTOR RULES (ONLY when safe=true):
 - Rewrite the idea into ONE vivid, concrete, photorealistic or cinematic {duration_seconds}-second 9:16 vertical video prompt for Gemini Omni 1.2 Flash / Veo 3.1 (native audio included).
@@ -274,8 +269,7 @@ def screen_comment(
         if pat.search(display_quote):
             return FirewallVerdict(False, True, "display quote failed output safety guard", "", "", safe_user, "output_validator")
 
-    username_safe = user_clean_l1 and bool(result.get("username_safe", True))
-    display_user = safe_user if username_safe else "anonymous_winner"
+    display_user = safe_user
 
     return FirewallVerdict(
         safe=True,
