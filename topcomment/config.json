@@ -3,7 +3,7 @@
   "handle": "youpromptit",
   "auth_mode": "instagram_login",
   "facebook_mirror": false,
-  "enabled": false,
+  "enabled": true,
   "timezone": "America/Los_Angeles",
   "post_hour_local": 12,
   "min_hours_between_posts": 22.5,
