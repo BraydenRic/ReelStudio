@@ -1,0 +1,22 @@
+{
+  "_about": "Autonomous daily 'Top Comment Generates Tomorrow's AI Video' account. Runs 100% in GitHub Actions via Meta Graph API + Google Gemini Omni 1.2 Flash (fallback: Veo 3.1 Fast) funded by Google AI Ultra developer credits.",
+  "handle": "topcomment.ai",
+  "auth_mode": "facebook",
+  "facebook_mirror": true,
+  "enabled": false,
+  "timezone": "America/Los_Angeles",
+  "post_hour_local": 12,
+  "min_hours_between_posts": 22.5,
+  "safety_model": "gemini-2.5-flash",
+  "video_model": "models/gemini-omni-1.2-flash",
+  "video_fallback_model": "veo-3.1-fast-generate-preview",
+  "video_resolution": "720p",
+  "video_duration_seconds": 8,
+  "max_generation_attempts_per_run": 2,
+  "waiting_video": "assets/waiting_room.mp4",
+  "max_comment_length": 240,
+  "max_candidates_to_screen": 15,
+  "min_likes_to_win": 0,
+  "auto_like_winner": true,
+  "auto_reply_winner": true
+}

@@ -1,0 +1,101 @@
+name: Top Comment AI Daily
+
+# 100% cloud-autonomous daily Reel engine (PC does not need to be on).
+# Reads yesterday's top-liked IG comment via official Meta Graph API, screens it
+# through a zero-tool prompt-injection & Meta-TOS firewall (Gemini Flash),
+# generates an 8s 9:16 AI video via Google Veo 3.1 (using Google AI Ultra GenAI
+# credits), composites a Pillow comment card, publishes to IG/FB, and auto-likes
+# + auto-replies to the winner. Falls back to the Day-N waiting-room video if
+# 0 valid comments exist.
+on:
+  schedule:
+    # Check hourly from 19:00-23:00 UTC (11 AM - 3 PM PT) so delayed cron still hits noon PT
+    - cron: "12 19,20,21,22 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "scheduled = post only when due; now = force post today; dry_run = build artifact only"
+        type: choice
+        options: [scheduled, now, dry_run]
+        default: dry_run
+      mock_comment:
+        description: "Optional mock comment for dry_run testing"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["topcomment/**", ".github/workflows/topcomment.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    if: github.event_name == 'push'
+    concurrency:
+      group: topcomment-test
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r topcomment/requirements.txt
+      - run: python -m pytest -q topcomment
+
+  daily:
+    if: github.event_name != 'push'
+    concurrency:
+      group: topcomment-daily
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install system fonts, ffmpeg, and Python deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -q -r topcomment/requirements.txt
+
+      - name: Run autonomous top-comment pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPCOMMENT_IG_USER_ID: ${{ secrets.TOPCOMMENT_IG_USER_ID }}
+          TOPCOMMENT_ACCESS_TOKEN: ${{ secrets.TOPCOMMENT_ACCESS_TOKEN }}
+          TOPCOMMENT_FB_PAGE_ID: ${{ secrets.TOPCOMMENT_FB_PAGE_ID }}
+          TOPCOMMENT_FB_PAGE_TOKEN: ${{ secrets.TOPCOMMENT_FB_PAGE_TOKEN }}
+          MODE: ${{ inputs.mode || 'scheduled' }}
+          MOCK_COMMENT: ${{ inputs.mock_comment || '' }}
+        run: |
+          args=()
+          if [ "$MODE" = "now" ]; then
+            args+=(--force)
+          elif [ "$MODE" = "dry_run" ]; then
+            args+=(--dry-run)
+            if [ -n "$MOCK_COMMENT" ]; then
+              args+=(--mock-comment "$MOCK_COMMENT")
+            fi
+          fi
+          python -m topcomment run "${args[@]}"
+
+      - name: Commit updated state.json
+        if: inputs.mode != 'dry_run'
+        run: |
+          if [ -n "$(git status --porcelain topcomment/state.json)" ]; then
+            git config user.name "topcomment-bot"
+            git config user.email "topcomment-bot@users.noreply.github.com"
+            git pull --rebase --autostash origin main
+            git add topcomment/state.json
+            git commit -m "chore(topcomment): record Day $(python -c 'import json; print(json.load(open(\"topcomment/state.json\"))[\"day\"])') post"
+            git push origin HEAD:main
+          fi
