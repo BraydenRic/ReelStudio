@@ -43,20 +43,38 @@ def _generate_omni(
     resolution: str,
     progress=print,
 ) -> Path:
-    """Generate a 9:16 native-audio clip via `models/gemini-omni-1.2-flash` Interactions API."""
+    """Generate a 9:16 native-audio clip via `models/gemini-omni-1.2-flash` Interactions API (v1beta)."""
     progress(f"submitting Omni request ({model}, 9:16, {resolution}, {duration_seconds}s)")
-    interaction = client.interactions.create(
-        model=model,
-        input=prompt,
-        generation_config={"max_output_tokens": 65536},
-        response_modalities=["video"],
-        response_format={
-            "type": "video",
-            "aspect_ratio": "9:16",
-            "resolution": resolution,
-            "duration": f"{duration_seconds}s",
-        },
-    )
+    # Try full 9:16 + resolution format first; if the SDK/server rejects extra response_format keys,
+    # retry with the minimal AI Studio `{'type': 'video', 'duration': ...}` payload.
+    try:
+        interaction = client.interactions.create(
+            model=model,
+            input=prompt,
+            generation_config={"max_output_tokens": 65536},
+            response_modalities=["video"],
+            response_format={
+                "type": "video",
+                "aspect_ratio": "9:16",
+                "resolution": resolution,
+                "duration": f"{duration_seconds}s",
+            },
+        )
+    except Exception as exc:
+        if "aspect_ratio" in str(exc) or "resolution" in str(exc) or "Extra inputs" in str(exc) or "unexpected" in str(exc).lower():
+            progress(f"retrying Omni with minimal response_format ({exc})")
+            interaction = client.interactions.create(
+                model=model,
+                input=f"Vertical 9:16 portrait video. {prompt}",
+                generation_config={"max_output_tokens": 65536},
+                response_modalities=["video"],
+                response_format={
+                    "type": "video",
+                    "duration": f"{duration_seconds}s",
+                },
+            )
+        else:
+            raise
     out_path.parent.mkdir(parents=True, exist_ok=True)
     for step in getattr(interaction, "steps", None) or []:
         if getattr(step, "type", None) != "model_output" or not getattr(step, "content", None):
@@ -150,7 +168,7 @@ def generate_video(
         raise VideoGenError("GEMINI_API_KEY is not set")
 
     from google import genai
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
 
     models_to_try = [model]
     if fallback_model and fallback_model != model:
