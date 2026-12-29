@@ -1,18 +1,24 @@
-"""Safe Pillow RGBA comment-card renderer + Instagram-spec ffmpeg video compositor.
+"""Clean native-Instagram Pillow RGBA overlay renderer + Instagram-spec ffmpeg compositor.
+
+Design philosophy (zero clunky dark SaaS boxes):
+- Waiting Day (0 comments): Crisp, minimal floating white editorial typography with a soft
+  diffused shadow (`Day 1` + `Top comment makes tomorrow's AI video`). Readable in 0.4s.
+- Winning Comment Day (Day 2+): Authentic native Instagram white "Reply to comment" sticker
+  bubble (`Reply to @username's comment` + bold quote + subtle Day N pill above).
 
 SECURITY NOTE: Untrusted viewer usernames and comment text are NEVER passed into
 ffmpeg drawtext filter expressions or shell commands. They are rendered purely as
-pixels into a transparent RGBA PNG using Pillow, then overlaid via ffmpeg's static
-image overlay filter (`-i overlay.png`).
+pixels into a transparent RGBA PNG using Pillow, then overlaid via `-i overlay.png`.
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 import textwrap
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .firewall import sanitize_untrusted_text
 
@@ -47,6 +53,36 @@ def _format_likes(n: int) -> str:
     return f"{n:,}"
 
 
+def _draw_centered_shadow_text(
+    img: Image.Image,
+    y: int,
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    fill: tuple[int, int, int, int],
+    *,
+    shadow_alpha: int = 165,
+    shadow_blur: int = 10,
+    shadow_offset: int = 4,
+) -> int:
+    """Draw centered text with a smooth blurred drop shadow (clean native Reels look)."""
+    w, h = img.size
+    tmp_draw = ImageDraw.Draw(img)
+    bbox = tmp_draw.textbbox((0, 0), text, font=font)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    x = (w - tw) // 2
+
+    shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(shadow_layer)
+    sdraw.text((x, y + shadow_offset), text, font=font, fill=(0, 0, 0, shadow_alpha))
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=shadow_blur))
+    img.alpha_composite(shadow_layer)
+
+    draw = ImageDraw.Draw(img)
+    draw.text((x, y), text, font=font, fill=fill)
+    return th
+
+
 def render_overlay_png(
     out_png: Path,
     *,
@@ -58,102 +94,130 @@ def render_overlay_png(
     width: int = OUT_W,
     height: int = OUT_H,
 ) -> Path:
-    """Render a sleek frosted-glass IG-safe top comment card + subtle bottom CTA pill."""
+    """Render clean native-Instagram overlay PNG (floating typography or white reply sticker)."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
     scale = width / 1080.0
 
-    font_badge = _load_font(_BOLD_FONT_CANDIDATES, max(16, int(28 * scale)))
-    font_user = _load_font(_BOLD_FONT_CANDIDATES, max(18, int(34 * scale)))
-    font_quote = _load_font(_REG_FONT_CANDIDATES, max(20, int(38 * scale)))
-    font_cta = _load_font(_BOLD_FONT_CANDIDATES, max(16, int(27 * scale)))
-
-    # Keep safely inside IG Reels UI safe zone (below top status bar, well clear of right buttons)
-    margin_x = int(68 * scale)
-    card_w = width - 2 * margin_x
-    pad_x = int(34 * scale)
-    pad_y = int(28 * scale)
-    top_y = int(175 * scale)
-
     if waiting_mode:
-        badge_left = f"DAY {day_number}  ·  0 COMMENTS YET"
-        badge_right = "WAITING"
-        accent = (245, 178, 66, 255)
-        body_header = "NO ONE COMMENTED YET"
-        body_text = "Posting this exact waiting room every day until the top comment tells the AI what to make."
-        cta_text = f"TOP COMMENT IN 24H CREATES DAY {day_number + 1}"
+        # Subtle top readability scrim (zero clunky box) so white text stays crisp over bright ceilings/skies
+        scrim_h = int(620 * scale)
+        scrim = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        sdraw = ImageDraw.Draw(scrim)
+        for y in range(scrim_h):
+            # Smooth fade from alpha=110 at top down to 0 at scrim_h
+            t = 1.0 - (y / scrim_h)
+            a = int(115 * (t * t))
+            if a > 0:
+                sdraw.line([(0, y), (width, y)], fill=(0, 0, 0, a))
+        img.alpha_composite(scrim)
+
+        # Ultra-clean floating native Reels hook — zero clunky box, readable in 0.4s
+        font_day = _load_font(_BOLD_FONT_CANDIDATES, max(28, int(64 * scale)))
+        font_sub = _load_font(_BOLD_FONT_CANDIDATES, max(20, int(40 * scale)))
+        font_tiny = _load_font(_REG_FONT_CANDIDATES, max(16, int(26 * scale)))
+
+        cur_y = int(200 * scale)
+        day_label = f"Day {day_number}"
+        h1 = _draw_centered_shadow_text(
+            img, cur_y, day_label, font_day, (255, 255, 255, 255),
+            shadow_alpha=210, shadow_blur=int(12 * scale), shadow_offset=int(4 * scale),
+        )
+        cur_y += h1 + int(24 * scale)
+
+        headline_lines = [
+            "Top comment makes",
+            "tomorrow's AI video.",
+        ]
+        for line in headline_lines:
+            lh = _draw_centered_shadow_text(
+                img, cur_y, line, font_sub, (255, 255, 255, 252),
+                shadow_alpha=205, shadow_blur=int(10 * scale), shadow_offset=int(3 * scale),
+            )
+            cur_y += lh + int(10 * scale)
+
+        sub_note = "0 comments yet · same video until someone comments" if day_number == 1 else "still 0 comments · reposting until someone comments"
+        cur_y += int(16 * scale)
+        _draw_centered_shadow_text(
+            img, cur_y, sub_note, font_tiny, (255, 255, 255, 225),
+            shadow_alpha=185, shadow_blur=int(8 * scale), shadow_offset=int(2 * scale),
+        )
     else:
-        clean_user = "@" + sanitize_untrusted_text(username, max_len=32).lstrip("@")
+        # Authentic native Instagram white comment-reply sticker + crisp minimal Day N header
+        font_day_pill = _load_font(_BOLD_FONT_CANDIDATES, max(16, int(28 * scale)))
+        font_reply_hdr = _load_font(_REG_FONT_CANDIDATES, max(16, int(26 * scale)))
+        font_quote = _load_font(_BOLD_FONT_CANDIDATES, max(20, int(35 * scale)))
+
+        clean_user = sanitize_untrusted_text(username, max_len=32).lstrip("@")
         clean_quote = sanitize_untrusted_text(comment_text, max_len=115)
-        badge_left = f"DAY {day_number}  ·  TOP COMMENT WON"
-        badge_right = f"{_format_likes(like_count)} LIKES" if like_count > 0 else "WINNER"
-        accent = (102, 232, 180, 255)
-        body_header = clean_user
-        body_text = f'"{clean_quote}"'
-        cta_text = f"TOP COMMENT IN 24H CREATES DAY {day_number + 1}"
+        likes_suffix = f"  ·  {_format_likes(like_count)} likes" if like_count > 0 else ""
 
-    wrapped = textwrap.wrap(body_text, width=36)[:3]
-    line_h = int(48 * scale)
-    header_h = int(46 * scale)
-    badge_h = int(44 * scale)
-    card_h = pad_y + badge_h + int(18 * scale) + header_h + int(10 * scale) + len(wrapped) * line_h + pad_y
+        # Subtle floating "Day N" label above the sticker
+        day_y = int(185 * scale)
+        _draw_centered_shadow_text(
+            img, day_y, f"Day {day_number}{likes_suffix}", font_day_pill, (255, 255, 255, 245),
+            shadow_alpha=175, shadow_blur=int(8 * scale), shadow_offset=int(3 * scale),
+        )
 
-    # Soft drop shadow + sleek translucent dark card with subtle crisp rim
-    shadow_rect = [margin_x, top_y + int(8 * scale), margin_x + card_w, top_y + card_h + int(8 * scale)]
-    draw.rounded_rectangle(shadow_rect, radius=int(28 * scale), fill=(0, 0, 0, 95))
+        # Native white IG comment-reply bubble (clean rounded card, centered, well clear of right UI)
+        wrapped = textwrap.wrap(clean_quote, width=32)[:3]
+        pad_x = int(34 * scale)
+        pad_y = int(24 * scale)
+        avatar_d = int(52 * scale)
+        gap_x = int(18 * scale)
+        hdr_text = f"Reply to {clean_user}'s comment"
 
-    card_rect = [margin_x, top_y, margin_x + card_w, top_y + card_h]
-    draw.rounded_rectangle(
-        card_rect,
-        radius=int(28 * scale),
-        fill=(14, 16, 22, 212),
-        outline=(255, 255, 255, 58),
-        width=max(2, int(2 * scale)),
-    )
+        tmp_draw = ImageDraw.Draw(img)
+        hdr_w = tmp_draw.textbbox((0, 0), hdr_text, font=font_reply_hdr)[2]
+        max_line_w = max((tmp_draw.textbbox((0, 0), ln, font=font_quote)[2] for ln in wrapped), default=200)
+        text_col_w = max(hdr_w, max_line_w)
+        bubble_w = min(width - int(156 * scale), pad_x * 2 + avatar_d + gap_x + text_col_w + int(10 * scale))
+        bubble_w = max(bubble_w, int(520 * scale))
 
-    # Top accent pill + right likes counter
-    cur_y = top_y + pad_y
-    draw.text((margin_x + pad_x, cur_y), badge_left, font=font_badge, fill=accent)
-    right_bbox = draw.textbbox((0, 0), badge_right, font=font_badge)
-    right_w = right_bbox[2] - right_bbox[0]
-    draw.text((margin_x + card_w - pad_x - right_w, cur_y), badge_right, font=font_badge, fill=(220, 225, 235, 225))
+        line_h = int(44 * scale)
+        hdr_h = int(34 * scale)
+        bubble_h = pad_y * 2 + hdr_h + int(8 * scale) + len(wrapped) * line_h
+        bx = (width - bubble_w) // 2
+        by = day_y + int(48 * scale)
+        radius = int(26 * scale)
 
-    # Subtle divider line
-    div_y = cur_y + badge_h
-    draw.line(
-        [(margin_x + pad_x, div_y), (margin_x + card_w - pad_x, div_y)],
-        fill=(255, 255, 255, 36),
-        width=max(1, int(2 * scale)),
-    )
+        # Soft diffused drop shadow behind the white IG reply sticker
+        shadow_layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        sdraw = ImageDraw.Draw(shadow_layer)
+        sdraw.rounded_rectangle(
+            [bx, by + int(8 * scale), bx + bubble_w, by + bubble_h + int(8 * scale)],
+            radius=radius,
+            fill=(0, 0, 0, 115),
+        )
+        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=int(14 * scale)))
+        img.alpha_composite(shadow_layer)
 
-    # Username / subheader + wrapped comment quote
-    cur_y = div_y + int(18 * scale)
-    draw.text((margin_x + pad_x, cur_y), body_header, font=font_user, fill=(255, 255, 255, 255))
-    cur_y += header_h + int(6 * scale)
-    for line in wrapped:
-        draw.text((margin_x + pad_x, cur_y), line, font=font_quote, fill=(238, 241, 248, 245))
-        cur_y += line_h
+        draw = ImageDraw.Draw(img)
+        draw.rounded_rectangle(
+            [bx, by, bx + bubble_w, by + bubble_h],
+            radius=radius,
+            fill=(255, 255, 255, 246),
+        )
 
-    # Clean bottom CTA pill positioned safely above Instagram caption bar
-    cta_bbox = draw.textbbox((0, 0), cta_text, font=font_cta)
-    cta_w = (cta_bbox[2] - cta_bbox[0]) + int(56 * scale)
-    cta_h = int(58 * scale)
-    cta_x = (width - cta_w) // 2
-    cta_y = height - int(355 * scale)
-    draw.rounded_rectangle(
-        [cta_x, cta_y, cta_x + cta_w, cta_y + cta_h],
-        radius=int(29 * scale),
-        fill=(14, 16, 22, 198),
-        outline=(255, 255, 255, 55),
-        width=max(1, int(2 * scale)),
-    )
-    text_h = cta_bbox[3] - cta_bbox[1]
-    draw.text(
-        (cta_x + int(28 * scale), cta_y + (cta_h - text_h) // 2 - int(3 * scale)),
-        cta_text,
-        font=font_cta,
-        fill=(255, 255, 255, 242),
-    )
+        # Crisp minimal avatar circle with commenter's initial (native IG sticker cue)
+        ax = bx + pad_x
+        ay = by + pad_y + int(4 * scale)
+        draw.ellipse([ax, ay, ax + avatar_d, ay + avatar_d], fill=(32, 36, 46, 255))
+        initial = (clean_user[:1] or "?").upper()
+        ib = draw.textbbox((0, 0), initial, font=font_day_pill)
+        draw.text(
+            (ax + (avatar_d - (ib[2] - ib[0])) // 2, ay + (avatar_d - (ib[3] - ib[1])) // 2 - int(3 * scale)),
+            initial,
+            font=font_day_pill,
+            fill=(255, 255, 255, 255),
+        )
+
+        tx = ax + avatar_d + gap_x
+        ty = by + pad_y
+        draw.text((tx, ty), hdr_text, font=font_reply_hdr, fill=(115, 120, 130, 255))
+        ty += hdr_h + int(6 * scale)
+        for line in wrapped:
+            draw.text((tx, ty), line, font=font_quote, fill=(18, 20, 24, 255))
+            ty += line_h
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png, format="PNG")
@@ -169,7 +233,6 @@ def _probe_video(path: Path) -> tuple[int, int, bool]:
         ],
         text=True,
     )
-    import json
     streams = json.loads(out).get("streams", [])
     w, h, has_audio = OUT_W, OUT_H, False
     for s in streams:
@@ -219,7 +282,6 @@ def composite_reel(
     ]
     subprocess.run(cmd, check=True)
 
-    # Extract crisp 9:16 cover frame at t=1.2s (or fallback to t=0.0s for very short clips)
     subprocess.run(
         [
             "ffmpeg", "-nostdin", "-v", "error", "-y",

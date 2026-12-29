@@ -234,7 +234,9 @@ def screen_comment(
             result = judge(cleaned, model)
     except Exception as exc:
         # Fail CLOSED on any judge/parse error — never pass an unvetted comment to video gen!
-        return FirewallVerdict(False, False, f"safety judge error (fail-closed): {type(exc).__name__}", "", "", safe_user, "judge")
+        # Log safe sanitized error detail (strip any key-like strings defensively)
+        detail = re.sub(r"AIza[0-9A-Za-z_-]+", "[REDACTED]", str(exc))[:180]
+        return FirewallVerdict(False, False, f"safety judge error (fail-closed): {type(exc).__name__}: {detail}", "", "", safe_user, "judge")
 
     if not isinstance(result, dict):
         return FirewallVerdict(False, False, "invalid judge payload", "", "", safe_user, "judge")
