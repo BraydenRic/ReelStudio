@@ -1,4 +1,23 @@
 {
-  "day": 0,
-  "history": []
+  "day": 1,
+  "history": [
+    {
+      "day": 1,
+      "posted_at": "2026-12-29T06:13:16+00:00",
+      "media_id": "18388117624242079",
+      "permalink": "https://www.instagram.com/reel/DhhaAB8tbxT/",
+      "facebook": null,
+      "waiting_mode": true,
+      "winner_comment_id": null,
+      "winner_username": null,
+      "winner_likes": 0,
+      "winner_quote": null,
+      "skipped_unsafe": 0,
+      "model_used": null,
+      "engagement": {
+        "liked": false,
+        "replied": false
+      }
+    }
+  ]
 }
