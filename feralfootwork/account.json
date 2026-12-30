@@ -1,7 +1,7 @@
 {
-  "_about": "Posting settings for @feral.footwork (rebranded 2026-12-15 night from bibleatnoon). Lane: Animal Dancing #1 \u2014 high-energy street, hip-hop, and viral choreography with real human dancers replaced by expressive hyper-real animals via Google Flow. Instagram-only via Instagram Login tokens (reuses auto-refreshing IG_USER_ID_CHRISTIANITY / IG_ACCESS_TOKEN_CHRISTIANITY secrets; no Facebook Page or TikTok). Read by reelpost (python -m reelpost feralfootwork ...).",
+  "_about": "Posting settings for @puresim.lab (Pure Sim — repurposed 2026-12-29 from inactive @feral.footwork). Lane: 2D Physics & 3D Scale/Math Simulations (Block-Break Races, Core Sieges, Swarm vs Titan, 3D Paper Folds / Scale Explainers). Instagram-only via Instagram Login tokens (reuses auto-refreshing IG_USER_ID_CHRISTIANITY / IG_ACCESS_TOKEN_CHRISTIANITY secrets). Read by reelpost (python -m reelpost feralfootwork ...).",
   "posting": {
-    "instagram_username": "feral.footwork",
+    "instagram_username": "puresim.lab",
     "auth": "instagram_login",
     "secret_prefix": "",
     "secrets": {
@@ -10,10 +10,10 @@
     },
     "reels_folder": "reels",
     "video": "reel.mp4",
-    "caption": "untrained, still on beat \ud83d\udc3e",
+    "caption": "physics, scale & math simulations ⚡📐",
     "facebook": false,
-    "enabled": false,
-    "ai_generated": true,
+    "enabled": true,
+    "ai_generated": false,
     "schedule": {
       "timezone": "America/Los_Angeles",
       "post_times": [
