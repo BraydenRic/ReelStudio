@@ -1,7 +1,7 @@
 {
-  "_about": "Posting settings for @offbeat.zoo (rebranded 2026-12-15 from quranatnoon; pivoted 2026-12-18 to Satisfying Macro ASMR — Glass Cutting, Red-Hot Metal on Ice, Obsidian Labyrinth Pours, Impossible Keycaps; keep 2 existing reels untouched and wait until ~Dec 30 before renaming handle due to Meta's 14-day cooldown). Instagram-only via Instagram Login tokens (reuses auto-refreshing IG_USER_ID_ISLAM / IG_ACCESS_TOKEN_ISLAM secrets). Read by reelpost (python -m reelpost offbeatzoo ...).",
+  "_about": "Posting settings for @crisp.matter (formerly @offbeat.zoo; renamed 2026-12-29 once 14-day cooldown cleared). Lane: Satisfying Macro ASMR — Glass Cutting, Red-Hot Metal on Ice, Obsidian Labyrinth Pours, Impossible Keycaps, Thermal Shock, Real-Time Hydraulic Honeycombs. Instagram-only via Instagram Login tokens (reuses auto-refreshing IG_USER_ID_ISLAM / IG_ACCESS_TOKEN_ISLAM secrets). Read by reelpost (python -m reelpost offbeatzoo ...).",
   "posting": {
-    "instagram_username": "offbeat.zoo",
+    "instagram_username": "crisp.matter",
     "auth": "instagram_login",
     "secret_prefix": "",
     "secrets": {
