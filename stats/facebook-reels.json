@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-29T20:08:44.602145+00:00",
-  "generated_at_pt": "Dec 29, 2026 \u00b7 12:08 PM PT",
+  "generated_at": "2026-12-30T06:49:06.367086+00:00",
+  "generated_at_pt": "Dec 29, 2026 \u00b7 10:49 PM PT",
   "pages_synced": 5,
   "summary": {
     "followers": 0,
-    "reels_count": 192,
+    "reels_count": 199,
     "plays": 2,
     "reach": 0,
     "likes": 0,
@@ -24,9 +24,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 36,
-      "reels_with_plays": 36,
-      "page_reels_discovered": 36,
+      "reels_count": 37,
+      "reels_with_plays": 37,
+      "page_reels_discovered": 37,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -1158,6 +1158,36 @@
             "post_video_followers": 0
           },
           "insights_error": null
+        },
+        {
+          "folder": "37",
+          "video_id": "2204884674233477",
+          "fb_url": "https://www.facebook.com/reel/2204884674233477/",
+          "ig_permalink": "https://www.instagram.com/reel/Dhjh7VLTbgV/",
+          "posted_at": "2026-12-30T02:01:06+00:00",
+          "length_sec": 14.5,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
         }
       ]
     },
@@ -1173,9 +1203,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 46,
-      "reels_with_plays": 46,
-      "page_reels_discovered": 46,
+      "reels_count": 48,
+      "reels_with_plays": 48,
+      "page_reels_discovered": 48,
       "totals": {
         "plays": 2,
         "initial_plays": 1,
@@ -1198,7 +1228,7 @@
         "page_follows": 0
       },
       "diagnostics": {
-        "probe_sample_video_id": "1645296950141231",
+        "probe_sample_video_id": "1178249394940509",
         "default_bundle_works": true,
         "supported_metrics": [
           "post_video_likes_by_reaction_type",
@@ -2605,6 +2635,66 @@
           "insights_error": null
         },
         {
+          "folder": "38-pixel-choose-a-job-with-bro",
+          "video_id": "3516670635183767",
+          "fb_url": "https://www.facebook.com/reel/3516670635183767/",
+          "ig_permalink": "https://www.instagram.com/reel/Dhi6vPyqksF/",
+          "posted_at": "2026-12-29T20:18:42+00:00",
+          "length_sec": 20.066,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
+          "folder": "39-pixel-choose-a-hideout-with-bro",
+          "video_id": "1868742717738850",
+          "fb_url": "https://www.facebook.com/reel/1868742717738850/",
+          "ig_permalink": "https://www.instagram.com/reel/Dhjq0LCS_nM/",
+          "posted_at": "2026-12-30T03:18:45+00:00",
+          "length_sec": 16.1,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
           "folder": "fb_only_2373506186797530",
           "video_id": "2373506186797530",
           "fb_url": "https://www.facebook.com/reel/2373506186797530/",
@@ -2648,9 +2738,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 36,
-      "reels_with_plays": 36,
-      "page_reels_discovered": 36,
+      "reels_count": 37,
+      "reels_with_plays": 37,
+      "page_reels_discovered": 37,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -3754,6 +3844,36 @@
           "insights_error": null
         },
         {
+          "folder": "37",
+          "video_id": "2461698814362535",
+          "fb_url": "https://www.facebook.com/reel/2461698814362535/",
+          "ig_permalink": "https://www.instagram.com/reel/DhjcBWqgZ28/",
+          "posted_at": "2026-12-30T01:09:28+00:00",
+          "length_sec": 14.5,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
           "folder": "fb_only_1709810177440467",
           "video_id": "1709810177440467",
           "fb_url": "https://www.facebook.com/reel/1709810177440467/",
@@ -3797,9 +3917,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 35,
-      "reels_with_plays": 35,
-      "page_reels_discovered": 35,
+      "reels_count": 37,
+      "reels_with_plays": 37,
+      "page_reels_discovered": 37,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -3822,7 +3942,7 @@
         "page_follows": 0
       },
       "diagnostics": {
-        "probe_sample_video_id": "29512394985083672",
+        "probe_sample_video_id": "1046550837771852",
         "default_bundle_works": true,
         "supported_metrics": [
           "post_video_likes_by_reaction_type",
@@ -4901,6 +5021,66 @@
             "post_video_followers": 0
           },
           "insights_error": null
+        },
+        {
+          "folder": "36",
+          "video_id": "3759771027514110",
+          "fb_url": "https://www.facebook.com/reel/3759771027514110/",
+          "ig_permalink": "https://www.instagram.com/reel/Dhi8KMwP99x/",
+          "posted_at": "2026-12-29T20:30:57+00:00",
+          "length_sec": 8.833,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
+          "folder": "37",
+          "video_id": "954776740959103",
+          "fb_url": "https://www.facebook.com/reel/954776740959103/",
+          "ig_permalink": "https://www.instagram.com/reel/DhjlW1fMm0y/",
+          "posted_at": "2026-12-30T02:31:02+00:00",
+          "length_sec": 7.266,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
         }
       ]
     },
@@ -4916,9 +5096,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 39,
-      "reels_with_plays": 39,
-      "page_reels_discovered": 39,
+      "reels_count": 40,
+      "reels_with_plays": 40,
+      "page_reels_discovered": 40,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -4941,7 +5121,7 @@
         "page_follows": 0
       },
       "diagnostics": {
-        "probe_sample_video_id": "1159734830291687",
+        "probe_sample_video_id": "1905887757157357",
         "default_bundle_works": true,
         "supported_metrics": [
           "post_video_likes_by_reaction_type",
@@ -6118,6 +6298,36 @@
           "ig_permalink": "https://www.instagram.com/reel/Dhi4uduBVod/",
           "posted_at": "2026-12-29T20:01:11+00:00",
           "length_sec": 30.533,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
+          "folder": "38",
+          "video_id": "2559992677826070",
+          "fb_url": "https://www.facebook.com/reel/2559992677826070/",
+          "ig_permalink": "https://www.instagram.com/reel/DhjvqE0ukvh/",
+          "posted_at": "2026-12-30T04:01:03+00:00",
+          "length_sec": 33.301,
           "plays": 0,
           "initial_plays": 0,
           "replays": 0,
