@@ -29,6 +29,7 @@ export interface AccountYouTube {
   subscribers?: number | null;
   videos?: number | null;
   views?: number | null;
+  likes?: number | null;
 }
 
 export interface AccountData {
@@ -127,6 +128,7 @@ export interface DashboardData {
     tiktok_likes?: number;
     youtube_subscribers?: number;
     youtube_views?: number;
+    youtube_likes?: number;
     youtube_videos?: number;
     total_views: number;
     total_reach: number;

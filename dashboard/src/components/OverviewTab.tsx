@@ -96,10 +96,10 @@ export function OverviewTab({ data }: { data: DashboardData }) {
         </div>
 
         <div className="px-6 py-5">
-          <div className="text-xs font-medium text-[var(--ink-muted)]">Likes (IG + TT)</div>
+          <div className="text-xs font-medium text-[var(--ink-muted)]">Likes (IG + TT + YT)</div>
           <div className="mt-1.5 flex items-baseline gap-2">
             <span className="font-mono text-2xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-              {fmtNum(s.total_likes + (s.tiktok_likes || 0))}
+              {fmtNum(s.total_likes + (s.tiktok_likes || 0) + (s.youtube_likes || 0))}
             </span>
             {s.avg_like_rate !== null && (
               <span className="font-mono text-xs font-medium text-[var(--sage-fg)] tabular-nums">
@@ -108,7 +108,7 @@ export function OverviewTab({ data }: { data: DashboardData }) {
             )}
           </div>
           <div className="mt-1 text-xs text-[var(--ink-muted)]">
-            {fmtNum(s.total_likes)} IG · {fmtNum(s.tiktok_likes || 0)} TikTok
+            {fmtNum(s.total_likes)} IG · {fmtNum(s.tiktok_likes || 0)} TT · {fmtNum(s.youtube_likes || 0)} YT
           </div>
         </div>
 
@@ -152,7 +152,9 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                 <th className="px-3 py-3 text-right font-medium">IG %</th>
                 <th className="px-3 py-3 text-right font-medium">TT Fol</th>
                 <th className="px-3 py-3 text-right font-medium">TT Likes</th>
-                <th className="px-3 py-3 text-right font-medium">YouTube</th>
+                <th className="px-3 py-3 text-right font-medium">YT Subs</th>
+                <th className="px-3 py-3 text-right font-medium">YT Views</th>
+                <th className="px-3 py-3 text-right font-medium">YT Likes</th>
                 <th className="px-3 py-3 text-right font-medium">Runway</th>
                 <th className="py-3 pl-3 pr-6 text-right font-medium">TT Queue</th>
               </tr>
@@ -206,7 +208,7 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                       {a.tiktok?.enabled ? fmtNum(a.tiktok.likes) : <span className="text-[var(--ink-muted)]">—</span>}
                     </td>
                     <td
-                      className="px-3 py-3.5 text-right font-mono text-xs tabular-nums"
+                      className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums"
                       onClick={(e) => {
                         if (a.youtube?.enabled && a.youtube.url) e.stopPropagation();
                       }}
@@ -216,19 +218,37 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                           href={a.youtube.url || "#"}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex flex-col items-end transition hover:opacity-80"
-                          title={`${a.youtube.handle || "YouTube"} · ${a.youtube.subscribers ?? 0} subs · ${a.youtube.videos ?? 0} videos`}
+                          className="transition hover:text-[var(--ink)] hover:underline"
+                          title={`${a.youtube.handle || "YouTube"} · ${a.youtube.videos ?? 0} videos`}
                         >
-                          <span className="text-sm font-medium text-[var(--ink)]">
-                            {fmtNum(a.youtube.views)}
-                          </span>
-                          <span className="text-[var(--ink-muted)]">
-                            {fmtNum(a.youtube.subscribers)} sub · {fmtNum(a.youtube.videos)}v
-                          </span>
+                          {fmtNum(a.youtube.subscribers)}
                         </a>
                       ) : (
                         <span className="text-[var(--ink-muted)]">—</span>
                       )}
+                    </td>
+                    <td
+                      className="px-3 py-3.5 text-right font-mono text-sm font-medium text-[var(--ink)] tabular-nums"
+                      onClick={(e) => {
+                        if (a.youtube?.enabled && a.youtube.url) e.stopPropagation();
+                      }}
+                    >
+                      {a.youtube?.enabled ? (
+                        <a
+                          href={a.youtube.url || "#"}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="transition hover:underline"
+                          title={`${a.youtube.handle || "YouTube"} · ${a.youtube.videos ?? 0} videos`}
+                        >
+                          {fmtNum(a.youtube.views)}
+                        </a>
+                      ) : (
+                        <span className="text-[var(--ink-muted)]">—</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums">
+                      {a.youtube?.enabled ? fmtNum(a.youtube.likes) : <span className="text-[var(--ink-muted)]">—</span>}
                     </td>
                     <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums">
                       {a.autonomous_runway ? (

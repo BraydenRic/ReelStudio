@@ -1,0 +1,7 @@
+One teaspoon. Two billion tons. And no, it wouldn't fall through the Earth.
+
+Neutron star matter is only that dense because the star's crushing gravity holds it together. Bring a teaspoon here and nothing holds it in, so it bursts in under a billionth of a second — releasing roughly what the entire Sun puts out in ten seconds.
+
+The fine print: Uses average density of a typical 1.4 Msun, 12 km radius neutron star (5 mL teaspoon). Energy (~10 s of solar output) is an order-of-magnitude nuclear-matter estimate; 38m 11s pole-to-pole fall uses the PREM no-drag model if impossibly held together; burst is slowed by billions of times so you can see it (artistic stillness cheat: real ~13 g local gravity at 1 m would pull nearby dust). Credits: Earth/clouds/stars textures Solar System Scope (CC BY 4.0); NASA Black Marble 2016; rock/HDRI Poly Haven (CC0).
+
+#space #physics #neutronstar #astronomy #science

@@ -866,35 +866,67 @@ def fetch_youtube_public_stats(handle: str) -> dict:
     if not handle:
         return {}
     clean = "@" + handle.lstrip("@").strip()
-    url = f"https://www.youtube.com/{clean}/about"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-            "Accept-Language": "en-US,en;q=0.9",
-        },
-    )
+    hdrs = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+    subs = vids = views = None
     try:
-        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+        html = urllib.request.urlopen(urllib.request.Request(f"https://www.youtube.com/{clean}/about", headers=hdrs), timeout=15).read().decode("utf-8", "ignore")
         m = re.search(r"var ytInitialData = (\{.*?\});</script>", html)
-        if not m:
-            return {}
-        blob = m.group(1)
-        subs_m = re.search(r'"subscriberCountText":\s*"([^"]+)"', blob)
-        vids_m = re.search(r'"videoCountText":\s*"([^"]+)"', blob)
-        views_m = re.search(r'"viewCountText":\s*"([^"]+)"', blob)
-        subs = _parse_yt_count(subs_m.group(1)) if subs_m else None
-        vids = _parse_yt_count(vids_m.group(1)) if vids_m else None
-        views = _parse_yt_count(views_m.group(1)) if views_m else None
-        if subs is None and vids is None and views is None:
-            return {}
-        return {
-            "subscribers": subs,
-            "videos": vids,
-            "views": views,
-        }
+        if m:
+            blob = m.group(1)
+            subs_m = re.search(r'"subscriberCountText":\s*"([^"]+)"', blob)
+            vids_m = re.search(r'"videoCountText":\s*"([^"]+)"', blob)
+            views_m = re.search(r'"viewCountText":\s*"([^"]+)"', blob)
+            subs = _parse_yt_count(subs_m.group(1)) if subs_m else None
+            vids = _parse_yt_count(vids_m.group(1)) if vids_m else None
+            views = _parse_yt_count(views_m.group(1)) if views_m else None
     except Exception:
+        pass
+
+    # Also collect live per-video views & likes across recent Shorts + Videos (catches real-time counts before /about updates!)
+    vid_ids: list[str] = []
+    for tab in ("shorts", "videos"):
+        try:
+            thtml = urllib.request.urlopen(urllib.request.Request(f"https://www.youtube.com/{clean}/{tab}", headers=hdrs), timeout=12).read().decode("utf-8", "ignore")
+            for vid in re.findall(r'"(?:videoId|entityId)":"(?:shorts-shelf-item-)?([A-Za-z0-9_-]{11})"', thtml):
+                if vid not in vid_ids:
+                    vid_ids.append(vid)
+        except Exception:
+            pass
+
+    likes_total = None
+    sum_views = 0
+    if vid_ids:
+        def _fetch_vid(vid: str) -> tuple[int, int]:
+            try:
+                vh = urllib.request.urlopen(urllib.request.Request(f"https://www.youtube.com/watch?v={vid}", headers=hdrs), timeout=12).read().decode("utf-8", "ignore")
+                vm = re.search(r'"viewCount":"(\d+)"', vh)
+                lm = re.search(r'like this video along with ([0-9,]+) other', vh, re.IGNORECASE)
+                v_cnt = int(vm.group(1)) if vm else 0
+                l_cnt = int(lm.group(1).replace(",", "")) if lm else 0
+                return v_cnt, l_cnt
+            except Exception:
+                return 0, 0
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            pairs = list(pool.map(_fetch_vid, vid_ids[:30]))
+        sum_views = sum(p[0] for p in pairs)
+        likes_total = sum(p[1] for p in pairs)
+        if vids is None:
+            vids = len(vid_ids)
+
+    if sum_views > (views or 0):
+        views = sum_views
+
+    if subs is None and vids is None and views is None and likes_total is None:
         return {}
+    return {
+        "subscribers": subs,
+        "videos": vids,
+        "views": views,
+        "likes": likes_total,
+    }
 
 
 def load_external_queues() -> dict:
@@ -1257,6 +1289,7 @@ def build_dashboard_data() -> dict:
             yt_subs = live_yt.get("subscribers", (prev_yt or {}).get("subscribers"))
             yt_vids = live_yt.get("videos", (prev_yt or {}).get("videos"))
             yt_views = live_yt.get("views", (prev_yt or {}).get("views"))
+            yt_likes = live_yt.get("likes", (prev_yt or {}).get("likes"))
             youtube_info = {
                 "enabled": True,
                 "handle": yt_handle,
@@ -1264,9 +1297,10 @@ def build_dashboard_data() -> dict:
                 "subscribers": yt_subs,
                 "videos": yt_vids,
                 "views": yt_views,
+                "likes": yt_likes,
             }
         else:
-            youtube_info = {"enabled": False, "handle": None, "url": None, "subscribers": None, "videos": None, "views": None}
+            youtube_info = {"enabled": False, "handle": None, "url": None, "subscribers": None, "videos": None, "views": None, "likes": None}
 
         if adef["kind"] == "external_ig":
             ready_count = int(ext_q.get("ready_count", 0))
@@ -1455,6 +1489,7 @@ def build_dashboard_data() -> dict:
     tiktok_likes = sum(((a.get("tiktok") or {}).get("likes") or 0) for a in accounts_out)
     youtube_subscribers = sum(((a.get("youtube") or {}).get("subscribers") or 0) for a in accounts_out)
     youtube_views = sum(((a.get("youtube") or {}).get("views") or 0) for a in accounts_out)
+    youtube_likes = sum(((a.get("youtube") or {}).get("likes") or 0) for a in accounts_out)
     youtube_videos = sum(((a.get("youtube") or {}).get("videos") or 0) for a in accounts_out)
     fb_followers = sum(((a.get("facebook") or {}).get("followers") or 0) for a in accounts_out)
     fb_plays = sum((((a.get("facebook") or {}).get("totals") or {}).get("plays") or 0) for a in accounts_out)
@@ -1477,6 +1512,7 @@ def build_dashboard_data() -> dict:
             "tiktok_likes": tiktok_likes,
             "youtube_subscribers": youtube_subscribers,
             "youtube_views": youtube_views,
+            "youtube_likes": youtube_likes,
             "youtube_videos": youtube_videos,
             "facebook_followers": fb_followers,
             "facebook_plays": fb_plays,
