@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T22:15:00Z",
+  "updated_at": "2026-12-31T23:33:00Z",
   "accounts": {
     "samestreet": {
       "enabled": true,
@@ -73,7 +73,7 @@
       "enabled": true,
       "handle": "past.the.hill",
       "method": "buffer",
-      "synced_through": "2027-01-01",
+      "synced_through": "2027-01-05",
       "synced_folders": [
         "01",
         "02",
@@ -106,15 +106,22 @@
         "29",
         "30",
         "31",
-        "32"
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39"
       ],
-      "note": "Buffer Free 10/10 cap through Fri Jan 1 5:30 PM PT (#23-32 scheduled Dec 28-Jan 1, AI-generated ON)"
+      "note": "Buffer Free 10/10 cap through Tue Jan 5 11:30 AM PT (#30-39 scheduled Dec 31-Jan 5, AI-generated ON)"
     },
     "neverplaces": {
       "enabled": true,
       "handle": "never.places",
       "method": "buffer",
-      "synced_through": "2027-01-02",
+      "synced_through": "2027-01-05",
       "synced_folders": [
         "01",
         "02",
@@ -159,15 +166,21 @@
         "41",
         "42",
         "43",
-        "44"
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50"
       ],
-      "note": "Buffer Free 10/10 cap through Sat Jan 2 11:00 AM PT (#35-44 scheduled Dec 28-Jan 2, AI-generated ON)"
+      "note": "Buffer Free 10/10 cap through Tue Jan 5 11:00 AM PT (#41-50 scheduled Dec 31-Jan 5, AI-generated ON)"
     },
     "endlessplace": {
       "enabled": true,
       "handle": "the.endless.place",
       "method": "tiktok_studio",
-      "synced_through": "2027-01-03",
+      "synced_through": "2027-01-06",
       "synced_folders": [
         "01",
         "02",
@@ -210,9 +223,15 @@
         "39",
         "40",
         "41",
-        "42"
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48"
       ],
-      "note": "100% synced in TikTok Studio through Sun Jan 3, 2027 12:30 PM PT (#38-42 viral prototypes scheduled Jan 1-3, AI-generated ON, all checks clear)"
+      "note": "100% synced in TikTok Studio through Wed Jan 6, 2027 12:30 PM PT (#43-48 scheduled Jan 3-6, AI-generated ON, 2x No issues found)"
     },
     "88chimes": {
       "enabled": true,
@@ -271,7 +290,7 @@
       "enabled": true,
       "handle": "soft.spots5",
       "method": "tiktok_studio",
-      "synced_through": "2027-01-01",
+      "synced_through": "2027-01-02",
       "synced_folders": [
         "19-rainy-night-bed",
         "20-best-friend-retreat",
@@ -285,9 +304,11 @@
         "42-pixel-choose-a-gaming-setup-with-bro",
         "43-pixel-choose-a-3am-spot-with-bro",
         "44-pixel-birth-month-sanctuary",
-        "45-pixel-choose-a-dream-ride-with-bro"
+        "45-pixel-choose-a-dream-ride-with-bro",
+        "46-pixel-10-gold-budget-night",
+        "47-pixel-would-you-rather-forever"
       ],
-      "note": "100% synced in TikTok Studio (@soft.spots5) AND YouTube Shorts (@softspots3) through Fri Jan 1, 2027 7:00 PM PT (#38-39 Dec 29; #40-45 Dec 30-Jan 1 strictly alternating Funky Groove / Fallen Down, AI-generated ON, 2x No issues found)"
+      "note": "100% synced in TikTok Studio (@soft.spots5) through Sat Jan 2, 2027 7:00 PM PT (#46-47 scheduled Jan 2, AI-generated ON, 2x No issues found)"
     },
     "offbeatzoo": {
       "enabled": true,
