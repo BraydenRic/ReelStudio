@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-31T19:58:35.864183+00:00",
-  "generated_at_pt": "Dec 31, 2026 \u00b7 11:58 AM PT",
+  "generated_at": "2026-12-31T21:58:04.207999+00:00",
+  "generated_at_pt": "Dec 31, 2026 \u00b7 01:58 PM PT",
   "pages_synced": 5,
   "summary": {
     "followers": 0,
-    "reels_count": 210,
+    "reels_count": 214,
     "plays": 2,
     "reach": 0,
     "likes": 0,
@@ -24,9 +24,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 39,
-      "reels_with_plays": 39,
-      "page_reels_discovered": 39,
+      "reels_count": 40,
+      "reels_with_plays": 40,
+      "page_reels_discovered": 40,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -49,7 +49,7 @@
         "page_follows": 0
       },
       "diagnostics": {
-        "probe_sample_video_id": "1212052861762420",
+        "probe_sample_video_id": "2675789802884564",
         "default_bundle_works": true,
         "supported_metrics": [
           "post_video_likes_by_reaction_type",
@@ -1248,6 +1248,36 @@
             "post_video_followers": 0
           },
           "insights_error": null
+        },
+        {
+          "folder": "40",
+          "video_id": "2210792766192438",
+          "fb_url": "https://www.facebook.com/reel/2210792766192438/",
+          "ig_permalink": "https://www.instagram.com/reel/DhoFOfTMkMT/",
+          "posted_at": "2026-12-31T20:26:28+00:00",
+          "length_sec": 14.5,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
         }
       ]
     },
@@ -1263,9 +1293,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 50,
-      "reels_with_plays": 50,
-      "page_reels_discovered": 50,
+      "reels_count": 51,
+      "reels_with_plays": 51,
+      "page_reels_discovered": 51,
       "totals": {
         "plays": 2,
         "initial_plays": 1,
@@ -2815,6 +2845,36 @@
           "insights_error": null
         },
         {
+          "folder": "42-pixel-choose-a-gaming-setup-with-bro",
+          "video_id": "1234194842507138",
+          "fb_url": "https://www.facebook.com/reel/1234194842507138/",
+          "ig_permalink": "https://www.instagram.com/reel/DhoEVNjtpxn/",
+          "posted_at": "2026-12-31T20:18:43+00:00",
+          "length_sec": 20.066,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
           "folder": "fb_only_2373506186797530",
           "video_id": "2373506186797530",
           "fb_url": "https://www.facebook.com/reel/2373506186797530/",
@@ -4127,9 +4187,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 39,
-      "reels_with_plays": 39,
-      "page_reels_discovered": 39,
+      "reels_count": 40,
+      "reels_with_plays": 40,
+      "page_reels_discovered": 40,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -4152,7 +4212,7 @@
         "page_follows": 0
       },
       "diagnostics": {
-        "probe_sample_video_id": "1866533847926044",
+        "probe_sample_video_id": "1620446356432862",
         "default_bundle_works": true,
         "supported_metrics": [
           "post_video_likes_by_reaction_type",
@@ -5351,6 +5411,36 @@
             "post_video_followers": 0
           },
           "insights_error": null
+        },
+        {
+          "folder": "40",
+          "video_id": "1214098324545863",
+          "fb_url": "https://www.facebook.com/reel/1214098324545863/",
+          "ig_permalink": "https://www.instagram.com/reel/DhoH7_Psj8h/",
+          "posted_at": "2026-12-31T20:50:04+00:00",
+          "length_sec": 9,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
         }
       ]
     },
@@ -5366,9 +5456,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 42,
-      "reels_with_plays": 42,
-      "page_reels_discovered": 42,
+      "reels_count": 43,
+      "reels_with_plays": 43,
+      "page_reels_discovered": 43,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -6658,6 +6748,36 @@
           "ig_permalink": "https://www.instagram.com/reel/DhmUc6EAVE0/",
           "posted_at": "2026-12-31T04:01:05+00:00",
           "length_sec": 19.3,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
+          "folder": "41",
+          "video_id": "2515114939016793",
+          "fb_url": "https://www.facebook.com/reel/2515114939016793/",
+          "ig_permalink": "https://www.instagram.com/reel/DhoFGXduEHd/",
+          "posted_at": "2026-12-31T20:25:23+00:00",
+          "length_sec": 20.016,
           "plays": 0,
           "initial_plays": 0,
           "replays": 0,
