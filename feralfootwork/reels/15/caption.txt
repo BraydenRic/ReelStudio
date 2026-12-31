@@ -1,0 +1,7 @@
+Drop a tungsten rod from space, and nothing happens — it's already moving sideways at ~17,000 mph, so it just keeps orbiting.
+
+To bring it down, you have to fire a retro-rocket backwards and slam on the brakes to kill that sideways speed. Five minutes later, 20 feet and 8 tons of solid tungsten hit at Mach 10 (~11.5 tons of TNT) — zero explosives, zero fallout, over 1,000x smaller than Hiroshima — digging ~55 feet into solid rock before its own tip melts away.
+
+The fine print: Modeled as a 6.1 m × 0.30 m solid tungsten penetrator (~8.4 metric tons) de-orbited from 650 km arriving at Mach 9.95 (~11.4 t TNT); hydrodynamic penetration depth (~17 m / ~55 ft) follows the Birkhoff-L/D limit. Credits: NASA 3D Resources (EMU Suit, SSL-1300 Satellite, Blue Marble); USGS New Mexico terrain; Poly Haven (CC0).
+
+#space #physics #engineering #science #simulation
