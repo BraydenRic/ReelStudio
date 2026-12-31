@@ -76,21 +76,23 @@ export function OverviewTab({ data }: { data: DashboardData }) {
       {/* Single Unified Summary Strip */}
       <section className="panel grid grid-cols-2 divide-y divide-[var(--border)] rounded-xl sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <div className="px-6 py-5">
-          <div className="text-xs font-medium text-[var(--ink-muted)]">Followers (IG + TT)</div>
+          <div className="text-xs font-medium text-[var(--ink-muted)]">Followers (IG + TT + YT)</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-            {fmtNum(s.total_followers + (s.tiktok_followers || 0))}
+            {fmtNum(s.total_followers + (s.tiktok_followers || 0) + (s.youtube_subscribers || 0))}
           </div>
           <div className="mt-1 text-xs text-[var(--ink-muted)]">
-            {fmtNum(s.total_followers)} IG · {fmtNum(s.tiktok_followers || 0)} TikTok
+            {fmtNum(s.total_followers)} IG · {fmtNum(s.tiktok_followers || 0)} TT · {fmtNum(s.youtube_subscribers || 0)} YT
           </div>
         </div>
 
         <div className="px-6 py-5">
-          <div className="text-xs font-medium text-[var(--ink-muted)]">IG Views</div>
+          <div className="text-xs font-medium text-[var(--ink-muted)]">Total Views (IG + YT)</div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-            {fmtNum(s.total_views)}
+            {fmtNum(s.total_views + (s.youtube_views || 0))}
           </div>
-          <div className="mt-1 text-xs text-[var(--ink-muted)]">{fmtNum(s.total_reach)} unique reach</div>
+          <div className="mt-1 text-xs text-[var(--ink-muted)]">
+            {fmtNum(s.total_views)} IG · {fmtNum(s.youtube_views || 0)} YT
+          </div>
         </div>
 
         <div className="px-6 py-5">
@@ -150,6 +152,7 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                 <th className="px-3 py-3 text-right font-medium">IG %</th>
                 <th className="px-3 py-3 text-right font-medium">TT Fol</th>
                 <th className="px-3 py-3 text-right font-medium">TT Likes</th>
+                <th className="px-3 py-3 text-right font-medium">YouTube</th>
                 <th className="px-3 py-3 text-right font-medium">Runway</th>
                 <th className="py-3 pl-3 pr-6 text-right font-medium">TT Queue</th>
               </tr>
@@ -167,20 +170,9 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                     } ${!a.enabled ? "opacity-50" : ""}`}
                   >
                     <td className="py-3.5 pl-6 pr-3">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            active
-                              ? "bg-[var(--ink)]"
-                              : a.enabled
-                                ? "bg-emerald-600 dark:bg-emerald-400"
-                                : "bg-zinc-400"
-                          }`}
-                        />
-                        <div>
-                          <div className="font-medium text-[var(--ink)]">{a.handle}</div>
-                          <div className="text-xs text-[var(--ink-muted)]">{a.niche}</div>
-                        </div>
+                      <div>
+                        <div className="font-medium text-[var(--ink)]">{a.handle}</div>
+                        <div className="text-xs text-[var(--ink-muted)]">{a.niche}</div>
                       </div>
                     </td>
                     <td className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums">
@@ -213,8 +205,37 @@ export function OverviewTab({ data }: { data: DashboardData }) {
                     <td className="px-3 py-3.5 text-right font-mono text-sm text-[var(--ink-secondary)] tabular-nums">
                       {a.tiktok?.enabled ? fmtNum(a.tiktok.likes) : <span className="text-[var(--ink-muted)]">—</span>}
                     </td>
+                    <td
+                      className="px-3 py-3.5 text-right font-mono text-xs tabular-nums"
+                      onClick={(e) => {
+                        if (a.youtube?.enabled && a.youtube.url) e.stopPropagation();
+                      }}
+                    >
+                      {a.youtube?.enabled ? (
+                        <a
+                          href={a.youtube.url || "#"}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex flex-col items-end transition hover:opacity-80"
+                          title={`${a.youtube.handle || "YouTube"} · ${a.youtube.subscribers ?? 0} subs · ${a.youtube.videos ?? 0} videos`}
+                        >
+                          <span className="text-sm font-medium text-[var(--ink)]">
+                            {fmtNum(a.youtube.views)}
+                          </span>
+                          <span className="text-[var(--ink-muted)]">
+                            {fmtNum(a.youtube.subscribers)} sub · {fmtNum(a.youtube.videos)}v
+                          </span>
+                        </a>
+                      ) : (
+                        <span className="text-[var(--ink-muted)]">—</span>
+                      )}
+                    </td>
                     <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums">
-                      {a.enabled ? (
+                      {a.autonomous_runway ? (
+                        <span className="pill-sage inline-block rounded-md px-2 py-0.5 font-medium">
+                          Autopilot
+                        </span>
+                      ) : a.enabled ? (
                         <span className="text-[var(--ink-secondary)]">
                           {a.runway_days.toFixed(1)}d{" "}
                           <span className="text-[var(--ink-muted)]">· {fmtShortDate(a.last_slot)}</span>

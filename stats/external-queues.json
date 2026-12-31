@@ -1,0 +1,9 @@
+{
+  "minajune": {
+    "enabled": true,
+    "post_times": ["11:00"],
+    "posts_per_day": 1,
+    "ready_count": 6,
+    "note": "Private repo minajune-studio (posts/02..07 queued 1x/day 11:00 PT)"
+  }
+}

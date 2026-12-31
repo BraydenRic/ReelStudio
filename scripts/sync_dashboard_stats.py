@@ -128,6 +128,7 @@ ACCOUNT_DEFS = [
         "fb_page_id_env": "SOFTSPOTS_FB_PAGE_ID",
         "token_env": "SOFTSPOTS_FB_PAGE_TOKEN",
         "kind": "softspots",
+        "youtube_handle": "@softspots3",
     },
     {
         "id": "offbeatzoo",
@@ -219,6 +220,30 @@ ACCOUNT_DEFS = [
         "id_env": "IG_USER_ID_CHRISTIANITY",
         "token_env": "IG_ACCESS_TOKEN_CHRISTIANITY",
         "kind": "reelpost",
+        "youtube_handle": "@puresimlab",
+    },
+    {
+        "id": "topcomment",
+        "name": "You Prompt It",
+        "handle": "@youpromptit",
+        "niche": "Top-Comment AI Reels",
+        "accent": "#F472B6",  # vibrant pink
+        "api": "instagram",
+        "id_env": "TOPCOMMENT_IG_USER_ID",
+        "token_env": "TOPCOMMENT_ACCESS_TOKEN",
+        "kind": "topcomment",
+        "autonomous_runway": True,
+    },
+    {
+        "id": "minajune",
+        "name": "Mina June",
+        "handle": "@minajunexo",
+        "niche": "AI Lifestyle & Carousels",
+        "accent": "#E879F9",  # orchid
+        "api": "instagram",
+        "id_env": "MINAJUNE_IG_USER_ID",
+        "token_env": "MINAJUNE_IG_ACCESS_TOKEN",
+        "kind": "external_ig",
     },
 ]
 
@@ -353,6 +378,9 @@ def fetch_media_metrics(adef: dict, media_id: str, token: str) -> dict:
 
     # 2. Full Reel Insights (views, reach, shares, saved, avg watch time)
     ins = api_get(base, f"{media_id}/insights", token, metric=",".join(REEL_METRICS))
+    if "data" not in ins and adef["api"] == "instagram":
+        # Fallback for photo/carousel posts that don't expose Reel-only watch metrics
+        ins = api_get(base, f"{media_id}/insights", token, metric="views,reach,likes,comments,shares,saved,total_interactions")
     if "data" in ins and isinstance(ins["data"], list):
         for item in ins["data"]:
             name = item.get("name")
@@ -822,6 +850,63 @@ def load_tiktok_queue() -> dict:
         return {}
 
 
+def _parse_yt_count(text: str | None) -> int | None:
+    if not text:
+        return None
+    m = re.search(r"([0-9][0-9.,]*)\s*([KMB])?", str(text), re.IGNORECASE)
+    if not m:
+        return None
+    num = float(m.group(1).replace(",", ""))
+    suf = (m.group(2) or "").upper()
+    mult = {"K": 1_000, "M": 1_000_000, "B": 1_000_000_000}.get(suf, 1)
+    return int(round(num * mult))
+
+
+def fetch_youtube_public_stats(handle: str) -> dict:
+    if not handle:
+        return {}
+    clean = "@" + handle.lstrip("@").strip()
+    url = f"https://www.youtube.com/{clean}/about"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    try:
+        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+        m = re.search(r"var ytInitialData = (\{.*?\});</script>", html)
+        if not m:
+            return {}
+        blob = m.group(1)
+        subs_m = re.search(r'"subscriberCountText":\s*"([^"]+)"', blob)
+        vids_m = re.search(r'"videoCountText":\s*"([^"]+)"', blob)
+        views_m = re.search(r'"viewCountText":\s*"([^"]+)"', blob)
+        subs = _parse_yt_count(subs_m.group(1)) if subs_m else None
+        vids = _parse_yt_count(vids_m.group(1)) if vids_m else None
+        views = _parse_yt_count(views_m.group(1)) if views_m else None
+        if subs is None and vids is None and views is None:
+            return {}
+        return {
+            "subscribers": subs,
+            "videos": vids,
+            "views": views,
+        }
+    except Exception:
+        return {}
+
+
+def load_external_queues() -> dict:
+    p = ROOT / "stats" / "external-queues.json"
+    if not p.exists():
+        return {}
+    try:
+        return json.loads(p.read_text())
+    except Exception:
+        return {}
+
+
 def fetch_tiktok_public_stats(handle: str) -> dict:
     if not handle:
         return {}
@@ -915,6 +1000,7 @@ def build_dashboard_data() -> dict:
     today_pt_str = now_pt.strftime("%Y-%m-%d")
     historical = load_historical_insights()
     tiktok_map = load_tiktok_queue()
+    external_queues = load_external_queues()
 
     # Preserve last live-synced metrics if running locally without API tokens
     prev_path = ROOT / "stats" / "dashboard-data.json"
@@ -940,20 +1026,66 @@ def build_dashboard_data() -> dict:
     for adef in ACCOUNT_DEFS:
         aid = adef["id"]
         acct_dir = ROOT / aid
-        acct_cfg = json.loads((acct_dir / "account.json").read_text()) if (acct_dir / "account.json").exists() else {}
-        posting_cfg = acct_cfg.get("posting", {})
-        enabled = bool(posting_cfg.get("enabled", True))
-        sched_cfg = posting_cfg.get("schedule") or acct_cfg.get("schedule") or {}
-        post_times = sched_cfg.get("post_times", ["12:00"])
-        posts_per_day = max(1, len(post_times))
-
-        state_path = acct_dir / "state.json"
-        posted_list = json.loads(state_path.read_text()).get("posted", []) if state_path.exists() else []
-        posted_folders = {p.get("folder", "") for p in posted_list}
+        ext_q = external_queues.get(aid) or {}
+        if adef["kind"] == "topcomment":
+            acct_cfg = json.loads((acct_dir / "config.json").read_text()) if (acct_dir / "config.json").exists() else {}
+            posting_cfg = {}
+            enabled = bool(acct_cfg.get("enabled", True))
+            post_hour = int(acct_cfg.get("post_hour_local", 12))
+            post_times = [f"{post_hour:02d}:00"]
+            posts_per_day = 1
+            state_path = acct_dir / "state.json"
+            raw_hist = json.loads(state_path.read_text()).get("history", []) if state_path.exists() else []
+            posted_list = [
+                {
+                    "folder": f"day_{int(h.get('day', i + 1)):02d}",
+                    "media_id": h.get("media_id", ""),
+                    "permalink": h.get("permalink"),
+                    "posted_at": h.get("posted_at"),
+                    "caption": (f"Day {h.get('day')}: {h.get('winner_quote')}" if h.get("winner_quote") else f"Day {h.get('day')} — Top comment chooses tomorrow's AI reel"),
+                }
+                for i, h in enumerate(raw_hist)
+            ]
+        elif adef["kind"] == "external_ig":
+            acct_cfg = {}
+            posting_cfg = {}
+            enabled = bool(ext_q.get("enabled", True))
+            post_times = ext_q.get("post_times", ["11:00"])
+            posts_per_day = max(1, int(ext_q.get("posts_per_day", len(post_times))))
+            posted_list = []
+        else:
+            acct_cfg = json.loads((acct_dir / "account.json").read_text()) if (acct_dir / "account.json").exists() else {}
+            posting_cfg = acct_cfg.get("posting", {})
+            enabled = bool(posting_cfg.get("enabled", True))
+            sched_cfg = posting_cfg.get("schedule") or acct_cfg.get("schedule") or {}
+            post_times = sched_cfg.get("post_times", ["12:00"])
+            posts_per_day = max(1, len(post_times))
+            state_path = acct_dir / "state.json"
+            posted_list = json.loads(state_path.read_text()).get("posted", []) if state_path.exists() else []
 
         ig_id = os.environ.get(adef["id_env"], "").strip()
         token = os.environ.get(adef["token_env"], "").strip()
         fb_page_id = os.environ.get(adef.get("fb_page_id_env", ""), "").strip() if adef.get("fb_page_id_env") else ""
+
+        if adef["kind"] == "external_ig" and token:
+            mlist = api_get(
+                IG_GRAPH,
+                "me/media",
+                token,
+                fields="id,caption,media_type,permalink,timestamp,like_count,comments_count,thumbnail_url",
+                limit=35,
+            )
+            for idx_m, m_item in enumerate(reversed(mlist.get("data") or [])):
+                posted_list.append({
+                    "folder": f"ig_{idx_m + 1:02d}",
+                    "media_id": str(m_item.get("id", "")),
+                    "permalink": m_item.get("permalink"),
+                    "posted_at": m_item.get("timestamp"),
+                    "caption": (m_item.get("caption") or "").strip(),
+                    "media_type": m_item.get("media_type"),
+                })
+
+        posted_folders = {p.get("folder", "") for p in posted_list}
 
         profile = fetch_profile(adef, ig_id, token) if token else {}
         if not token and aid in prev_accounts and prev_accounts[aid].get("followers") is not None:
@@ -1086,8 +1218,8 @@ def build_dashboard_data() -> dict:
                 "media_id": media_id,
                 "posted_at": p.get("posted_at"),
                 "permalink": p.get("permalink"),
-                "caption": read_caption(folder_path, posting_cfg.get("caption", "")),
-                "format": infer_format(aid, folder_path, folder_name),
+                "caption": p.get("caption") or read_caption(folder_path, posting_cfg.get("caption", "")),
+                "format": p.get("media_type") or infer_format(aid, folder_path, folder_name),
                 "views": views,
                 "reach": reach,
                 "likes": likes,
@@ -1105,9 +1237,12 @@ def build_dashboard_data() -> dict:
                 "facebook": fb_reel_summary,
             })
 
-        # Compute upcoming queue schedule + TikTok sync parity
+        # Compute upcoming queue schedule + TikTok sync parity + YouTube stats
+        autonomous_runway = bool(adef.get("autonomous_runway", False))
         if adef["kind"] == "softspots":
             upcoming_raw = compute_softspots_upcoming(acct_dir, acct_cfg, posted_folders, now_pt)
+        elif adef["kind"] in ("topcomment", "external_ig"):
+            upcoming_raw = []
         else:
             upcoming_raw = compute_reelpost_upcoming(adef, acct_dir, acct_cfg, posted_folders, now_pt)
 
@@ -1115,14 +1250,43 @@ def build_dashboard_data() -> dict:
         tiktok_info, upcoming = compute_tiktok_status(aid, tiktok_map, upcoming_raw, today_pt_str, prev_tt)
         all_upcoming_out.extend(upcoming)
 
-        ready_count = len(upcoming)
-        runway_days = round(ready_count / posts_per_day, 1) if enabled else 0.0
-        last_slot = upcoming[-1]["scheduled_at"] if upcoming else None
-        next_slot = upcoming[0]["scheduled_at"] if upcoming else None
+        yt_handle = adef.get("youtube_handle")
+        prev_yt = prev_accounts.get(aid, {}).get("youtube") if aid in prev_accounts else None
+        if yt_handle:
+            live_yt = fetch_youtube_public_stats(yt_handle)
+            yt_subs = live_yt.get("subscribers", (prev_yt or {}).get("subscribers"))
+            yt_vids = live_yt.get("videos", (prev_yt or {}).get("videos"))
+            yt_views = live_yt.get("views", (prev_yt or {}).get("views"))
+            youtube_info = {
+                "enabled": True,
+                "handle": yt_handle,
+                "url": f"https://www.youtube.com/{yt_handle}",
+                "subscribers": yt_subs,
+                "videos": yt_vids,
+                "views": yt_views,
+            }
+        else:
+            youtube_info = {"enabled": False, "handle": None, "url": None, "subscribers": None, "videos": None, "views": None}
+
+        if adef["kind"] == "external_ig":
+            ready_count = int(ext_q.get("ready_count", 0))
+            runway_days = round(ready_count / posts_per_day, 1) if enabled else 0.0
+            last_slot = (now_pt + timedelta(days=int(runway_days))).isoformat() if ready_count > 0 else None
+            next_slot = (now_pt + timedelta(days=1)).isoformat() if ready_count > 0 else None
+        elif autonomous_runway:
+            ready_count = 0
+            runway_days = 99.0
+            last_slot = None
+            next_slot = (now_pt + timedelta(days=1)).replace(hour=12, minute=0, second=0, microsecond=0).isoformat()
+        else:
+            ready_count = len(upcoming)
+            runway_days = round(ready_count / posts_per_day, 1) if enabled else 0.0
+            last_slot = upcoming[-1]["scheduled_at"] if upcoming else None
+            next_slot = upcoming[0]["scheduled_at"] if upcoming else None
 
         if not enabled:
             health = "paused"
-        elif runway_days >= 4.0:
+        elif autonomous_runway or runway_days >= 4.0:
             health = "healthy"
         elif runway_days >= 2.0:
             health = "warning"
@@ -1168,10 +1332,12 @@ def build_dashboard_data() -> dict:
             "posted_count": len(posted_list),
             "ready_count": ready_count,
             "runway_days": runway_days,
+            "autonomous_runway": autonomous_runway,
             "health": health,
             "next_slot": next_slot,
             "last_slot": last_slot,
             "tiktok": tiktok_info,
+            "youtube": youtube_info,
             "facebook": fb_account_summary,
             "totals": {
                 "views": acct_views,
@@ -1277,7 +1443,8 @@ def build_dashboard_data() -> dict:
 
     # Summary KPIs
     active_accounts = [a for a in accounts_out if a["enabled"]]
-    shortest_runway = min((a["runway_days"] for a in active_accounts), default=0.0)
+    non_auto_active = [a for a in active_accounts if not a.get("autonomous_runway")]
+    shortest_runway = min((a["runway_days"] for a in non_auto_active), default=0.0)
     total_views = sum(a["totals"]["views"] for a in accounts_out)
     total_reach = sum(a["totals"]["reach"] for a in accounts_out)
     total_likes = sum(a["totals"]["likes"] for a in accounts_out)
@@ -1286,6 +1453,9 @@ def build_dashboard_data() -> dict:
     total_followers = sum((a["followers"] or 0) for a in accounts_out)
     tiktok_followers = sum(((a.get("tiktok") or {}).get("followers") or 0) for a in accounts_out)
     tiktok_likes = sum(((a.get("tiktok") or {}).get("likes") or 0) for a in accounts_out)
+    youtube_subscribers = sum(((a.get("youtube") or {}).get("subscribers") or 0) for a in accounts_out)
+    youtube_views = sum(((a.get("youtube") or {}).get("views") or 0) for a in accounts_out)
+    youtube_videos = sum(((a.get("youtube") or {}).get("videos") or 0) for a in accounts_out)
     fb_followers = sum(((a.get("facebook") or {}).get("followers") or 0) for a in accounts_out)
     fb_plays = sum((((a.get("facebook") or {}).get("totals") or {}).get("plays") or 0) for a in accounts_out)
     fb_likes = sum((((a.get("facebook") or {}).get("totals") or {}).get("likes") or 0) for a in accounts_out)
@@ -1305,6 +1475,9 @@ def build_dashboard_data() -> dict:
             "total_followers": total_followers,
             "tiktok_followers": tiktok_followers,
             "tiktok_likes": tiktok_likes,
+            "youtube_subscribers": youtube_subscribers,
+            "youtube_views": youtube_views,
+            "youtube_videos": youtube_videos,
             "facebook_followers": fb_followers,
             "facebook_plays": fb_plays,
             "facebook_likes": fb_likes,
@@ -1318,7 +1491,7 @@ def build_dashboard_data() -> dict:
             "total_saved": total_saved,
             "avg_like_rate": round((total_likes / denom) * 100.0, 2) if denom > 0 else None,
             "total_posted": sum(a["posted_count"] for a in accounts_out),
-            "total_queued": len(all_upcoming_out),
+            "total_queued": sum(a["ready_count"] for a in accounts_out),
             "shortest_runway_days": shortest_runway,
         },
         "accounts": accounts_out,
@@ -1357,9 +1530,9 @@ def main() -> None:
         fb_path.write_text(json.dumps(fb_payload, indent=2) + "\n")
     s = payload["summary"]
     print(
-        f"Synced dashboard-data.json | live_profiles={payload['live_accounts_synced']}/10 "
-        f"| fb_pages={payload['live_fb_pages_synced']}/5 | fb_reels={s['facebook_reels_count']} "
-        f"| fb_plays={s['facebook_plays']} | ig_followers={s['total_followers']} | ig_views={s['total_views']} "
+        f"Synced dashboard-data.json | live_profiles={payload['live_accounts_synced']}/{len(payload['accounts'])} "
+        f"| yt_subs={s['youtube_subscribers']} | yt_views={s['youtube_views']} "
+        f"| fb_pages={payload['live_fb_pages_synced']}/5 | ig_followers={s['total_followers']} | ig_views={s['total_views']} "
         f"| posted={s['total_posted']} | queued={s['total_queued']} | shortest_runway={s['shortest_runway_days']}d"
     )
 

@@ -22,6 +22,15 @@ export interface AccountTikTok {
   videos?: number | null;
 }
 
+export interface AccountYouTube {
+  enabled: boolean;
+  handle?: string | null;
+  url?: string | null;
+  subscribers?: number | null;
+  videos?: number | null;
+  views?: number | null;
+}
+
 export interface AccountData {
   id: string;
   name: string;
@@ -40,10 +49,12 @@ export interface AccountData {
   posted_count: number;
   ready_count: number;
   runway_days: number;
+  autonomous_runway?: boolean;
   health: "healthy" | "warning" | "urgent" | "paused";
   next_slot: string | null;
   last_slot: string | null;
   tiktok?: AccountTikTok;
+  youtube?: AccountYouTube;
   totals: AccountTotals;
   data_quality: {
     live_profile: boolean;
@@ -114,6 +125,9 @@ export interface DashboardData {
     total_followers: number;
     tiktok_followers?: number;
     tiktok_likes?: number;
+    youtube_subscribers?: number;
+    youtube_views?: number;
+    youtube_videos?: number;
     total_views: number;
     total_reach: number;
     total_likes: number;
