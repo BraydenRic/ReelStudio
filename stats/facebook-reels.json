@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-31T06:48:44.025049+00:00",
-  "generated_at_pt": "Dec 30, 2026 \u00b7 10:48 PM PT",
+  "generated_at": "2026-12-31T19:58:35.864183+00:00",
+  "generated_at_pt": "Dec 31, 2026 \u00b7 11:58 AM PT",
   "pages_synced": 5,
   "summary": {
     "followers": 0,
-    "reels_count": 209,
+    "reels_count": 210,
     "plays": 2,
     "reach": 0,
     "likes": 0,
@@ -44,7 +44,7 @@
         "page_media_view": 3,
         "page_total_media_view_unique": 2,
         "page_video_views": 0,
-        "page_views_total": 1,
+        "page_views_total": 2,
         "page_post_engagements": 0,
         "page_follows": 0
       },
@@ -2858,9 +2858,9 @@
       "followers": 0,
       "fans": 0,
       "profile_error": null,
-      "reels_count": 39,
-      "reels_with_plays": 39,
-      "page_reels_discovered": 39,
+      "reels_count": 40,
+      "reels_with_plays": 40,
+      "page_reels_discovered": 40,
       "totals": {
         "plays": 0,
         "initial_plays": 0,
@@ -2883,7 +2883,7 @@
         "page_follows": 0
       },
       "diagnostics": {
-        "probe_sample_video_id": "1184945637357836",
+        "probe_sample_video_id": "1434560385175579",
         "default_bundle_works": true,
         "supported_metrics": [
           "post_video_likes_by_reaction_type",
@@ -4029,6 +4029,36 @@
           "fb_url": "https://www.facebook.com/reel/1258482036761926/",
           "ig_permalink": "https://www.instagram.com/reel/DhmARC5FhyN/",
           "posted_at": "2026-12-31T01:04:40+00:00",
+          "length_sec": 14.5,
+          "plays": 0,
+          "initial_plays": 0,
+          "replays": 0,
+          "views_3s": null,
+          "reach": null,
+          "likes": 0,
+          "comments": 0,
+          "shares": null,
+          "avg_watch_sec": null,
+          "total_watch_min": null,
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
+        },
+        {
+          "folder": "40",
+          "video_id": "2585957518562999",
+          "fb_url": "https://www.facebook.com/reel/2585957518562999/",
+          "ig_permalink": "https://www.instagram.com/reel/Dhn8I8NTBrW/",
+          "posted_at": "2026-12-31T19:07:08+00:00",
           "length_sec": 14.5,
           "plays": 0,
           "initial_plays": 0,
