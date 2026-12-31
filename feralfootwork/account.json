@@ -1,5 +1,5 @@
 {
-  "_about": "Posting settings for @puresim.lab (Pure Sim — repurposed 2026-12-29 from inactive @feral.footwork). Lane: 2D Physics & 3D Scale/Math Simulations (Block-Break Races, Core Sieges, Swarm vs Titan, 3D Paper Folds / Scale Explainers). Instagram-only via Instagram Login tokens (reuses auto-refreshing IG_USER_ID_CHRISTIANITY / IG_ACCESS_TOKEN_CHRISTIANITY secrets). Read by reelpost (python -m reelpost feralfootwork ...).",
+  "_about": "Posting settings for @puresim.lab (Pure Sim \u2014 repurposed 2026-12-29 from inactive @feral.footwork). Lane: 2D Physics & 3D Scale/Math Simulations (Block-Break Races, Core Sieges, Swarm vs Titan, 3D Paper Folds / Scale Explainers). Instagram-only via Instagram Login tokens (reuses auto-refreshing IG_USER_ID_CHRISTIANITY / IG_ACCESS_TOKEN_CHRISTIANITY secrets). Read by reelpost (python -m reelpost feralfootwork ...).",
   "posting": {
     "instagram_username": "puresim.lab",
     "auth": "instagram_login",
@@ -10,18 +10,17 @@
     },
     "reels_folder": "reels",
     "video": "reel.mp4",
-    "caption": "physics, scale & math simulations ⚡📐",
+    "caption": "physics, scale & math simulations \u26a1\ud83d\udcd0",
     "facebook": false,
     "enabled": true,
     "ai_generated": false,
     "schedule": {
       "timezone": "America/Los_Angeles",
       "post_times": [
-        "10:30",
-        "16:30"
+        "10:30"
       ],
-      "min_hours_between_posts": 3,
-      "note": "2x/day (10:30 and 16:30 Pacific, staggered from all other accounts). Uses existing auto-refreshing Instagram Login token via graph.instagram.com + GitHub raw video_url (push reels/NN/reel.mp4 to main before posting)."
+      "min_hours_between_posts": 20,
+      "note": "1x/day (10:30 Pacific) flagship 3D educational physics & scale simulations only \u2014 spaced 20h+ to avoid new-account velocity throttles."
     }
   }
 }
