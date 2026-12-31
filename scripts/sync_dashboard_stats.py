@@ -211,9 +211,9 @@ ACCOUNT_DEFS = [
     },
     {
         "id": "feralfootwork",
-        "name": "Feral Footwork",
-        "handle": "@feral.footwork",
-        "niche": "Parked / Experimental",
+        "name": "Pure Sim",
+        "handle": "@puresim.lab",
+        "niche": "Flagship 3D Physics & Scale",
         "accent": "#94A3B8",  # cool slate
         "api": "instagram",
         "id_env": "IG_USER_ID_CHRISTIANITY",
