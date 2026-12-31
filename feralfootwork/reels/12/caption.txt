@@ -1,1 +1,7 @@
-Bonus Flagship 3D Reel #10 (42.02s, 1080×1920 @ 60fps, 16spp Cycles OptiX on Colab G4 Blackwell, blind Opus 5.6 physics & 3D audited + all 2 Critical, 6 High & 8 Medium fixes verified): Self-consistent coupled Euler-Lagrange ODEs (Pantaleone-type model, 184.31 BPM natural / ~178.4 BPM large-angle, Hamiltonian drift 1.35e-9, 1.0× real-time) across a portrait 4×8 metronome grid (8.09 mm min wand clearance, 0 collisions) on 2K PolyHaven walnut & satin birch — locked table stays out of sync (R ~ 0.06–0.10), mounting on two hollow rolled-rim brushed aluminum soda cans lets ±1.4 → ±10.0 mm sway drive Kuramoto R from 10% -> 99.9%+ with real zero-crossing wood ticks converging into one synchronized heartbeat, closing on London's Millennium Bridge (June 10, 2000). Native watch + video-qa + 6 native 1:1 crops PASS (-15.8 LUFS, -2.4 dBFS).
+32 metronomes on a solid table never sync. Put that same board on two empty soda cans, and they lock into a single heartbeat in under 20 seconds.
+
+Each tick nudges the board by just a few millimeters, passing tiny pushes through the rolling cans until every pendulum shares one phase. The exact same sideways feedback loop made London's Millennium Bridge wobble on opening day in 2000.
+
+The fine print: Self-consistent coupled Euler-Lagrange simulation (Pantaleone-type model, 32 metronomes, 184.3 BPM natural frequency, 1.0x real time). Credits: Walnut & birch textures Poly Haven (CC0).
+
+#physics #synchronization #metronome #science #simulation

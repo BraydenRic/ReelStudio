@@ -1,1 +1,7 @@
-Flagship 3D Reel #8 (51.87s, 1080×1920 @ 60fps, 16spp Cycles OptiX on Colab G4 Blackwell, blind Opus 5.6 physics & 3D audited + all 5 Critical, 11 High & 10 Medium fixes verified): Exact energy-conserving coupled Lagrangian chain (gap = 0.60H, zero free energy, 0.00 mm overlap) from 5 mm / 24 mg Domino #1 -> 65 cm / 52.4 kg (#13) -> 2.19 m beside grounded 1.75 m human (#16) -> 56 m / 18-story tower (#24) -> 426 m / 14.9M metric tonnes (#29, 2.6×10¹³ J ≈ 6,200 tonnes TNT, 5.3×10¹⁹× amplification) beside Art-Deco Empire State Building + feathered radial dust plume. Native watch + video-qa + 6 native 1:1 crops PASS.
+Domino #1 is 5 millimeters tall and weighs 24 milligrams. Each next domino is 1.5x bigger.
+
+By #16 it towers over a human. By #24 it's an 18-story building. And #29 stands 426 meters tall — right beside the Empire State Building — releasing the energy equivalent of ~6,200 tons of TNT when it hits. Zero free energy: you already did the work standing them upright.
+
+The fine print: Energy-conserving coupled rigid-body cascade (gap = 0.60H, 1.5x linear / 3.375x mass scaling per step). Late giant falls are sped up for pacing; real concrete blocks at skyscraper scale would fracture under their own weight.
+
+#physics #math #exponential #dominoes #science

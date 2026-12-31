@@ -1,3 +1,7 @@
-1,000 compound rigid double pendulums (L1=0.50m, L2=0.47m, 9mm axle clearance, 64-bit RK4 @ 240Hz, energy error 4.4e-9) all within 0.0001° — fused for 5s, hairline crack at 5.33s, full 180° deterministic chaos by 9.20s, 1,000x precision horizon (+4.8s). Blind Opus 5.6 audited & full video-qa passed.
+1,000 double pendulums, separated by 0.0001 degrees — smaller than the width of a hair at arm's length.
+
+For five full seconds they swing as one. Then a hairline crack opens at 5.3 seconds, and within four more seconds the entire swarm explodes into complete chaos. Even measuring 1,000x more accurately only buys you about 4.8 extra seconds.
+
+The fine print: Ideal frictionless compound rigid double-pendulum ODEs (L1 = 0.50 m, L2 = 0.47 m, 64-bit RK4). Chaos amplifies any numerical or measurement difference exponentially, so late trajectories represent a statistical ensemble of the real dynamics.
 
 #physics #chaos #math #doublependulum #simulation

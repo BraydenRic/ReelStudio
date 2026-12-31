@@ -869,6 +869,7 @@ def fetch_youtube_public_stats(handle: str) -> dict:
     hdrs = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept-Language": "en-US,en;q=0.9",
+        "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+667; SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiA_LyaBg",
     }
     subs = vids = views = None
     try:
@@ -899,16 +900,55 @@ def fetch_youtube_public_stats(handle: str) -> dict:
     likes_total = None
     sum_views = 0
     if vid_ids:
+        innertube_ctx = {"client": {"clientName": "WEB", "clientVersion": "2.20241201.00.00", "hl": "en", "gl": "US"}}
+        json_hdrs = {"Content-Type": "application/json", "User-Agent": hdrs["User-Agent"]}
+
         def _fetch_vid(vid: str) -> tuple[int, int]:
+            v_cnt = 0
+            l_cnt = 0
+            # Primary: Innertube /youtubei/v1/player + /youtubei/v1/next (datacenter-safe JSON API)
             try:
-                vh = urllib.request.urlopen(urllib.request.Request(f"https://www.youtube.com/watch?v={vid}", headers=hdrs), timeout=12).read().decode("utf-8", "ignore")
-                vm = re.search(r'"viewCount":"(\d+)"', vh)
-                lm = re.search(r'like this video along with ([0-9,]+) other', vh, re.IGNORECASE)
-                v_cnt = int(vm.group(1)) if vm else 0
-                l_cnt = int(lm.group(1).replace(",", "")) if lm else 0
-                return v_cnt, l_cnt
+                p_req = urllib.request.Request(
+                    "https://www.youtube.com/youtubei/v1/player",
+                    data=json.dumps({"videoId": vid, "context": innertube_ctx}).encode("utf-8"),
+                    headers=json_hdrs,
+                )
+                p_data = json.loads(urllib.request.urlopen(p_req, timeout=12).read().decode("utf-8", "ignore"))
+                vc = (p_data.get("videoDetails") or {}).get("viewCount")
+                if vc and str(vc).isdigit():
+                    v_cnt = int(vc)
             except Exception:
-                return 0, 0
+                pass
+            try:
+                n_req = urllib.request.Request(
+                    "https://www.youtube.com/youtubei/v1/next",
+                    data=json.dumps({"videoId": vid, "context": innertube_ctx}).encode("utf-8"),
+                    headers=json_hdrs,
+                )
+                n_raw = urllib.request.urlopen(n_req, timeout=12).read().decode("utf-8", "ignore")
+                lm = re.search(r'like this video along with ([0-9,]+) other', n_raw, re.IGNORECASE)
+                if not lm:
+                    lm = re.search(r'"factoidRenderer":\{"value":\{"simpleText":"([0-9.,KMB]+)"\},"label":\{"simpleText":"Likes"\}', n_raw)
+                if lm:
+                    l_cnt = _parse_yt_count(lm.group(1)) or 0
+                if v_cnt == 0:
+                    vm = re.search(r'"factoidRenderer":\{"value":\{"simpleText":"([0-9.,KMB]+)"\},"label":\{"simpleText":"Views"\}', n_raw)
+                    if vm:
+                        v_cnt = _parse_yt_count(vm.group(1)) or 0
+            except Exception:
+                pass
+            # Fallback: watch page HTML with consent cookie
+            if v_cnt == 0 and l_cnt == 0:
+                try:
+                    vh = urllib.request.urlopen(urllib.request.Request(f"https://www.youtube.com/watch?v={vid}", headers=hdrs), timeout=12).read().decode("utf-8", "ignore")
+                    vm = re.search(r'"viewCount":"(\d+)"', vh)
+                    lm = re.search(r'like this video along with ([0-9,]+) other', vh, re.IGNORECASE)
+                    v_cnt = int(vm.group(1)) if vm else 0
+                    l_cnt = int(lm.group(1).replace(",", "")) if lm else 0
+                except Exception:
+                    pass
+            return v_cnt, l_cnt
+
         with ThreadPoolExecutor(max_workers=6) as pool:
             pairs = list(pool.map(_fetch_vid, vid_ids[:30]))
         sum_views = sum(p[0] for p in pairs)

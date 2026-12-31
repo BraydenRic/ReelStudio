@@ -1,1 +1,7 @@
-Flagship 3D Reel #9 (53.83s, 1080×1920 @ 60fps, 16spp Cycles OptiX on Colab G4 Blackwell, blind Opus 5.6 physics & 3D audited + all 2 Critical, 9 High & 8 Medium fixes verified): Exact 10-layer Dziewonski-Anderson PREM Earth cutaway vs uniform-density model — gravity climbs to 1.09 g at the 2,891 km core-mantle boundary, local gravity drops to 0.00 g at 22,188 mph at Earth's center, PREM wins in 38m 11s vs 42m 10s (nearly 4 minutes faster!), plus exact 64-bit RK4 schematic chord tunnels (NY–London 41m 33s, NY–Tokyo 40m 12s, Pole–Pole 38m 11s). Native watch + video-qa + 6 native 1:1 crops PASS (-16.0 LUFS, -1.6 dBFS).
+What happens if you fall straight through the Earth?
+
+Gravity doesn't drop right away — it actually climbs to 1.09 g at the core-mantle boundary because Earth's iron core is so dense. At the center, local gravity hits 0 g as you scream past at 22,188 mph, popping out the opposite pole in 38 minutes and 11 seconds — nearly 4 minutes faster than textbook uniform-Earth math predicts.
+
+The fine print: Uses the 10-layer Dziewonski-Anderson PREM density profile in an idealized evacuated, non-rotating Earth (variable-speed time-lapse). Chord times (NY–London 41m 33s, NY–Tokyo 40m 12s) are exact frictionless straight-tunnel solutions. Credits: Earth textures Solar System Scope (CC BY 4.0).
+
+#physics #earth #gravity #science #simulation

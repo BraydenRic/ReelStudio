@@ -1,1 +1,7 @@
-Flagship 3D Reel #6 (43.08s, 1080×1920 @ 60fps, 16spp Cycles OptiX on Colab G4 Blackwell, blind Opus 5.6 physics & 3D audited + all 10 Critical/High fixes verified): Real 2K PolyHaven walnut watchmaker studio -> Frame 0 3-ramp bet hook -> exact ideal no-slip rolling dynamics (g_eff=5/7g, N>0 everywhere): Cycloid 0.839s vs Steep 84° 0.904s vs Straight 0.998s -> 8-spoke golden wheel tracing exact cycloid + live Galileo Circle (0.850s) ghost race + 3-height Tautochrone exact 0.839s millisecond tie (-15.6 LUFS, -1.4 dBFS). Native watch + video-qa + 1:1 native crops PASS.
+The shortest path isn't the fastest — and neither is the steepest drop.
+
+In a 3-ramp race, the curved cycloid beats the steep chute by 65 ms and the straight ramp by 158 ms. Even wilder: drop three balls from completely different heights on the same cycloid, and all three tie to the exact millisecond (0.839 s).
+
+The fine print: Ideal no-slip rolling sphere model (g_eff = 5/7 g, strictly positive normal force on every track, a = 0.50 m, drop = 0.986 m). Real steel-on-steel friction would slip slightly on the steepest entry. Credits: Walnut & studio HDRI Poly Haven (CC0).
+
+#physics #math #brachistochrone #science #simulation
