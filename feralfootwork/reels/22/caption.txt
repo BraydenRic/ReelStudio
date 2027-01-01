@@ -1,0 +1,13 @@
+A baseball at 90% the speed of light carries about 4 megatons of energy. The batter has 7 billionths of a second to react. ⚾
+
+The air can't get out of the way, so the ball tears through it and turns into plasma before it reaches the plate. And after all that, a strict reading of the rulebook still doesn't give the batter first base.
+
+Ump's decision: ball one, or take your base?
+
+The fine print: this assumes a standard 145 g ball starting at 90% of light speed over 60 feet 6 inches (6.8 ns behind its own light; kinetic energy ~4.03 Mt ≈ 269 Hiroshimas). Much of that energy would be released beyond home plate, so the destruction shown is an estimate. The ruling assumes a first pitch outside the strike zone under 2026 MLB Rule 5.05(b)(2), which requires an attempt to avoid the ball. Time is slowed enormously.
+
+Inspired by "Relativistic Baseball" from Randall Munroe's What If? Not affiliated with xkcd or Major League Baseball.
+
+Credits: PBR textures Poly Haven (CC0) · Procedural 3D & Cycles physics render · Narration: Riko Brisk
+
+#physics #baseball #science #space #whatif
