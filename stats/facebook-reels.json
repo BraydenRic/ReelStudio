@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-01T07:13:58.006737+00:00",
-  "generated_at_pt": "Dec 31, 2026 \u00b7 11:13 PM PT",
+  "generated_at": "2027-01-01T07:56:02.892887+00:00",
+  "generated_at_pt": "Dec 31, 2026 \u00b7 11:56 PM PT",
   "pages_synced": 5,
   "summary": {
     "followers": 0,
@@ -41,6 +41,7 @@
         "total_watch_min": 0.0
       },
       "page_insights_28d": {
+        "page_media_view": 3,
         "page_total_media_view_unique": 2,
         "page_video_views": 0,
         "page_views_total": 2,
@@ -75,9 +76,7 @@
           "total_video_impressions_unique": "(#100) The value must be a valid insights metric"
         },
         "page_list_error": null,
-        "page_insights_errors": {
-          "page_media_view": "Page Insights is temporarily rate limited. Please try again later."
-        }
+        "page_insights_errors": {}
       },
       "reels": [
         {
@@ -1138,8 +1137,8 @@
           "posted_at": "2026-12-29T20:02:17+00:00",
           "length_sec": 14.5,
           "plays": 0,
-          "initial_plays": null,
-          "replays": null,
+          "initial_plays": 0,
+          "replays": 0,
           "views_3s": null,
           "reach": null,
           "likes": 0,
@@ -1147,8 +1146,18 @@
           "shares": null,
           "avg_watch_sec": null,
           "total_watch_min": null,
-          "raw_metrics": {},
-          "insights_error": "Page Insights is temporarily rate limited. Please try again later."
+          "raw_metrics": {
+            "post_video_likes_by_reaction_type": {},
+            "post_video_avg_time_watched": 0,
+            "post_video_social_actions": {},
+            "post_video_view_time": 0,
+            "blue_reels_play_count": 0,
+            "fb_reels_total_plays": 0,
+            "fb_reels_replay_count": 0,
+            "post_video_retention_graph": {},
+            "post_video_followers": 0
+          },
+          "insights_error": null
         },
         {
           "folder": "37",
