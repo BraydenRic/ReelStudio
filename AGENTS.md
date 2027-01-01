@@ -26,7 +26,7 @@ This **public** repo runs automated short-form social channels (Instagram, Faceb
 | `pastthehill/` | `@past.the.hill` | Uniform `u-style.jpg` skyward meadows + Retrofuturism | `11:30 / 17:30` | IG (`instagram_login`) |
 | `nearunreal/` | `@near.unreal` | Ultra-futuristic Year-2500 dreamcore | `10:00 / 16:00` | IG (`instagram_login`) |
 | `unmadeframes/` | `@unmade.frames` | Zero-white prismatic retrofuturism | `13:30 / 19:30` | IG (`instagram_login`) |
-| `88chimes/` | `@88chimes` | Clean Blender physics + Blender Cinema | `12:00 / 20:00` | IG + FB + TikTok (Buffer Free) |
+| `88chimes/` | `@truelimitlab` | True Limit — 3D Human Body & Extreme Limits (rebranded 2026-12-31; paused pending Reel #1) | `12:00 / 20:00` | IG + FB + TikTok (`@truelimitlab`) + YT Shorts (`@truelimitlab`) |
 | `feralfootwork/` | `@puresim.lab` | 2D Physics & 3D Scale/Math Sims (repurposed 2026-12-29) | `10:30 / 16:30` | IG (`instagram_login`) |
 | `offbeatzoo/` | `@crisp.matter` | Satisfying Macro ASMR (renamed 2026-12-29) | `13:00 / 19:30` | IG (`instagram_login`) |
 | `topcomment/` | `@youpromptit` | Autonomous daily "Top Comment" AI Reel | `12:00` (1×/day) | IG (`.github/workflows/topcomment.yml`) |

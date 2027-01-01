@@ -200,15 +200,16 @@ ACCOUNT_DEFS = [
     },
     {
         "id": "88chimes",
-        "name": "88 Chimes",
-        "handle": "@88chimes",
-        "niche": "60fps Blender Physics",
-        "accent": "#F59E0B",  # champagne gold
+        "name": "True Limit",
+        "handle": "@truelimitlab",
+        "niche": "3D Human Body & Extreme Limits",
+        "accent": "#F9572A",  # vermilion redline
         "api": "facebook",
         "id_env": "CHIMES88_IG_USER_ID",
         "fb_page_id_env": "CHIMES88_FB_PAGE_ID",
         "token_env": "CHIMES88_FB_PAGE_TOKEN",
         "kind": "reelpost",
+        "youtube_handle": "@truelimitlab",
     },
     {
         "id": "feralfootwork",

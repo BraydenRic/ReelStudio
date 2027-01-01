@@ -1,13 +1,13 @@
 {
-  "_about": "Posting settings for @88chimes (name chosen by the user 2026-12-12): satisfying 3D made in Blender, multi-template; template 1 = marble music (marble/README.md). Read by reelpost (python -m reelpost 88chimes \u2026). Reels are 88chimes/reels/NN/ folders, posted in name order. Secrets: CHIMES88_IG_USER_ID, CHIMES88_FB_PAGE_ID, CHIMES88_FB_PAGE_TOKEN (locally 88chimes/.env). On since 2026-12-13.",
+  "_about": "Posting settings for True Limit (@truelimitlab, rebranded from @88chimes on 2026-12-31): flagship 3D human-body & extreme-limits simulations (Enzo voice). Folder stays 88chimes/ for secret compatibility (CHIMES88_IG_USER_ID, CHIMES88_FB_PAGE_ID, CHIMES88_FB_PAGE_TOKEN). Paused (enabled: false) until True Limit Reel #1 is ready; old chime queue 40-49 archived in pre_rebrand_queue/.",
   "posting": {
-    "instagram_username": "88chimes",
+    "instagram_username": "truelimitlab",
     "secret_prefix": "CHIMES88_",
     "reels_folder": "reels",
     "video": "reel.mp4",
-    "caption": "guess the song \ud83c\udf90",
+    "caption": "Testing where the real world breaks.",
     "facebook": true,
-    "enabled": true,
+    "enabled": false,
     "ai_generated": false,
     "schedule": {
       "timezone": "America/Los_Angeles",
