@@ -1,0 +1,13 @@
+One paperclip. About 21,000 tons of TNT. That's how much energy is locked inside. 📎
+
+It comes from E = mc²: mass is an incredibly concentrated form of energy. Luckily, ordinary matter keeps it locked away. Even a nuclear bomb releases less than a tenth of a percent from the atoms it splits.
+
+The bomb that destroyed Hiroshima turned only about 0.7 grams into energy.
+
+Did you expect that number to be bigger or smaller?
+
+The fine print: this assumes a 1-gram paperclip and counts all of its mass as energy, about 21.5 kilotons. Releasing it would take half a gram of antimatter meeting half a gram of matter, and part of that energy would escape as particles that pass through everything. Only some billionths of a gram of antimatter have ever been made. The Hiroshima figure uses the common 15-kiloton estimate.
+
+Credits: PBR textures Poly Haven (CC0) · Procedural 3D & Cycles physics render · Narration: Riko Brisk
+
+#physics #science #einstein #energy #history
