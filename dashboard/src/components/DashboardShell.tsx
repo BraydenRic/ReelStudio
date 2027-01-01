@@ -6,8 +6,9 @@ import type { DashboardData, StagingItem } from "@/lib/types";
 import { OverviewTab } from "@/components/OverviewTab";
 import { CalendarTab } from "@/components/CalendarTab";
 import { TheaterTab } from "@/components/TheaterTab";
+import { AssetsTab } from "@/components/AssetsTab";
 
-type TabId = "overview" | "schedule" | "review";
+type TabId = "overview" | "schedule" | "review" | "assets";
 
 interface DashboardShellProps {
   initialData: DashboardData;
@@ -25,6 +26,10 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
+    const q = new URLSearchParams(window.location.search).get("tab");
+    if (q === "overview" || q === "schedule" || q === "review" || q === "assets") {
+      setTab(q);
+    }
   }, []);
 
   const toggleTheme = () => {
@@ -87,6 +92,7 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
     { id: "overview", label: "Overview" },
     { id: "schedule", label: "Schedule", count: data.upcoming.length },
     { id: "review", label: "Review", count: pendingCount > 0 ? pendingCount : undefined },
+    { id: "assets", label: "Brand Kit" },
   ];
 
   return (
@@ -96,7 +102,7 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
         className="sticky top-0 z-30 border-b border-[var(--border)] backdrop-blur-md"
         style={{ backgroundColor: "var(--header-bg)" }}
       >
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 sm:h-14 sm:flex-nowrap sm:px-8 sm:py-0">
           <div className="flex items-baseline gap-3 min-w-0">
             <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">Studio</span>
             <span className="hidden text-xs text-[var(--ink-muted)] sm:inline">
@@ -104,14 +110,14 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
             </span>
           </div>
 
-          <nav className="flex items-center gap-1 rounded-lg bg-[var(--track)] p-1">
+          <nav className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-lg bg-[var(--track)] p-1 sm:order-none sm:w-auto">
             {tabs.map((item) => {
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-medium transition sm:gap-1.5 sm:px-3.5 ${
                     active
                       ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
@@ -162,6 +168,7 @@ export function DashboardShell({ initialData, initialStaging }: DashboardShellPr
         {tab === "review" && (
           <TheaterTab items={staging} onItemsChange={setStaging} onToast={showToast} />
         )}
+        {tab === "assets" && <AssetsTab />}
       </main>
 
       {/* Quiet Toast */}
