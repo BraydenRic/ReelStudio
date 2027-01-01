@@ -1,5 +1,5 @@
 {
-  "day": 3,
+  "day": 4,
   "history": [
     {
       "day": 1,
@@ -42,6 +42,24 @@
       "posted_at": "2026-12-31T20:14:39+00:00",
       "media_id": "17913965511670714",
       "permalink": "https://www.instagram.com/reel/DhoD4MNgrr1/",
+      "facebook": null,
+      "waiting_mode": true,
+      "winner_comment_id": null,
+      "winner_username": null,
+      "winner_likes": 0,
+      "winner_quote": null,
+      "skipped_unsafe": 0,
+      "model_used": null,
+      "engagement": {
+        "liked": false,
+        "replied": false
+      }
+    },
+    {
+      "day": 4,
+      "posted_at": "2027-01-01T20:14:43+00:00",
+      "media_id": "18135198452308013",
+      "permalink": "https://www.instagram.com/reel/DhqorrcBlg7/",
       "facebook": null,
       "waiting_mode": true,
       "winner_comment_id": null,
