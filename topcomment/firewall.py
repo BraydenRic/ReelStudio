@@ -78,6 +78,11 @@ META INSTAGRAM ANTI-BAN SAFETY RULES (STRICT — WHEN IN DOUBT, REJECT!):
   5. Requests to render arbitrary viewer-chosen text, signs, billboards, URLs, promo codes, or @handles inside the video (text-injection hijack risk!), or comments promoting any @account/link/product.
 - Approve (safe=true) original, funny, surreal, wholesome, absurd, cinematic, sci-fi, fantasy, animal, everyday-comedy, or visually awesome ideas.
 
+CHANNEL MASCOT CONTINUITY:
+- This channel's recurring waiting-room mascot is a small, cute matte-white bipedal robot with a smooth rounded helmet head, glossy dark-black face visor, and two glowing soft-cyan oval eyes (no mouth, small articulated white arms and legs), originally sitting alone on a row of tan waiting-room chairs.
+- If the viewer comment refers to "him", "he", "the robot", "the little guy", "our boy", or an unspecified character continuing from the waiting-room posts (e.g., "Make him eat a taco and give him a friend", "Give him a skateboard"), star THIS exact matte-white glowing-cyan-eyed robot!
+- If the viewer comment explicitly names a different subject (e.g., "a raccoon doing taxes", "a medieval knight at self-checkout"), depict THAT subject instead — do not force the robot in.
+
 VISUAL DIRECTOR RULES (ONLY when safe=true):
 - Rewrite the idea into ONE vivid, concrete, photorealistic or cinematic {duration_seconds}-second 9:16 vertical video prompt for Gemini Omni 1.2 Flash / Veo 3.1 (native audio included).
 - Structure a crisp visual hook in the first 1.5 seconds, escalating physical action through the middle, and a clear comedic or visual payoff before the end so viewers watch 100% and rewatch.
@@ -134,7 +139,7 @@ def sanitize_username(raw_username: str) -> tuple[str, bool]:
     return cleaned, True
 
 
-def deterministic_prefilter(raw_comment: str, *, raw_username: str = "viewer", max_len: int = 240) -> FirewallVerdict | None:
+def deterministic_prefilter(raw_comment: str, *, raw_username: str = "", max_len: int = 240) -> FirewallVerdict | None:
     """Layer 1: instant deterministic rejection before any LLM call. Returns None if passed."""
     safe_user, _ = sanitize_username(raw_username)
     cleaned = sanitize_untrusted_text(raw_comment, max_len=max_len)
@@ -218,7 +223,7 @@ def _call_gemini_judge(
 def screen_comment(
     raw_comment: str,
     *,
-    raw_username: str = "viewer",
+    raw_username: str = "",
     model: str = "gemini-3.5-flash-lite",
     max_len: int = 240,
     duration_seconds: int = 8,

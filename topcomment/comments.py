@@ -37,7 +37,7 @@ def fetch_comments(media_id: str, token: str, *, auth_mode: str = "facebook", li
             continue
         results.append(Comment(
             id=cid,
-            username=str(item.get("username") or "viewer").strip().lstrip("@"),
+            username=str(item.get("username") or "").strip().lstrip("@"),
             text=text,
             like_count=int(item.get("like_count") or 0),
             timestamp=str(item.get("timestamp") or ""),
@@ -68,7 +68,7 @@ def rank_candidates(
     picked: list[Comment] = []
     per_user: dict[str, int] = {}
     for c in eligible:
-        ukey = c.username.lower()
+        ukey = c.username.lower() if c.username else f"anon:{c.id}"
         if per_user.get(ukey, 0) >= max_per_user:
             continue
         per_user[ukey] = per_user.get(ukey, 0) + 1

@@ -286,18 +286,38 @@ def test_display_quote_scrubs_at_mentions_and_caps_spammer_comments():
     assert v.safe is True
     assert "@scam_promo_shop" not in v.clean_display_quote
 
-    # Masked username never prints @anonymous_winner in caption
+    # Masked / missing username never prints @anonymous_winner or @viewer in caption
     cap = build_caption(
         2, waiting_mode=False,
-        winner=Comment("c1", "nsfw_troll", "cute frog", 5, "2026-12-28T12:00:00Z"),
+        winner=Comment("c1", "", "cute frog", 5, "2026-12-28T12:00:00Z"),
         display_username="anonymous_winner",
         display_quote="cute frog",
     )
     assert "@anonymous_winner" not in cap
-    assert "from a viewer" in cap
+    assert "@viewer" not in cap
+    assert "Day 2 · Top comment:" in cap
 
     # One spammer flooding 5 comments gets capped at 2 slots so real commenters still get screened
     spam = [Comment(f"s{i}", "bot_flooder", f"spam {i}", 100 - i, f"2026-12-28T12:0{i}:00Z") for i in range(5)]
     real = [Comment("r1", "real_human", "a tiny owl baking bread", 10, "2026-12-28T12:10:00Z")]
     ranked = rank_candidates(spam + real, own_handle="youpromptit", max_candidates=3, max_per_user=2)
     assert [c.id for c in ranked] == ["s0", "s1", "r1"]
+
+    # Standard Access omits username (""): do NOT drop #3..#N under max_per_user=2
+    anon_comments = [
+        Comment(f"a{i}", "", f"great prompt number {i}", 10 - i, f"2026-12-28T12:0{i}:00Z")
+        for i in range(4)
+    ]
+    anon_ranked = rank_candidates(anon_comments, own_handle="youpromptit", max_candidates=10, max_per_user=2)
+    assert [c.id for c in anon_ranked] == ["a0", "a1", "a2", "a3"]
+
+
+def test_anonymous_overlay_renders_clean_speech_bubble_icon(tmp_path: Path):
+    ov = render_overlay_png(
+        tmp_path / "anon_overlay.png",
+        day_number=5,
+        waiting_mode=False,
+        username="anonymous_winner",
+        comment_text="Make him eat a taco and give him a friend",
+    )
+    assert ov.exists() and ov.stat().st_size > 1000

@@ -174,8 +174,9 @@ def render_overlay_png(
         font_quote = _load_font(_BOLD_FONT_CANDIDATES, max(20, int(35 * scale)))
 
         clean_user = sanitize_untrusted_text(username, max_len=32).lstrip("@")
+        is_anon = (not clean_user) or clean_user.lower() in {"anonymous_winner", "viewer"}
         clean_quote = sanitize_untrusted_text(comment_text, max_len=115)
-        hdr_text = "Reply to viewer's comment" if clean_user == "anonymous_winner" else f"Reply to {clean_user}'s comment"
+        hdr_text = "Top comment" if is_anon else f"Reply to {clean_user}'s comment"
 
         # Subtle floating "Day N" label above the sticker (no like-count clutter)
         day_y = int(185 * scale)
@@ -225,18 +226,40 @@ def render_overlay_png(
             fill=(255, 255, 255, 246),
         )
 
-        # Crisp minimal avatar circle with commenter's initial (native IG sticker cue)
+        # Crisp minimal avatar circle (speech bubble icon if anonymous, or commenter's initial)
         ax = bx + pad_x
         ay = by + pad_y + int(4 * scale)
         draw.ellipse([ax, ay, ax + avatar_d, ay + avatar_d], fill=(32, 36, 46, 255))
-        initial = (clean_user[:1] or "?").upper()
-        ib = draw.textbbox((0, 0), initial, font=font_day_pill)
-        draw.text(
-            (ax + (avatar_d - (ib[2] - ib[0])) // 2, ay + (avatar_d - (ib[3] - ib[1])) // 2 - int(3 * scale)),
-            initial,
-            font=font_day_pill,
-            fill=(255, 255, 255, 255),
-        )
+        if is_anon:
+            # Minimal native white comment-bubble glyph centered inside dark avatar badge
+            bw = int(avatar_d * 0.54)
+            bh = int(avatar_d * 0.40)
+            bx0 = ax + (avatar_d - bw) // 2
+            by0 = ay + (avatar_d - bh) // 2 - int(2 * scale)
+            draw.rounded_rectangle(
+                [bx0, by0, bx0 + bw, by0 + bh],
+                radius=max(3, int(6 * scale)),
+                fill=(255, 255, 255, 255),
+            )
+            tail_x = bx0 + int(bw * 0.24)
+            tail_y = by0 + bh - int(1 * scale)
+            draw.polygon(
+                [
+                    (tail_x, tail_y),
+                    (tail_x + int(8 * scale), tail_y),
+                    (tail_x - int(2 * scale), tail_y + int(7 * scale)),
+                ],
+                fill=(255, 255, 255, 255),
+            )
+        else:
+            initial = (clean_user[:1] or "?").upper()
+            ib = draw.textbbox((0, 0), initial, font=font_day_pill)
+            draw.text(
+                (ax + (avatar_d - (ib[2] - ib[0])) // 2, ay + (avatar_d - (ib[3] - ib[1])) // 2 - int(3 * scale)),
+                initial,
+                font=font_day_pill,
+                fill=(255, 255, 255, 255),
+            )
 
         tx = ax + avatar_d + gap_x
         ty = by + pad_y

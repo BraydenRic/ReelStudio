@@ -96,10 +96,11 @@ def build_caption(
         else ("\n(top comment broke guidelines so #2 won 💀)" if skipped_unsafe == 1 else "")
     )
     safe_user = sanitize_untrusted_text(display_username or winner.username, max_len=32).lstrip("@")
-    credit = "a viewer" if safe_user == "anonymous_winner" else f"@{safe_user}"
+    is_anon = (not safe_user) or safe_user.lower() in {"anonymous_winner", "viewer"}
     safe_quote = sanitize_untrusted_text(display_quote or winner.text, max_len=115)
+    header = f"Day {day_number} · Top comment:" if is_anon else f"Day {day_number} · from @{safe_user}:"
     return (
-        f'Day {day_number} · from {credit}:\n'
+        f'{header}\n'
         f'"{safe_quote}"{skip_note}\n\n'
         f"Top comment in 24h makes Day {day_number + 1}'s video 👇"
     )
@@ -149,10 +150,11 @@ def select_winning_comment(
             duration_seconds=duration_seconds,
             judge_fn=judge_fn,
         )
+        user_tag = f"@{candidate.username}" if candidate.username else "anonymous"
         if not verdict.safe:
             skipped_unsafe += 1
             progress(
-                f"rejected #{rank} (@{candidate.username}, {candidate.like_count} likes) "
+                f"rejected #{rank} ({user_tag}, {candidate.like_count} likes) "
                 f"[{verdict.layer}]: {verdict.rejection_reason}"
             )
             continue
@@ -163,7 +165,7 @@ def select_winning_comment(
 
         gen_attempts += 1
         progress(
-            f"approved #{rank} (@{candidate.username}, {candidate.like_count} likes) -> "
+            f"approved #{rank} ({user_tag}, {candidate.like_count} likes) -> "
             f"generating video (attempt {gen_attempts}/{max_generation_attempts})..."
         )
         try:
