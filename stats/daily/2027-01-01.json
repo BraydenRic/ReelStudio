@@ -1,0 +1,109 @@
+{
+  "date": "2027-01-01",
+  "synced_at": "2027-01-01T20:01:56.679596+00:00",
+  "total_followers": 601,
+  "total_views": 216966,
+  "total_reach": 172666,
+  "total_likes": 10557,
+  "total_shares": 700,
+  "total_saved": 1401,
+  "total_posted": 355,
+  "by_account": {
+    "samestreet": {
+      "followers": 172,
+      "views": 63869,
+      "likes": 5848,
+      "shares": 381,
+      "saved": 440,
+      "posted": 42
+    },
+    "softspots": {
+      "followers": 6,
+      "views": 6198,
+      "likes": 214,
+      "shares": 45,
+      "saved": 15,
+      "posted": 52
+    },
+    "offbeatzoo": {
+      "followers": 17,
+      "views": 50725,
+      "likes": 401,
+      "shares": 0,
+      "saved": 11,
+      "posted": 28
+    },
+    "pastthehill": {
+      "followers": 48,
+      "views": 11687,
+      "likes": 914,
+      "shares": 32,
+      "saved": 78,
+      "posted": 33
+    },
+    "neverplaces": {
+      "followers": 19,
+      "views": 9369,
+      "likes": 636,
+      "shares": 21,
+      "saved": 46,
+      "posted": 42
+    },
+    "nearunreal": {
+      "followers": 312,
+      "views": 34373,
+      "likes": 1952,
+      "shares": 193,
+      "saved": 754,
+      "posted": 29
+    },
+    "unmadeframes": {
+      "followers": 10,
+      "views": 7073,
+      "likes": 153,
+      "shares": 2,
+      "saved": 23,
+      "posted": 28
+    },
+    "endlessplace": {
+      "followers": 9,
+      "views": 4877,
+      "likes": 243,
+      "shares": 22,
+      "saved": 18,
+      "posted": 41
+    },
+    "88chimes": {
+      "followers": 0,
+      "views": 8640,
+      "likes": 54,
+      "shares": 3,
+      "saved": 5,
+      "posted": 44
+    },
+    "feralfootwork": {
+      "followers": 8,
+      "views": 20094,
+      "likes": 141,
+      "shares": 1,
+      "saved": 11,
+      "posted": 9
+    },
+    "topcomment": {
+      "followers": 0,
+      "views": 51,
+      "likes": 0,
+      "shares": 0,
+      "saved": 0,
+      "posted": 3
+    },
+    "minajune": {
+      "followers": 0,
+      "views": 10,
+      "likes": 1,
+      "shares": 0,
+      "saved": 0,
+      "posted": 4
+    }
+  }
+}
