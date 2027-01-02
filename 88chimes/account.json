@@ -7,7 +7,7 @@
     "video": "reel.mp4",
     "caption": "Testing where the real world breaks.",
     "facebook": true,
-    "enabled": false,
+    "enabled": true,
     "ai_generated": false,
     "schedule": {
       "timezone": "America/Los_Angeles",
