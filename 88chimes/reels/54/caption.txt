@@ -1,0 +1,11 @@
+A sound loud enough to kill you doesn't stop at your eardrums—it tears open your lungs. 🔊
+
+Decibels are exponential: every +10 decibels packs 10 times more sound energy, so a close jet engine carries 10 billion times more acoustic power than a whisper. At 194 decibels in sea-level air, the low-pressure trough of a sound wave hits empty vacuum—meaning anything louder stops being normal sound and turns into a physical shockwave. Near 200 decibels, that wall of compressed air slams your chest, tears delicate lung sacs, and forces deadly air bubbles straight into your bloodstream.
+
+Did you know normal sound literally hits a ceiling at 194 decibels?
+
+The fine print: In sea-level air (101.3 kPa), a 194.1 dB peak sound wave swings down to absolute zero pressure (vacuum); louder pressure waves propagate as shockwaves. Intense acoustic impulses past ~150–160 dB can already rupture vulnerable eardrums, while primary blast data (Hirsch 1968) places ~5 psi (~185 dB peak) at blast eardrum-injury onset and ~15 psi (~194 dB peak) at 50% eardrum rupture and blast-lung onset, escalating sharply toward fatal lung trauma and arterial air embolism near ~30 psi (~200 dB peak). During Krakatoa's August 27, 1883 eruption, over half the crew aboard the ship Norham Castle ~40 miles away suffered ruptured eardrums, while Jakarta barometers ~100 miles away registered ~172 dB. Protect your hearing—even everyday 85+ dB noise causes permanent hearing damage over time.
+
+Credits: Anatomy: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0, modified; HuBMAP Human Reference Atlas 3D Reference Object Library, CC BY 4.0, modified. Lighting, materials & base meshes: Poly Haven & Blender Studio (CC0). Audio: 100% procedural sound design. Voice: Enzo.
+
+#humanbody #science #physics #sound #acoustics
