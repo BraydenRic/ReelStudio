@@ -1,0 +1,11 @@
+It sounds backward, but past 200 beats a minute, a faster heart actually pumps LESS blood—not more. 🫀
+
+At rest (60 beats a minute), each beat lasts a full second, giving your lower chambers about two-thirds of a second to relax and refill. Past 200 to 250 beats a minute, each entire beat shrinks under a third of a second—leaving barely a tenth of a second to refill. Worse, the heart's own coronary arteries only refill BETWEEN beats, so racing too fast starves both your brain and the heart muscle itself. Past 300 chaotic signals a minute (ventricular fibrillation), the heart just quivers, blood flow drops to zero, and consciousness fades in seconds.
+
+What's the highest heart rate you've ever seen on your watch during a sprint?
+
+The fine print: Healthy young adults can briefly reach ~190–205 beats per minute during maximal exercise ("220 minus age" is a classic rough estimate; Tanaka et al. 2001 refined the average formula to 208 − 0.7 × age, with wide individual variation). Exercise tachycardia is very different from dangerous arrhythmias like ventricular tachycardia or ventricular fibrillation, where uncoordinated rapid firing collapses output, causing unconsciousness in ~10–20 seconds and risking brain injury within ~4–6 minutes without CPR and defibrillation. If a racing heart hits at rest with dizziness, chest pain, or fainting, seek urgent medical care.
+
+Credits: Anatomy: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0, modified; HuBMAP Human Reference Atlas 3D Reference Object Library, CC BY 4.0, modified; Brain: Allen Human Reference Atlas 3D (2020), CC BY 4.0, modified. Lighting: Poly Haven (CC0). Audio: 100% procedural sound design. Voice: Enzo.
+
+#humanbody #science #heart #cardiology #biology
