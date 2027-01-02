@@ -112,7 +112,7 @@ def test_rank_candidates_sorts_by_likes_and_excludes_self_and_used():
         Comment("c5", "dave", "a tiny wizard baking sourdough", 105, "2026-12-28T12:09:00Z"),
     ]
     ranked = rank_candidates(comments, own_handle="@topcomment.ai", used_comment_ids={"c2"})
-    assert [c.id for c in ranked] == ["c5", "c4", "c3"]
+    assert [c.id for c in ranked] == ["c5", "c3", "c4"]
 
 
 def test_fallback_to_second_comment_when_top_is_injection_or_refused(tmp_path: Path):

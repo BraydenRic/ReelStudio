@@ -54,7 +54,7 @@ def rank_candidates(
     max_candidates: int = 15,
     max_per_user: int = 2,
 ) -> list[Comment]:
-    """Filter out own handle & prior winners, sort by likes, cap per-user spam flooding."""
+    """Filter out own handle & prior winners, sort by likes (latest wins ties), cap per-user spam flooding."""
     own = own_handle.strip().lstrip("@").lower()
     used = used_comment_ids or set()
     eligible = [
@@ -64,7 +64,8 @@ def rank_candidates(
         and c.like_count >= min_likes
         and c.text.strip()
     ]
-    eligible.sort(key=lambda c: (-c.like_count, c.timestamp, c.id))
+    # Highest likes first; on an exact like tie, latest comment wins (stronger like velocity).
+    eligible.sort(key=lambda c: (c.like_count, c.timestamp, c.id), reverse=True)
     picked: list[Comment] = []
     per_user: dict[str, int] = {}
     for c in eligible:
