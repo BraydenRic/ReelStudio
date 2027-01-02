@@ -1,0 +1,11 @@
+The "3 days without water" rule is a rough guess—not a biological timer. 💧
+
+In extreme desert sun, your body can sweat out over a liter of water every hour and approach fatal dehydration in under two days. In cool, motionless conditions, survival stretches far longer—in 1979, 18-year-old Andreas Mihavecz was accidentally forgotten in an Austrian basement cell and survived 18 days by licking condensation off the cold walls. Inside your body, the breakdown starts in blood plasma (over 90% water): as volume drops, blood thickens, your heart races harder, your kidneys cut filtration to hoard fluid, and core heat climbs toward shock.
+
+Did you grow up hearing the "Rule of 3"?
+
+The fine print: Survival depends heavily on ambient temperature, humidity, sunlight, activity, and health. Mihavecz lost 24 kg (53 lb) and survived near death only because of cool basement temperatures, immobility, and wall condensation—not zero moisture. Forensic reviews place inactive survival without food or drink roughly between 8 and 21 days in cool environments, while hot desert exposure can turn lethal in 24 to 48 hours. Severe dizziness, confusion, dark or absent urine, or a racing pulse in heat is a medical emergency—cool down and seek care immediately.
+
+Credits: Anatomy: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0, modified. Lighting, textures & base meshes: Poly Haven & Blender Studio (CC0). Audio: procedural sound design. Voice: Enzo.
+
+#humanbody #science #hydration #survival #biology
