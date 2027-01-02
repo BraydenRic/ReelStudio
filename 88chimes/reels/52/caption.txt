@@ -1,0 +1,11 @@
+Movies lied about space—you wouldn't explode or freeze solid without a spacesuit. You'd stay conscious for about 15 seconds. 🚀
+
+Because space has no air to pull heat away, freezing takes hours. Your elastic skin also holds enough internal pressure to keep blood liquid inside your arteries. The real threat is your lungs running backward: with zero outside air pressure, oxygen gets pulled straight out of your blood into empty space. In 1966, NASA technician Jim LeBlanc's spacesuit hose disconnected in a vacuum chamber—he felt the saliva on his tongue bubble and boil before blacking out at 14 seconds, and emergency air saved him with no lasting injury.
+
+Which movie space myth surprised you the most?
+
+The fine print: Jim LeBlanc's accidental vacuum-chamber decompression occurred on December 14, 1966, at NASA's Manned Spacecraft Center in Houston; emergency repressurization restored safe pressure within about 87 seconds and he recovered completely. Holding your breath during rapid decompression causes immediate fatal lung rupture. Animal vacuum studies by Bancroft & Dunn (1965) and Koestler (1965, NASA CR-329) established that soft-tissue water vapor swelling (ebullism) and stalled circulation generally make exposure beyond ~90 seconds irreversible without rapid repressurization.
+
+Credits: Anatomy: BodyParts3D, (c) The Database Center for Life Science, CC BY 4.0, modified; HuBMAP Human Reference Atlas 3D Reference Object Library, CC BY 4.0, modified; Brain: Allen Human Reference Atlas 3D (2020), CC BY 4.0, modified. Lighting, materials & base meshes: Poly Haven, ambientCG & Blender Studio (CC0). Audio: 100% procedural sound design. Voice: Enzo.
+
+#humanbody #science #space #nasa #physics
